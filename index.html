@@ -37,7 +37,7 @@
     "codeRepository": "https://github.com/gmhh801/devocionario-pasionista",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Web, Android, iOS, Linux, Windows, macOS",
-    "softwareVersion": "0.1.0",
+    "softwareVersion": "0.2.0",
     "programmingLanguage": ["HTML", "CSS", "JavaScript"],
     "inLanguage": "es",
     "isAccessibleForFree": true,
@@ -95,7 +95,7 @@
     <!-- Panel desplegable de ajustes de lectura -->
     <aside class="sheet-overlay" id="settings-sheet" hidden aria-hidden="true">
       <div class="sheet-backdrop" data-close-sheet="settings-sheet"></div>
-      <div class="sheet-card" role="dialog" aria-label="Ajustes de lectura">
+      <div class="sheet-card sheet-scroll" role="dialog" aria-label="Ajustes de lectura">
         <div class="sheet-header">
           <h2>Lectura de bolsillo</h2>
           <button class="icon-btn" data-close-sheet="settings-sheet" aria-label="Cerrar ajustes">✕</button>
@@ -147,6 +147,17 @@
           </div>
           <label class="switch">
             <input type="checkbox" id="toggle-haptics" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label">Reinicio inteligente de cuentas</div>
+            <div class="setting-hint">Por defecto se reinician cada día. Actívalo para guardar tu lugar hasta mañana si dejas una oración a medias</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-smart-reset" />
             <span class="slider"></span>
           </label>
         </div>
@@ -248,6 +259,87 @@
         </div>
       </div>
     </aside>
+
+    <!-- Guía de configuración inicial (solo en la primera ejecución, tras la cortina de saludo) -->
+    <div class="setup-layer" id="setup-layer" hidden aria-hidden="true">
+      <div class="setup-backdrop"></div>
+      <div class="setup-card" role="dialog" aria-modal="true" aria-labelledby="setup-title">
+        <div class="setup-top">
+          <span class="tour-step-badge" id="setup-step-badge">Configuración · Paso 1 de 3</span>
+          <button class="tour-skip-btn" id="setup-skip">Omitir</button>
+        </div>
+
+        <h2 class="setup-title" id="setup-title">Elige la apariencia del papel</h2>
+        <p class="setup-desc" id="setup-desc">Escoge el fondo más cómodo para tus ojos al rezar.</p>
+
+        <!-- Paso 1: Apariencia -->
+        <div class="setup-pane" data-setup-pane="0">
+          <div class="theme-grid">
+            <button class="theme-chip" data-set-theme="marfil">
+              <span class="swatch swatch-marfil"></span>
+              <span>Marfil</span>
+              <small class="setup-chip-sub">Claro</small>
+            </button>
+            <button class="theme-chip" data-set-theme="breviario">
+              <span class="swatch swatch-breviario"></span>
+              <span>Breviario</span>
+              <small class="setup-chip-sub">Sepia</small>
+            </button>
+            <button class="theme-chip" data-set-theme="vigilia">
+              <span class="swatch swatch-vigilia"></span>
+              <span>Vigilia</span>
+              <small class="setup-chip-sub">Oscuro</small>
+            </button>
+          </div>
+          <div class="setup-preview">
+            <span class="block-kicker">Vista previa</span>
+            <p class="prayer-text">«Que la Pasión de Jesucristo esté siempre grabada en nuestros corazones.»</p>
+          </div>
+        </div>
+
+        <!-- Paso 2: Tamaño de letra -->
+        <div class="setup-pane" data-setup-pane="1" hidden>
+          <div class="font-grid">
+            <button class="font-chip" data-set-font="sm">A-</button>
+            <button class="font-chip" data-set-font="md">Normal</button>
+            <button class="font-chip" data-set-font="lg">A+</button>
+            <button class="font-chip" data-set-font="xl">A++</button>
+          </div>
+          <div class="setup-preview">
+            <span class="block-kicker">Vista previa de lectura</span>
+            <p class="prayer-text">«Que la Pasión de Jesucristo esté siempre grabada en nuestros corazones.»</p>
+          </div>
+        </div>
+
+        <!-- Paso 3: Mantener pantalla encendida -->
+        <div class="setup-pane" data-setup-pane="2" hidden>
+          <div class="setup-toggle-card">
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Mantener pantalla encendida</div>
+                <div class="setting-hint" id="setup-wakelock-hint">Usará el tiempo normal de tu teléfono</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setup-wakelock" />
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+          <p class="setup-footnote">Podrás cambiar estas preferencias en cualquier momento desde el botón <strong>A</strong> arriba a la derecha.</p>
+        </div>
+
+        <div class="tour-dots" id="setup-dots">
+          <span class="tour-dot active"></span>
+          <span class="tour-dot"></span>
+          <span class="tour-dot"></span>
+        </div>
+
+        <div class="tour-actions">
+          <button class="tour-btn-sec" id="setup-prev" disabled>Anterior</button>
+          <button class="tour-btn-pri" id="setup-next">Siguiente →</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Guía interactiva paso a paso (spotlight) -->
     <div class="tour-layer" id="tour-layer" hidden aria-hidden="true">

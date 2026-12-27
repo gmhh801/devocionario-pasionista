@@ -60,24 +60,25 @@
       }
     ]
   },
-  "version": "1.0.0",
+  "version": "0.2.0",
   "fuentes": [
     {
       "id": "nuevo-devoto",
       "titulo": "Nuevo Devoto de la Pasión",
-      "editorial": "Misioneros Pasionistas — Vicariato «Santa María de Guadalupe», México (hoy integrado en la Provincia de Cristo Rey)",
-      "autor": "P. Fernando Piélagos, C.P.",
+      "editorial": "Misioneros Pasionistas — Vicariato «Santa María de Guadalupe», México (hoy integrado en la Provincia del Sagrado Corazón · SCOR)",
+      "autor": "P. Fernando Piélagos Mediavilla, C.P. (Provincia del Sagrado Corazón · SCOR)",
       "enlaces": [
-        { "nombre": "Provincia de Cristo Rey", "url": "https://www.pasionistasreg.com" }
+        { "nombre": "Provincia del Sagrado Corazón (SCOR)", "url": "https://pasionistas-scor.com" }
       ]
     },
     {
       "id": "nuestra-pasion",
       "titulo": "«Nuestra» Pasión",
-      "editorial": "Ediciones Misioneros Pasionistas, Provincia de Cristo Rey, México D.F., 2015",
-      "autor": "P. Pablo García, C.P.",
+      "editorial": "Ediciones Misioneros Pasionistas, Provincia de Cristo Rey, México D.F., 2015 (con cesión de derechos de Ediciones Sígueme, España)",
+      "autor": "P. Pablo García Macho, C.P. (Provincia del Sagrado Corazón · SCOR)",
       "enlaces": [
-        { "nombre": "Provincia de Cristo Rey", "url": "https://www.pasionistasreg.com" }
+        { "nombre": "Provincia de Cristo Rey", "url": "https://www.pasionistasreg.com" },
+        { "nombre": "Provincia del Sagrado Corazón (SCOR)", "url": "https://pasionistas-scor.com" }
       ]
     },
     {
