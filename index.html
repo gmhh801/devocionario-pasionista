@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="marfil" data-font="md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#8B1D1D" />
+  <meta name="description" content="Devocionario Pasionista de bolsillo: Reloj de la Pasión, Corona de las Cinco Llagas, Siete Dolores de María, Viacrucis con mosaicos, Grados de la Pasión, Siete Palabras y Letanías. PWA 100 % offline." />
+  <meta name="author" content="Geovani Misael Hernández" />
+  <link rel="canonical" href="https://gmhh801.github.io/devocionario-pasionista/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:title" content="Devocionario Pasionista · Memoria de la Pasión" />
+  <meta property="og:description" content="Devocionario Pasionista de bolsillo (PWA 100 % offline): Reloj de la Pasión 24h, Cinco Llagas, Siete Dolores, Viacrucis, Grados, Siete Palabras, Letanías y 28 sentencias de San Pablo de la Cruz." />
+  <meta property="og:url" content="https://gmhh801.github.io/devocionario-pasionista/" />
+  <meta property="og:image" content="https://gmhh801.github.io/devocionario-pasionista/icons/icon-512.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Devocionario Pasionista · Memoria de la Pasión</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/signum.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": ["WebApplication", "SoftwareSourceCode"],
+    "@id": "https://gmhh801.github.io/devocionario-pasionista/#app",
+    "name": "Devocionario Pasionista · Memoria de la Pasión",
+    "url": "https://gmhh801.github.io/devocionario-pasionista/",
+    "codeRepository": "https://github.com/gmhh801/devocionario-pasionista",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web, Android, iOS, Linux, Windows, macOS",
+    "softwareVersion": "0.1.0",
+    "programmingLanguage": ["HTML", "CSS", "JavaScript"],
+    "inLanguage": "es",
+    "isAccessibleForFree": true,
+    "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+    "description": "Aplicación web progresiva (PWA) 100 % offline de bolsillo con las principales devociones de la espiritualidad pasionista: Reloj de la Pasión (24 h), Corona de las Cinco Llagas, Siete Dolores de María, Viacrucis con mosaicos, Grados de la Pasión, Siete Palabras, Letanías y sentencias de San Pablo de la Cruz.",
+    "editor": {
+      "@type": "Person",
+      "@id": "https://gmhh801.github.io/#person",
+      "name": "Geovani Misael Hernández",
+      "url": "https://gmhh801.github.io/",
+      "sameAs": "https://orcid.org/0009-0005-8161-5166"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Entrada serena con el Emblema y Saludo Pasionista (1 vez por sesión, tocable para omitir) -->
+  <div class="splash-screen" id="splash-screen" hidden aria-hidden="true">
+    <div class="splash-band splash-band-top"></div>
+    <div class="splash-center">
+      <img src="./icons/signum.svg" alt="Emblema Pasionista" class="splash-emblem" />
+      <p class="splash-greeting">«La Pasión de nuestro Señor Jesucristo esté siempre en nuestros corazones.»</p>
+      <span class="splash-author">San Pablo de la Cruz</span>
+    </div>
+    <div class="splash-band splash-band-bottom"></div>
+  </div>
+
+  <!-- Marco de "librito de bolsillo" centrado en pantallas grandes -->
+  <div class="pocket-shell">
+    <!-- Barra superior fija -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-accent"></div>
+      <div class="topbar-inner">
+        <button class="icon-btn" id="btn-back" aria-label="Volver al inicio" hidden>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+        <div class="topbar-title-wrap">
+          <span class="topbar-kicker" id="topbar-kicker">Congregación de la Pasión</span>
+          <h1 class="topbar-title" id="topbar-title">Devocionario Pasionista</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btn-prayers" aria-label="Oraciones comunes" title="Oraciones comunes (Padrenuestro, Avemaría, Gloria)">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M7 8h10"/></svg>
+          </button>
+          <button class="icon-btn" id="btn-settings" aria-label="Ajustes de lectura" title="Tema y tamaño de letra">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h4l2-5h4l2 5h4"/><path d="M7 14l5-10 5 10"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="gold-rule"></div>
+    </header>
+
+    <!-- Panel desplegable de ajustes de lectura -->
+    <aside class="sheet-overlay" id="settings-sheet" hidden aria-hidden="true">
+      <div class="sheet-backdrop" data-close-sheet="settings-sheet"></div>
+      <div class="sheet-card" role="dialog" aria-label="Ajustes de lectura">
+        <div class="sheet-header">
+          <h2>Lectura de bolsillo</h2>
+          <button class="icon-btn" data-close-sheet="settings-sheet" aria-label="Cerrar ajustes">✕</button>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Apariencia del papel</label>
+          <div class="theme-grid">
+            <button class="theme-chip" data-set-theme="marfil">
+              <span class="swatch swatch-marfil"></span>
+              <span>Marfil</span>
+            </button>
+            <button class="theme-chip" data-set-theme="breviario">
+              <span class="swatch swatch-breviario"></span>
+              <span>Breviario</span>
+            </button>
+            <button class="theme-chip" data-set-theme="vigilia">
+              <span class="swatch swatch-vigilia"></span>
+              <span>Vigilia</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Tamaño de letra</label>
+          <div class="font-grid">
+            <button class="font-chip" data-set-font="sm">A-</button>
+            <button class="font-chip" data-set-font="md">Normal</button>
+            <button class="font-chip" data-set-font="lg">A+</button>
+            <button class="font-chip" data-set-font="xl">A++</button>
+          </div>
+        </div>
+
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label">Mantener pantalla encendida</div>
+            <div class="setting-hint">Evita que se apague mientras rezas</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-wakelock" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label">Vibración suave en cuentas</div>
+            <div class="setting-hint">Pequeño aviso al avanzar el rosario</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-haptics" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group setting-row">
+          <div>
+            <div class="setting-label">Mostrar otras modalidades de rezo</div>
+            <div class="setting-hint">Activa versiones alternativas (p. ej. Cinco Llagas por días o Siete Dolores meditados)</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-variants" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <button class="tour-launch-btn" id="btn-launch-tour">
+            <span>✦ Ver guía interactiva de funciones</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <div class="offline-status" id="offline-status">
+          <span class="status-dot"></span>
+          <span>Preparando modo sin conexión…</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Panel de Oraciones Comunes (referencia rápida offline) -->
+    <aside class="sheet-overlay" id="prayers-sheet" hidden aria-hidden="true">
+      <div class="sheet-backdrop" data-close-sheet="prayers-sheet"></div>
+      <div class="sheet-card sheet-scroll" role="dialog" aria-label="Oraciones comunes">
+        <div class="sheet-header">
+          <h2>Oraciones comunes</h2>
+          <button class="icon-btn" data-close-sheet="prayers-sheet" aria-label="Cerrar">✕</button>
+        </div>
+
+        <article class="quick-prayer">
+          <h3>Señal de la Cruz</h3>
+          <p>Por la señal de la Santa Cruz, de nuestros enemigos líbranos, Señor, Dios nuestro. En el nombre del Padre, y del Hijo, y del Espíritu Santo. Amén.</p>
+        </article>
+
+        <article class="quick-prayer">
+          <h3>Padre Nuestro</h3>
+          <p>Padre nuestro, que estás en el cielo, santificado sea tu Nombre; venga a nosotros tu reino; hágase tu voluntad en la tierra como en el cielo. Danos hoy nuestro pan de cada día; perdona nuestras ofensas, como también nosotros perdonamos a los que nos ofenden; no nos dejes caer en la tentación, y líbranos del mal. Amén.</p>
+        </article>
+
+        <article class="quick-prayer">
+          <h3>Ave María</h3>
+          <p>Dios te salve, María, llena eres de gracia; el Señor es contigo. Bendita tú eres entre todas las mujeres, y bendito es el fruto de tu vientre, Jesús. Santa María, Madre de Dios, ruega por nosotros, pecadores, ahora y en la hora de nuestra muerte. Amén.</p>
+        </article>
+
+        <article class="quick-prayer">
+          <h3>Gloria al Padre</h3>
+          <p>Gloria al Padre, y al Hijo, y al Espíritu Santo. Como era en el principio, ahora y siempre, por los siglos de los siglos. Amén.</p>
+        </article>
+
+        <article class="quick-prayer">
+          <h3>Jaculatoria Pasionista</h3>
+          <p><em>Que la Pasión de Jesucristo esté siempre grabada en nuestros corazones.</em></p>
+        </article>
+      </div>
+    </aside>
+
+    <!-- Contenido principal dinámico -->
+    <main class="main-content" id="app-root">
+      <div class="loading-box">
+        <img src="./icons/signum.svg" alt="Emblema Pasionista" width="56" height="68" />
+        <p>Abriendo devocionario…</p>
+      </div>
+    </main>
+
+    <!-- Hoja de contexto de Sentencias de San Pablo de la Cruz -->
+    <aside class="sheet-overlay" id="quote-sheet" hidden aria-hidden="true">
+      <div class="sheet-backdrop" data-close-sheet="quote-sheet"></div>
+      <div class="sheet-card sheet-scroll" role="dialog" aria-label="Sentencia de San Pablo de la Cruz">
+        <div class="sheet-header">
+          <div>
+            <span class="quote-sheet-cat" id="quote-sheet-cat"></span>
+            <h2 style="margin-top:2px;">San Pablo de la Cruz</h2>
+          </div>
+          <button class="icon-btn" data-close-sheet="quote-sheet" aria-label="Cerrar">✕</button>
+        </div>
+
+        <blockquote class="quote-sheet-main" id="quote-sheet-text"></blockquote>
+        <div class="quote-sheet-variant" id="quote-sheet-variant" hidden></div>
+
+        <div class="quote-sheet-context-box">
+          <div class="block-kicker">Contexto de la carta</div>
+          <p class="prayer-text" id="quote-sheet-context" style="font-size:0.94rem;"></p>
+          <p class="quote-sheet-source" id="quote-sheet-source"></p>
+        </div>
+
+        <div class="quote-sheet-nav">
+          <button class="tour-btn-sec" id="quote-prev">← Anterior</button>
+          <span class="quote-counter" id="quote-counter">1 / 28</span>
+          <button class="tour-btn-pri" id="quote-next">Siguiente →</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Guía interactiva paso a paso (spotlight) -->
+    <div class="tour-layer" id="tour-layer" hidden aria-hidden="true">
+      <div class="tour-spotlight" id="tour-spotlight"></div>
+      <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-label="Guía rápida del devocionario">
+        <div class="tour-card-top">
+          <span class="tour-step-badge" id="tour-step-badge">Paso 1 de 5</span>
+          <button class="tour-skip-btn" id="tour-skip">Omitir</button>
+        </div>
+        <h3 class="tour-title" id="tour-title"></h3>
+        <p class="tour-body" id="tour-body"></p>
+        <div class="tour-dots" id="tour-dots"></div>
+        <div class="tour-actions">
+          <button class="tour-btn-sec" id="tour-prev">Anterior</button>
+          <button class="tour-btn-pri" id="tour-next">Siguiente</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación inferior tipo app de bolsillo -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-nav="inicio">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span>Inicio</span>
+      </button>
+      <button class="nav-item" data-nav="reloj">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        <span>Reloj 24h</span>
+      </button>
+      <button class="nav-item" data-nav="favoritos">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        <span>Guardadas</span>
+      </button>
+      <button class="nav-item" data-nav="fuentes">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>Fuentes</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

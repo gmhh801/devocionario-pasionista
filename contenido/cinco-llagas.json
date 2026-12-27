@@ -1,0 +1,148 @@
+{
+  "id": "cinco-llagas",
+  "titulo": "Corona de las Cinco Llagas",
+  "subtitulo": "Devoción propia de la Congregación de la Pasión",
+  "tipo": "corona",
+  "cuentasPorMisterio": {
+    "tipo": "cinco-llagas",
+    "glorias": 5,
+    "avemarias": 1,
+    "cierreAvemarias": 3
+  },
+  "variantes": [
+    {
+      "id": "tradicional",
+      "nombre": "Forma tradicional",
+      "fuente": "Nuevo Devoto de la Pasión (Misioneros Pasionistas, México, pp. 234–236).",
+      "nota": null,
+      "inicio": [
+        { "rol": "P.", "texto": "Dios mío, ven en mi ayuda." },
+        { "rol": "R.", "texto": "Señor, date prisa en socorrerme." },
+        { "rol": "Rubrica", "texto": "Gloria al Padre…" }
+      ],
+      "estrofa": {
+        "rol": "Todos",
+        "versos": [
+          "Madre llena de aflicción,",
+          "las llagas de Jesucristo",
+          "graba en mi corazón."
+        ]
+      },
+      "rubricaMisterio": "Cinco veces el Gloria, un Avemaría y la estrofa final.",
+      "misterios": [
+        {
+          "numero": "Primera Llaga",
+          "titulo": "La del pie izquierdo",
+          "oracion": "Jesús mío crucificado, adoro devotamente la llaga sagrada de tu pie izquierdo. Señor, por el dolor que con ella sentiste, y por la sangre preciosa que por ella derramaste, concédeme la gracia de huir de las ocasiones de pecado y de no caminar nunca por sendas de perdición eterna."
+        },
+        {
+          "numero": "Segunda Llaga",
+          "titulo": "La del pie derecho",
+          "oracion": "Jesús mío crucificado, adoro devotamente la llaga de tu pie derecho. Señor, por el dolor que en ella sentiste, y por la sangre preciosa que por ella derramaste, concédeme la gracia de seguir constantemente la senda de las virtudes cristianas hasta mi entrada en el paraíso."
+        },
+        {
+          "numero": "Tercera Llaga",
+          "titulo": "La de la mano izquierda",
+          "oracion": "Jesús mío crucificado, adoro devotamente la llaga de tu mano izquierda. Señor, por el dolor que en ella sentiste, y por la sangre preciosa que por ella derramaste, concédeme la gracia de que no me encuentre a tu izquierda en medio de los réprobos en el día del juicio final."
+        },
+        {
+          "numero": "Cuarta Llaga",
+          "titulo": "La de la mano derecha",
+          "oracion": "Jesús mío crucificado, adoro devotamente la llaga de tu mano derecha. Señor, por el dolor que en ella sentiste, y por la sangre preciosa que por ella derramaste, concédeme la gracia de bendecir mi alma y conducirla a tu reino celestial."
+        },
+        {
+          "numero": "Quinta Llaga",
+          "titulo": "La del costado",
+          "oracion": "Jesús mío crucificado, adoro devotamente la llaga sagrada de tu costado. Señor, por la sangre preciosa que de ella derramaste, enciende en mi corazón el fuego de tu amor y concédeme la gracia de perseverar amándote por toda la eternidad."
+        }
+      ],
+      "cierre": {
+        "titulo": "Oración a la Virgen Dolorosa",
+        "texto": "Virgen María, cuyo corazón fue desgarrado de dolor por las llagas de tu Hijo, dígnate aceptar este pequeño recuerdo de sus sufrimientos y de los que también tú padeciste. Ofrece a Jesús este homenaje y haz que por tu intercesión escuche nuestras oraciones.",
+        "rubrica": "Tres Avemarías."
+      }
+    },
+    {
+      "id": "tres-dias",
+      "nombre": "Con intenciones por día",
+      "fuente": "P. Pablo García, C.P., «Nuestra» Pasión (Ediciones Misioneros Pasionistas, México, 2015, pp. 194–198).",
+      "nota": "En cada llaga, la primera parte se reza todos los días; las otras tres se van alternando un día cada una: el Día 1.º se refiere a algo personal; el Día 2.º a una intención universal en el aspecto socio-político; y el Día 3.º al aspecto moral y religioso. La oración vocal ha de ir siempre acompañada y animada por la meditación; conviene rezar delante de un crucifijo que te inspire devoción, o tenerlo contigo, contemplarlo y besar la llaga correspondiente.",
+      "tieneDias": true,
+      "etiquetasDias": [
+        { "id": "dia1", "nombre": "Día 1.º · Personal" },
+        { "id": "dia2", "nombre": "Día 2.º · Social y universal" },
+        { "id": "dia3", "nombre": "Día 3.º · Moral y religioso" }
+      ],
+      "inicio": [
+        { "rol": "V.", "texto": "Dios mío, ven en mi auxilio." },
+        { "rol": "R.", "texto": "Señor, date prisa en socorrerme." }
+      ],
+      "estrofa": {
+        "rol": "Jaculatoria",
+        "versos": [
+          "Madre llena de aflicción,",
+          "las llagas de Jesucristo",
+          "graba en mi corazón."
+        ]
+      },
+      "rubricaMisterio": "Cinco Glorias, un Avemaría y la estrofa final.",
+      "misterios": [
+        {
+          "numero": "1.ª Llaga",
+          "titulo": "La del pie izquierdo",
+          "base": "Jesús mío crucificado, adoro devotamente la llaga dolorosa de tu pie izquierdo. Por el dolor que en ella sentiste y por la sangre que derramaste,",
+          "dias": {
+            "dia1": "concédeme la gracia de huir de las ocasiones de pecar y de no caminar por las vías del mal que me conducirían a mi perdición.",
+            "dia2": "ayuda y bendice a los pueblos en vías de desarrollo, menos favorecidos en bienes materiales y en beneficios sociales, y que ordinariamente tienen que sufrir más.",
+            "dia3": "compadécete de los que, alejados de ti, viven en pecado y en peligro de perdición. Haz que se conviertan y se salven."
+          }
+        },
+        {
+          "numero": "2.ª Llaga",
+          "titulo": "La del pie derecho",
+          "base": "Jesús mío crucificado, adoro devotamente la llaga dolorosa de tu pie derecho. Por el dolor que en ella sentiste y por la sangre que derramaste,",
+          "dias": {
+            "dia1": "concédeme la gracia de seguir constantemente la senda de las virtudes cristianas hasta la entrada en el paraíso.",
+            "dia2": "bendice a las naciones industrializadas y avanzadas en el progreso y bienes materiales, para que no caigan en el peligro de olvidarse de ti y de los bienes espirituales.",
+            "dia3": "bendice a los buenos, a los que viven en tu amistad y siguen tus enseñanzas, para que no se cansen, sino que perseveren."
+          }
+        },
+        {
+          "numero": "3.ª Llaga",
+          "titulo": "La de la mano izquierda",
+          "base": "Jesús mío crucificado, adoro devotamente la llaga dolorosa de tu mano izquierda. Por el dolor que en ella sentiste y por la sangre que derramaste,",
+          "dias": {
+            "dia1": "no permitas que me encuentre a tu izquierda con los réprobos en el día del juicio final.",
+            "dia2": "bendice a los pueblos que sufren víctimas de dictaduras y opresiones, a los que se les niegan a veces los derechos más fundamentales, y dales la verdadera libertad.",
+            "dia3": "bendice a los que viven en especiales peligros y tentaciones, y ayúdales para que no caigan."
+          }
+        },
+        {
+          "numero": "4.ª Llaga",
+          "titulo": "La de la mano derecha",
+          "base": "Jesús mío crucificado, adoro devotamente la llaga dolorosa de tu mano derecha. Por el dolor que en ella sentiste y por la sangre que derramaste,",
+          "dias": {
+            "dia1": "bendice mi alma y condúcela a tu reino.",
+            "dia2": "haz que las grandes potencias sientan la responsabilidad de fomentar la paz y ayudar a los demás pueblos.",
+            "dia3": "te pedimos que a nuestros hermanos difuntos les concedas el premio y la felicidad eterna del cielo."
+          }
+        },
+        {
+          "numero": "5.ª Llaga",
+          "titulo": "La del sagrado costado",
+          "base": "Jesús mío crucificado, adoro devotamente la llaga sagrada de tu costado. Por la sangre que derramó,",
+          "dias": {
+            "dia1": "enciende en mi corazón el fuego de tu amor, y concédeme la gracia de amarte por toda la eternidad.",
+            "dia2": "concédenos que la humanidad se convierta en la gran familia de Dios, en la que todos los hombres nos amemos como hermanos.",
+            "dia3": "concédenos que todos los cristianos, según tu gran deseo, estemos unidos en la fe y en el amor."
+          }
+        }
+      ],
+      "cierre": {
+        "titulo": "A la Madre Dolorosa",
+        "texto": "¡Oh Madre afligida, oh corazón virginal desgarrado por las llagas de tu Hijo! Dígnate admitir este pequeño recuerdo de sus sufrimientos, en unión con los que tú misma has padecido. Ofrece este homenaje a Jesús y, por tu santa intercesión, haz que reciba mis oraciones.",
+        "rubrica": "Tres Avemarías."
+      }
+    }
+  ]
+}

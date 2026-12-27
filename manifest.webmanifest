@@ -1,0 +1,31 @@
+{
+  "name": "Devocionario Pasionista — Memoria de la Pasión",
+  "short_name": "Devocionario",
+  "description": "Devocionario católico de bolsillo de la Congregación de la Pasión: Reloj de la Pasión, Cinco Llagas, Siete Dolores, Grados, Siete Palabras y Letanías. 100% offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#151211",
+  "theme_color": "#8B1D1D",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/signum.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

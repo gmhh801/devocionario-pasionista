@@ -1,0 +1,49 @@
+{
+  "id": "siete-palabras",
+  "titulo": "Las Siete Palabras de Jesús en la Cruz",
+  "subtitulo": "Escucha amorosa desde el trono de la Cruz",
+  "tipo": "palabras",
+  "fuente": "Preghiere e Canti — Missionari Passionisti (Nápoles, 2010, pp. 79–81, trad. fiel del italiano) y Nuevo Devoto de la Pasión (México, pp. 237–238).",
+  "nota": "La meditación personal sobre estas palabras se puede completar con el contexto evangélico en que fueron pronunciadas. Puede ayudar especialmente al hacer las siete visitas el Jueves Santo o en la contemplación del Viernes Santo, meditando cada vez alguna de las palabras.",
+  "oracionInicial": "Concédeme, oh Señor Jesús, ponerme ante Ti Crucificado para escuchar con amor tu palabra dirigida a cada ser humano desde el trono de la Cruz. Haz que, acogiendo estas declaraciones de amor tuyas con la oferta de tu perdón, pueda cambiar y renovar mi vida para vivir en comunión contigo y con los hermanos. Tú que vives y reinas por los siglos de los siglos. Amén.",
+  "invocacion": "¡Jesús mío, misericordia! Señor, te doy gracias porque has muerto en la Cruz por mis pecados.",
+  "rubricaPalabra": "Padre nuestro, 7 Gloria al Padre, Ave María.",
+  "palabras": [
+    {
+      "numero": "Primera Palabra",
+      "cita": "Lc 23, 34",
+      "texto": "«Padre, perdónalos, porque no saben lo que hacen.»"
+    },
+    {
+      "numero": "Segunda Palabra",
+      "cita": "Lc 23, 43",
+      "texto": "«En verdad te digo: hoy estarás conmigo en el paraíso.»"
+    },
+    {
+      "numero": "Tercera Palabra",
+      "cita": "Jn 19, 26-27",
+      "texto": "«Mujer, ahí tienes a tu hijo. Ahí tienes a tu Madre.»"
+    },
+    {
+      "numero": "Cuarta Palabra",
+      "cita": "Mt 27, 46",
+      "texto": "«Dios mío, Dios mío, ¿por qué me has abandonado?» (Elí, Elí, lamá sabactaní)."
+    },
+    {
+      "numero": "Quinta Palabra",
+      "cita": "Jn 19, 28",
+      "texto": "«Tengo sed.»"
+    },
+    {
+      "numero": "Sexta Palabra",
+      "cita": "Jn 19, 30",
+      "texto": "«Todo está cumplido.»"
+    },
+    {
+      "numero": "Séptima Palabra",
+      "cita": "Lc 23, 46",
+      "texto": "«Padre, a tus manos encomiendo mi espíritu.»"
+    }
+  ],
+  "oracionFinal": "Señor Jesús, Tú has dicho que nadie tiene un amor más grande que el de aquel que da la vida por sus amigos; concédeme corresponder a tu infinito amor por mí y entregar mi vida al servicio de mis hermanos. Tú que vives y reinas por los siglos de los siglos. Amén."
+}

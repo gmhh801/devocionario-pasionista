@@ -1,0 +1,165 @@
+{
+  "id": "viacrucis",
+  "titulo": "Viacrucis Pasionista",
+  "subtitulo": "Camino de la Cruz en espíritu de San Pablo de la Cruz",
+  "tipo": "viacrucis",
+  "creditosImagenes": "Mosaicos del Viacrucis · Parroquia de Nuestra Señora de la Paz, Santo Domingo, R.D.",
+  "fuente": "Meditaciones originales inspiradas en la espiritualidad y las Cartas de San Pablo de la Cruz · Edición digital comunitaria (2026).",
+  "aclamacion": [
+    { "rol": "V.", "texto": "Te adoramos, oh Cristo, y te bendecimos." },
+    { "rol": "R.", "texto": "Que por tu santa Cruz redimiste al mundo." }
+  ],
+  "rubricaEstacion": "Padrenuestro, Avemaría y Gloria.",
+  "jaculatoria": "Señor, pequé; ten piedad y misericordia de mí.",
+  "oracionInicial": {
+    "titulo": "Introducción",
+    "texto": "El camino de la Cruz es la senda que conduce a la vida y a la santidad, porque en la Pasión de Jesús resplandece la obra más grande y estupenda del amor de Dios. Señor nuestro Jesucristo, te ofrecemos este santo Viacrucis en memoria agradecida de tu entrega por nosotros, unidos a tu Madre Dolorosa. Amén."
+  },
+  "estaciones": [
+    {
+      "numero": 1,
+      "romano": "I",
+      "titulo": "Jesús es condenado a muerte",
+      "imagen": "./imagenes/viacrucis/estacion-01.webp",
+      "cita": "Mt 27, 20-26",
+      "lectura": "Ante la presión de la multitud que prefiere a Barrabás, Pilato manda azotar a Jesús y lo entrega en manos de los soldados para ser crucificado.",
+      "meditacion": "Jesús guarda silencio y acoge la sentencia injusta en plena unión con la voluntad del Padre. En la escuela de San Pablo de la Cruz aprendemos que aceptar con paz interior nuestras pruebas, ofreciendo al Señor el fondo del corazón, nos asemeja a Cristo obediente.",
+      "oracion": "Señor Jesús, concédenos un corazón sereno ante las contrariedades y líbranos de juzgar o condenar a nuestros hermanos."
+    },
+    {
+      "numero": 2,
+      "romano": "II",
+      "titulo": "Jesús carga con la cruz",
+      "imagen": "./imagenes/viacrucis/estacion-02.webp",
+      "cita": "Mt 27, 31",
+      "lectura": "Después de las burlas en el pretorio, los soldados devuelven a Jesús sus vestiduras y lo sacan fuera de la ciudad cargando el madero hacia el Calvario.",
+      "meditacion": "El Señor abraza la cruz sin resistencia, convirtiendo el instrumento de suplicio en señal de redención. Quienes eligen caminar con Cristo por la senda del Calvario descubren que participar en su entrega es ya camino hacia la gloria del Padre.",
+      "oracion": "Señor, enséñanos a abrazar con amor confiado la cruz de cada jornada, sabiendo que Tú la llevas primero con nosotros."
+    },
+    {
+      "numero": 3,
+      "romano": "III",
+      "titulo": "Jesús cae por primera vez",
+      "imagen": "./imagenes/viacrucis/estacion-03.webp",
+      "cita": "Mt 16, 24-25",
+      "lectura": "Jesús recordó a sus discípulos que quien quiera seguirlo debe renunciar a sí mismo, tomar su cruz y caminar tras sus huellas, entregando la vida por amor.",
+      "meditacion": "Agotado por los tormentos, el Redentor cae bajo el peso del madero. Al contemplar sus llagas y su abatimiento, reconocemos la gravedad del pecado y, aún más grande, la medida infinita de su misericordia hacia nosotros.",
+      "oracion": "Jesús caído en el polvo, perdónanos, levántanos de nuestras fragilidades y haznos cercanos a quienes hoy tropiezan."
+    },
+    {
+      "numero": 4,
+      "romano": "IV",
+      "titulo": "Jesús encuentra a su Madre",
+      "imagen": "./imagenes/viacrucis/estacion-04.webp",
+      "cita": "Lc 2, 34-35",
+      "lectura": "Simeón había anunciado a María en el templo que su Hijo sería signo de contradicción y que una espada de dolor traspasaría su alma.",
+      "meditacion": "En la calle de la amargura se cruzan las miradas del Hijo coronado de espinas y de su Madre fiel. María no retrocede ante el dolor: permanece firme en la fe y acompaña silenciosamente la ofrenda redentora de Jesús.",
+      "oracion": "Reina de los Mártires y Madre Dolorosa, acompáñanos en nuestras horas difíciles y mantennos unidos al corazón de tu Hijo."
+    },
+    {
+      "numero": 5,
+      "romano": "V",
+      "titulo": "Simón de Cirene ayuda a Jesús a llevar la cruz",
+      "imagen": "./imagenes/viacrucis/estacion-05.webp",
+      "cita": "Mt 27, 32",
+      "lectura": "Al salir de la ciudad, los soldados encuentran a un hombre de Cirene llamado Simón y lo obligan a cargar con la cruz detrás de Jesús.",
+      "meditacion": "Todo aquel que soporta con amor pruebas, enfermedades o desprecios, o tiende la mano al hermano que sufre, se convierte en cirineo de Cristo. Compartir su madero en el servicio diario es participar en su obra de salvación.",
+      "oracion": "Señor, danos un corazón disponible para aliviar el peso de quienes caminan agobiados a nuestro lado."
+    },
+    {
+      "numero": 6,
+      "romano": "VI",
+      "titulo": "La Verónica limpia el rostro de Jesús",
+      "imagen": "./imagenes/viacrucis/estacion-06.webp",
+      "cita": "Sal 69, 8-9",
+      "lectura": "El salmista expresa el dolor del justo cubierto de ultrajes y vergüenza, tratado como extraño incluso ante los suyos.",
+      "meditacion": "Un gesto sencillo de ternura basta para que el rostro de Cristo quede grabado para siempre. Para San Pablo de la Cruz, la memoria amorosa de la Pasión es la puerta que conduce al alma hacia la unión íntima con Dios.",
+      "oracion": "Graba, Señor, tu rostro y tu Pasión en nuestro corazón, para que reconozcamos tu presencia en los rostros sufrientes del mundo."
+    },
+    {
+      "numero": 7,
+      "romano": "VII",
+      "titulo": "Jesús cae por segunda vez",
+      "imagen": "./imagenes/viacrucis/estacion-07.webp",
+      "cita": "Mt 11, 28-30",
+      "lectura": "Jesús llama hacia sí a los cansados y agobiados para ofrecerles descanso en su corazón manso y humilde.",
+      "meditacion": "Muchas veces el olvido de lo que Cristo sufrió por nosotros adormece el corazón en la indiferencia. Esta segunda caída del Señor nos despierta del letargo y nos invita a volver con gratitud a la fuente de su amor.",
+      "oracion": "Despierta nuestra fe, Señor, y no permitas que la rutina o el cansancio nos hagan olvidar cuánto nos has amado."
+    },
+    {
+      "numero": 8,
+      "romano": "VIII",
+      "titulo": "Jesús consuela a las mujeres de Jerusalén",
+      "imagen": "./imagenes/viacrucis/estacion-08.webp",
+      "cita": "Lc 23, 27-28",
+      "lectura": "Una gran multitud seguía a Jesús, entre ella mujeres que se golpeaban el pecho y lloraban por él; el Señor se vuelve para llamarlas a una conversión verdadera.",
+      "meditacion": "La contemplación de la Pasión no busca una emoción pasajera, sino transformar la vida. Meditar las penas del Salvador arranca de raíz el egoísmo y fortalece al alma en el amor sincero a Dios y al prójimo.",
+      "oracion": "Señor, transforma nuestras lágrimas en conversión auténtica y en obras concretas de misericordia y justicia."
+    },
+    {
+      "numero": 9,
+      "romano": "IX",
+      "titulo": "Jesús cae por tercera vez",
+      "imagen": "./imagenes/viacrucis/estacion-09.webp",
+      "cita": "Jn 10, 14-18",
+      "lectura": "El Buen Pastor entrega libremente su vida por sus ovejas: nadie se la arrebata, sino que la ofrece por amor para volverla a tomar.",
+      "meditacion": "Aunque el cuerpo desfallece por tercera vez, el amor de Jesús no retrocede. Cuando la cruz pesa sobre nuestros hombros y aprendemos a soportarla con paciencia y serenidad, comenzamos de verdad a ser discípulos de Cristo.",
+      "oracion": "Sostén, Señor, a quienes sienten agotadas sus fuerzas y danos perseverancia para seguirte hasta el final."
+    },
+    {
+      "numero": 10,
+      "romano": "X",
+      "titulo": "Jesús es despojado de sus vestiduras",
+      "imagen": "./imagenes/viacrucis/estacion-10.webp",
+      "cita": "Mt 27, 35",
+      "lectura": "Al llegar al Calvario, los soldados despojan a Jesús de sus vestiduras y las reparten echándolas a suertes.",
+      "meditacion": "Despojado de todo apoyo exterior, Jesús nos enseña la libertad profunda del Evangelio: desprendernos de apegos desordenados y del amor propio para revestirnos de su humildad, mansedumbre y caridad.",
+      "oracion": "Despréndenos, Señor, de todo lo que nos ata y reviste nuestro corazón de tus mismas virtudes."
+    },
+    {
+      "numero": 11,
+      "romano": "XI",
+      "titulo": "Jesús es clavado en la cruz",
+      "imagen": "./imagenes/viacrucis/estacion-11.webp",
+      "cita": "Mt 27, 33-38",
+      "lectura": "En el lugar llamado Calvario le ofrecen vino mezclado con hiel y lo clavan en la cruz en medio de dos malhechores.",
+      "meditacion": "Fijado al madero por manos y pies, Cristo convierte el dolor en cátedra de perdón y entrega. Toda nuestra gloria está en vivir unidos a Jesús Crucificado, ofreciendo cada día con fidelidad los sacrificios silenciosos del deber cotidiano.",
+      "oracion": "Por tus sagradas llagas, Señor, sana nuestras heridas interiores y enséñanos a perdonar sin medida."
+    },
+    {
+      "numero": 12,
+      "romano": "XII",
+      "titulo": "Jesús muere en la cruz",
+      "imagen": "./imagenes/viacrucis/estacion-12.webp",
+      "cita": "Mt 27, 45-50",
+      "lectura": "Desde el mediodía hasta las tres de la tarde se cubrió de tinieblas la tierra. Clamando con voz potente, Jesús entregó su espíritu en manos del Padre.",
+      "meditacion": "Jesús ha muerto para darnos vida. Ante el silencio de la Cruz, cuando toda la creación se estremece, nuestro corazón no puede permanecer frío ni insensible: solo cabe la adoración agradecida ante un amor llevado hasta el extremo.",
+      "silencio": true,
+      "oracion": "Señor Jesús, te damos gracias por haber muerto en la cruz por nuestros pecados. En tus manos encomendamos nuestra vida."
+    },
+    {
+      "numero": 13,
+      "romano": "XIII",
+      "titulo": "El cuerpo de Jesús es bajado de la cruz",
+      "imagen": "./imagenes/viacrucis/estacion-13.webp",
+      "cita": "Mt 27, 57-60",
+      "lectura": "Al caer la tarde, José de Arimatea obtiene permiso para bajar el cuerpo de Jesús y envolverlo en una sábana limpia.",
+      "meditacion": "Al pie de la Cruz está María recibiendo en sus brazos a su Hijo sin vida. Donde está Jesús Crucificado hallamos siempre a la Virgen Dolorosa, maestra de fidelidad y consuelo de todos los que sufren.",
+      "oracion": "Madre de los Dolores, abraza con tu ternura a todas las familias que lloran la partida de sus seres queridos."
+    },
+    {
+      "numero": 14,
+      "romano": "XIV",
+      "titulo": "Jesús es puesto en el sepulcro",
+      "imagen": "./imagenes/viacrucis/estacion-14.webp",
+      "cita": "Mt 27, 62-66",
+      "lectura": "El cuerpo de Jesús queda depositado en el sepulcro nuevo excavado en la roca, sellado por los guardias mientras aguarda el tercer día.",
+      "meditacion": "El Crucificado es el libro abierto donde se aprenden todas las virtudes y la ciencia de los santos. En el silencio del sepulcro velamos con María, seguros de que la muerte no tiene la última palabra y ya despunta el alba de la Resurrección.",
+      "oracion": "Señor Jesús, mantén viva en nosotros la esperanza pascual para ser testigos alegres de tu vida nueva."
+    }
+  ],
+  "oracionFinal": {
+    "titulo": "Oración final",
+    "texto": "Señor Dios nuestro, Tú nos llamas a morir al pecado junto con tu Hijo Jesucristo para renacer con Él a la alegría de una vida nueva. Concédenos un arrepentimiento sincero y un corazón agradecido, para que, unidos a Cristo muerto, sepultado y resucitado, llevemos siempre grabada su Pasión en nuestra vida. Por Jesucristo nuestro Señor. Amén."
+  }
+}
