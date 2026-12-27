@@ -5,7 +5,9 @@
 const STORAGE = {
   theme: 'dp_theme',
   font: 'dp_font',
+  wakeLock: 'dp_wakelock',
   haptics: 'dp_haptics',
+  smartReset: 'dp_smart_reset',
   showVariants: 'dp_show_variants',
   hourlyNotify: 'dp_hourly_notify',
   hourlyMode: 'dp_hourly_mode',       // '24h' | 'viernes' | 'indefinido'
@@ -13,7 +15,9 @@ const STORAGE = {
   hourlyQuiet: 'dp_hourly_quiet',     // descanso nocturno 22:00-06:00
   favorites: 'dp_favorites',
   beadsPrefix: 'dp_beads_',
+  beadsMetaPrefix: 'dp_beads_meta_',
   tourPrefix: 'dp_tour_seen_v1_',
+  setupDone: 'dp_initial_setup_v1',
 };
 
 const state = {
@@ -37,12 +41,15 @@ const state = {
   busqueda: '',
   favoritos: new Set(JSON.parse(localStorage.getItem(STORAGE.favorites) || '[]')),
   haptics: localStorage.getItem(STORAGE.haptics) !== 'false',
+  smartReset: localStorage.getItem(STORAGE.smartReset) === 'true',
   showVariants: localStorage.getItem(STORAGE.showVariants) === 'true',
   hourlyNotify: localStorage.getItem(STORAGE.hourlyNotify) === 'true',
   hourlyMode: localStorage.getItem(STORAGE.hourlyMode) || '24h',
   hourlyUntil: Number(localStorage.getItem(STORAGE.hourlyUntil) || '0'),
   hourlyQuiet: localStorage.getItem(STORAGE.hourlyQuiet) !== 'false',
   lastNotifiedHour: new Date().getHours(),
+  currentDateKey: '',
+  wakeLockEnabled: localStorage.getItem(STORAGE.wakeLock) === 'true',
   wakeLock: null,
 };
 
@@ -226,20 +233,55 @@ async function cargarDevocion(id) {
 
 // ---------------- Persistencia de cuentas ----------------
 
+function getLocalDateKey() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 function getBeadMap(key) {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE.beadsPrefix + key) || '{}');
+    const raw = localStorage.getItem(STORAGE.beadsPrefix + key);
+    if (!raw) return {};
+    const map = JSON.parse(raw);
+    const today = getLocalDateKey();
+    const metaRaw = localStorage.getItem(STORAGE.beadsMetaPrefix + key);
+    const meta = metaRaw ? JSON.parse(metaRaw) : null;
+
+    if (!meta || !meta.date) {
+      localStorage.setItem(
+        STORAGE.beadsMetaPrefix + key,
+        JSON.stringify({ date: today, complete: false })
+      );
+      return map;
+    }
+
+    if (meta.date !== today) {
+      // Por defecto: reinicio automático diario. Con reinicio inteligente: solo reinicia si ayer quedó completa.
+      if (!state.smartReset || meta.complete) {
+        resetBeadMap(key);
+        return {};
+      }
+    }
+    return map;
   } catch {
     return {};
   }
 }
 
-function saveBeadMap(key, map) {
+function saveBeadMap(key, map, { complete = false } = {}) {
   localStorage.setItem(STORAGE.beadsPrefix + key, JSON.stringify(map));
+  localStorage.setItem(
+    STORAGE.beadsMetaPrefix + key,
+    JSON.stringify({ date: getLocalDateKey(), complete: Boolean(complete) })
+  );
 }
 
 function resetBeadMap(key) {
   localStorage.removeItem(STORAGE.beadsPrefix + key);
+  localStorage.removeItem(STORAGE.beadsMetaPrefix + key);
 }
 
 // ---------------- Preferencias y Wake Lock ----------------
@@ -260,24 +302,44 @@ function applyFont(font) {
   });
 }
 
-async function setWakeLock(enabled) {
+function syncWakeLockUI(enabled) {
   const toggle = document.getElementById('toggle-wakelock');
+  if (toggle) toggle.checked = enabled;
+  const setupToggle = document.getElementById('setup-wakelock');
+  if (setupToggle) setupToggle.checked = enabled;
+  const setupHint = document.getElementById('setup-wakelock-hint');
+  if (setupHint) {
+    setupHint.textContent = enabled
+      ? 'La pantalla permanecerá encendida mientras rezas'
+      : 'Usará el tiempo normal de tu teléfono';
+  }
+}
+
+async function setWakeLock(enabled, { persist = true } = {}) {
+  state.wakeLockEnabled = Boolean(enabled);
+  if (persist) {
+    localStorage.setItem(STORAGE.wakeLock, String(state.wakeLockEnabled));
+  }
+  syncWakeLockUI(state.wakeLockEnabled);
+
   if (!('wakeLock' in navigator)) {
-    if (toggle) toggle.checked = false;
     return;
   }
   try {
-    if (enabled) {
-      state.wakeLock = await navigator.wakeLock.request('screen');
-      state.wakeLock.addEventListener('release', () => {
-        state.wakeLock = null;
-      });
+    if (state.wakeLockEnabled) {
+      if (!state.wakeLock) {
+        state.wakeLock = await navigator.wakeLock.request('screen');
+        state.wakeLock.addEventListener('release', () => {
+          state.wakeLock = null;
+        });
+      }
     } else if (state.wakeLock) {
       await state.wakeLock.release();
       state.wakeLock = null;
     }
   } catch {
-    if (toggle) toggle.checked = false;
+    // Si el navegador aún requiere interacción o no está visible, mantenemos la preferencia
+    // y se reintentará al volver a enfocarse.
   }
 }
 
@@ -310,7 +372,7 @@ function navegar(hash) {
 }
 
 async function handleRoute() {
-  if (tourState.active) endTour();
+  if (tourState.active) endTour({ fromRoute: true });
   state.stanzaRevealIdx = null;
   state.cierreDoneReveal = false;
   const raw = (window.location.hash || '#inicio').slice(1);
@@ -1510,7 +1572,8 @@ function renderCoronaView(data) {
       const wasCierreDone = isCierre && cierreBeadsList.every((b) => beadMap[b.id]);
 
       beadMap[bid] = !beadMap[bid];
-      saveBeadMap(beadKey, beadMap);
+      const coronaComplete = allBeadIds.length > 0 && allBeadIds.every((id) => beadMap[id]);
+      saveBeadMap(beadKey, beadMap, { complete: coronaComplete });
 
       const isNowComplete = beads ? beads.every((b) => beadMap[b.id]) : false;
       const isNowCierreDone = isCierre && cierreBeadsList.every((b) => beadMap[b.id]);
@@ -1546,7 +1609,8 @@ function renderCoronaView(data) {
       const next = beads.find((b) => !beadMap[b.id]);
       if (next) {
         beadMap[next.id] = true;
-        saveBeadMap(beadKey, beadMap);
+        const coronaComplete = allBeadIds.length > 0 && allBeadIds.every((id) => beadMap[id]);
+        saveBeadMap(beadKey, beadMap, { complete: coronaComplete });
         const isNowComplete = beads.every((b) => beadMap[b.id]);
         if (!wasComplete && isNowComplete) {
           onMysteryCompleted(mIdx);
@@ -1813,7 +1877,8 @@ function renderViacrucisView(data) {
     });
 
     const handleBeadUpdate = (justCompleted) => {
-      saveBeadMap(beadKey, beadMap);
+      const vcComplete = data.estaciones.every((e) => isStationComplete(e.numero));
+      saveBeadMap(beadKey, beadMap, { complete: vcComplete });
       if (justCompleted) {
         vibrate([18, 70, 28]);
       } else {
@@ -1996,7 +2061,8 @@ function renderPalabrasView(data) {
       const idx = Number(btn.dataset.markWord);
       const key = `p${idx}`;
       beadMap[key] = !beadMap[key];
-      saveBeadMap(beadKey, beadMap);
+      const wordsComplete = data.palabras.every((_, i) => Boolean(beadMap[`p${i}`]));
+      saveBeadMap(beadKey, beadMap, { complete: wordsComplete });
       if (beadMap[key]) {
         vibrate([16, 60, 24]);
         state.stanzaRevealIdx = idx;
@@ -2155,29 +2221,58 @@ function closeSheet(id) {
 const TOUR_CATALOG = {
   general: [
     {
+      view: 'inicio',
       selector: '#cover-quote-card',
       title: 'El Signo Pasionista y San Pablo de la Cruz',
       body: 'Toca el Emblema Pasionista de la izquierda para descubrir el significado de cada parte de nuestro escudo, toca la frase para leer el contexto de la carta, o pulsa ↻ para cambiar rápido.',
     },
     {
+      view: 'inicio',
       selector: '#open-live-hour',
       title: 'Reloj de la Pasión en vivo',
       body: 'Detecta automáticamente la hora de tu teléfono y te propone el misterio correspondiente para acompañar a Jesús durante las 24 horas del día y de la noche.',
     },
     {
+      view: 'inicio',
       selector: '#btn-prayers',
       title: 'Oraciones comunes siempre a mano',
       body: 'Toca esta cruz desde cualquier devoción para consultar el Padrenuestro, Avemaría, Gloria y la Jaculatoria Pasionista sin perder tu lugar de lectura.',
     },
     {
+      view: 'inicio',
       selector: '#btn-settings',
-      title: 'Papel, letra y modalidades de rezo',
+      title: 'Papel, letra y ajustes de rezo',
       body: 'Elige entre Marfil, Breviario (sepia) o Vigilia (oscuro), ajusta el tamaño de letra, mantén la pantalla encendida o activa otras modalidades de rezo además de las tradicionales.',
     },
     {
+      view: 'inicio',
       selector: '[data-open-devocion="cinco-llagas"]',
       title: 'Coronas con cuentas del rosario pasionista',
       body: 'Dentro de las Cinco Llagas y los Siete Dolores encontrarás las cuentas de madera negra y medallas de nuestro hábito, con vibración suave y paso automático al siguiente misterio.',
+    },
+    {
+      view: 'inicio',
+      selector: '.bottom-nav [data-nav="inicio"]',
+      title: 'Barra inferior · Inicio',
+      body: 'Desde esta barra te mueves por todo el devocionario. «Inicio» te regresa siempre a la portada con el buscador y la lista completa de devociones.',
+    },
+    {
+      view: 'reloj',
+      selector: '.bottom-nav [data-nav="reloj"]',
+      title: 'Barra inferior · Reloj 24h',
+      body: 'Entra directo al Reloj de la Pasión para contemplar las 24 horas de Jesús y activar avisos cada hora si lo deseas.',
+    },
+    {
+      view: 'favoritos',
+      selector: '.bottom-nav [data-nav="favoritos"]',
+      title: 'Barra inferior · Guardadas',
+      body: 'Toca la estrella ☆ en tus devociones favoritas para tenerlas reunidas aquí y abrirlas en un toque.',
+    },
+    {
+      view: 'fuentes',
+      selector: '.bottom-nav [data-nav="fuentes"]',
+      title: 'Barra inferior · Fuentes y créditos',
+      body: 'Consulta las fuentes impresas, nuestra comunidad, el Signo Pasionista y vuelve a ver esta guía cuando gustes. Al cerrar, regresarás al Inicio.',
     },
   ],
   corona: [
@@ -2258,11 +2353,50 @@ function positionTourSpotlight() {
   card.classList.toggle('at-top', inLowerHalf);
 }
 
+function showTourView(viewName) {
+  if (!viewName) return;
+  if (viewName === 'inicio') {
+    if (state.vista !== 'inicio') {
+      state.vista = 'inicio';
+      renderInicio();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  } else if (viewName === 'reloj' && state.relojData) {
+    if (!(state.vista === 'devocion' && state.devocionActual === 'reloj-pasion')) {
+      state.vista = 'devocion';
+      state.devocionActual = 'reloj-pasion';
+      setTopbar({
+        kicker: 'Memoria de la Pasión',
+        title: state.relojData.titulo,
+        showBack: false,
+      });
+      updateBottomNav('reloj');
+      renderRelojView(state.relojData);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  } else if (viewName === 'favoritos') {
+    if (state.vista !== 'favoritos') {
+      state.vista = 'favoritos';
+      renderFavoritos();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  } else if (viewName === 'fuentes') {
+    if (state.vista !== 'fuentes') {
+      state.vista = 'fuentes';
+      renderFuentes();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }
+}
+
 function renderTourStep() {
   const stepCfg = tourState.steps[tourState.step];
   if (!stepCfg) {
     endTour();
     return;
+  }
+  if (stepCfg.view) {
+    showTourView(stepCfg.view);
   }
   const target = document.querySelector(stepCfg.selector);
 
@@ -2305,11 +2439,11 @@ function renderTourStep() {
   btnNext.textContent =
     tourState.step === tourState.steps.length - 1
       ? tourState.key === 'general'
-        ? 'Comenzar a rezar'
+        ? 'Volver al Inicio'
         : 'Entendido'
       : 'Siguiente';
 
-  if (target) {
+  if (target && !target.closest('.bottom-nav') && !target.closest('.topbar')) {
     target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setTimeout(positionTourSpotlight, 240);
   }
@@ -2317,8 +2451,8 @@ function renderTourStep() {
 }
 
 function launchTourWithSteps(key, rawSteps) {
-  // Filtrar solo pasos cuyo elemento exista en la vista actual
-  const validSteps = rawSteps.filter((s) => document.querySelector(s.selector));
+  // Filtrar solo pasos cuyo elemento exista en la vista actual (o pasos que cambian a otra pestaña)
+  const validSteps = rawSteps.filter((s) => (s.view && s.view !== 'inicio') || document.querySelector(s.selector));
   if (!validSteps.length) return;
 
   tourState.active = true;
@@ -2357,14 +2491,20 @@ function startSectionTour(sectionKey) {
 function maybeAutoSectionTour(sectionKey) {
   if (tourState.active) return;
   if (localStorage.getItem(STORAGE.tourPrefix + sectionKey)) return;
+  const expectedDevocion = state.devocionActual;
   setTimeout(() => {
-    if (!tourState.active && !localStorage.getItem(STORAGE.tourPrefix + sectionKey)) {
+    if (
+      !tourState.active &&
+      state.vista === 'devocion' &&
+      state.devocionActual === expectedDevocion &&
+      !localStorage.getItem(STORAGE.tourPrefix + sectionKey)
+    ) {
       startSectionTour(sectionKey);
     }
   }, 420);
 }
 
-function endTour() {
+function endTour({ fromRoute = false } = {}) {
   const finishedKey = tourState.key || 'general';
   tourState.active = false;
   localStorage.setItem(STORAGE.tourPrefix + finishedKey, '1');
@@ -2372,6 +2512,17 @@ function endTour() {
   if (layer) {
     layer.hidden = true;
     layer.setAttribute('aria-hidden', 'true');
+  }
+
+  if (!fromRoute) {
+    if (finishedKey === 'general') {
+      state.vista = 'inicio';
+      renderInicio();
+      if (window.location.hash !== '#inicio') {
+        history.replaceState(null, '', '#inicio');
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }
 
@@ -2394,6 +2545,82 @@ async function registerOfflineSW() {
       $offlineStatus.innerHTML = '<span class="status-dot" style="background:#B88322;"></span><span>Caché offline disponible al servir por HTTP/HTTPS</span>';
     }
   }
+}
+
+// ---------------- Guía de configuración inicial (1.ª ejecución) ----------------
+
+const SETUP_STEPS = [
+  {
+    title: 'Elige la apariencia del papel',
+    desc: 'Escoge el fondo más cómodo para tus ojos al rezar.',
+  },
+  {
+    title: 'Ajusta el tamaño de la letra',
+    desc: 'Toca cada opción hasta leer con calma y sin forzar la vista.',
+  },
+  {
+    title: 'Mantener pantalla encendida',
+    desc: 'Evita que el teléfono se apague o bloquee mientras rezas una corona o el Viacrucis.',
+  },
+];
+
+const setupState = {
+  active: false,
+  step: 0,
+  onComplete: null,
+};
+
+function renderSetupStep() {
+  const stepCfg = SETUP_STEPS[setupState.step];
+  if (!stepCfg) return;
+
+  document.getElementById('setup-step-badge').textContent = `Configuración · Paso ${setupState.step + 1} de ${SETUP_STEPS.length}`;
+  document.getElementById('setup-title').textContent = stepCfg.title;
+  document.getElementById('setup-desc').textContent = stepCfg.desc;
+
+  document.querySelectorAll('[data-setup-pane]').forEach((pane) => {
+    pane.hidden = Number(pane.dataset.setupPane) !== setupState.step;
+  });
+
+  const dots = document.querySelectorAll('#setup-dots .tour-dot');
+  dots.forEach((dot, idx) => dot.classList.toggle('active', idx === setupState.step));
+
+  const btnPrev = document.getElementById('setup-prev');
+  const btnNext = document.getElementById('setup-next');
+  if (btnPrev) btnPrev.disabled = setupState.step === 0;
+  if (btnNext) {
+    btnNext.textContent = setupState.step === SETUP_STEPS.length - 1 ? 'Listo, comenzar' : 'Siguiente →';
+  }
+}
+
+function openInitialSetup(onComplete) {
+  const layer = document.getElementById('setup-layer');
+  if (!layer) {
+    onComplete?.();
+    return;
+  }
+  setupState.active = true;
+  setupState.step = 0;
+  setupState.onComplete = onComplete || null;
+
+  syncWakeLockUI(state.wakeLockEnabled);
+  renderSetupStep();
+
+  layer.hidden = false;
+  layer.setAttribute('aria-hidden', 'false');
+}
+
+function closeInitialSetup() {
+  setupState.active = false;
+  localStorage.setItem(STORAGE.setupDone, '1');
+  const layer = document.getElementById('setup-layer');
+  if (layer) {
+    layer.hidden = true;
+    layer.setAttribute('aria-hidden', 'true');
+  }
+  const cb = setupState.onComplete;
+  setupState.onComplete = null;
+  cb?.();
 }
 
 // ---------------- Pantalla breve de saludo al abrir ----------------
@@ -2436,6 +2663,7 @@ async function init() {
   applyFont(localStorage.getItem(STORAGE.font) || 'md');
   applyLiturgyStyle();
   checkHourlyExpiration();
+  state.currentDateKey = getLocalDateKey();
 
   const hapticsToggle = document.getElementById('toggle-haptics');
   if (hapticsToggle) {
@@ -2443,6 +2671,16 @@ async function init() {
     hapticsToggle.addEventListener('change', (e) => {
       state.haptics = e.target.checked;
       localStorage.setItem(STORAGE.haptics, String(state.haptics));
+    });
+  }
+
+  const smartResetToggle = document.getElementById('toggle-smart-reset');
+  if (smartResetToggle) {
+    smartResetToggle.checked = state.smartReset;
+    smartResetToggle.addEventListener('change', (e) => {
+      state.smartReset = e.target.checked;
+      localStorage.setItem(STORAGE.smartReset, String(state.smartReset));
+      vibrate(12);
     });
   }
 
@@ -2464,6 +2702,47 @@ async function init() {
   if (wakeToggle) {
     wakeToggle.addEventListener('change', (e) => setWakeLock(e.target.checked));
   }
+
+  const setupWakeToggle = document.getElementById('setup-wakelock');
+  if (setupWakeToggle) {
+    setupWakeToggle.addEventListener('change', (e) => {
+      vibrate(12);
+      setWakeLock(e.target.checked);
+    });
+  }
+
+  syncWakeLockUI(state.wakeLockEnabled);
+  if (state.wakeLockEnabled) {
+    setWakeLock(true, { persist: false });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && state.wakeLockEnabled && !state.wakeLock) {
+      setWakeLock(true, { persist: false });
+    }
+  });
+
+  // Controles de la guía de configuración inicial
+  document.getElementById('setup-skip')?.addEventListener('click', () => {
+    vibrate(10);
+    closeInitialSetup();
+  });
+  document.getElementById('setup-prev')?.addEventListener('click', () => {
+    if (setupState.step > 0) {
+      setupState.step -= 1;
+      vibrate(10);
+      renderSetupStep();
+    }
+  });
+  document.getElementById('setup-next')?.addEventListener('click', () => {
+    if (setupState.step < SETUP_STEPS.length - 1) {
+      setupState.step += 1;
+      vibrate(12);
+      renderSetupStep();
+    } else {
+      vibrate(20);
+      closeInitialSetup();
+    }
+  });
 
   // Botones de barra superior
   $btnBack.addEventListener('click', () => navegar('#inicio'));
@@ -2499,7 +2778,7 @@ async function init() {
 
   // Controles de la guía interactiva
   document.getElementById('btn-launch-tour')?.addEventListener('click', () => startTour());
-  document.getElementById('tour-skip')?.addEventListener('click', endTour);
+  document.getElementById('tour-skip')?.addEventListener('click', () => endTour());
   document.getElementById('tour-prev')?.addEventListener('click', () => {
     if (tourState.step > 0) {
       tourState.step -= 1;
@@ -2540,10 +2819,18 @@ async function init() {
   await handleRoute();
   registerOfflineSW();
 
-  // Mostrar saludo pasionista breve (1 vez por sesión) y luego, si es primera visita, la guía
+  // Mostrar saludo pasionista breve (1 vez por sesión) y en la 1.ª ejecución abrir la configuración inicial
   runWelcomeSplash(() => {
-    if (!localStorage.getItem(STORAGE.tourPrefix + 'general') && state.vista === 'inicio') {
-      setTimeout(() => startTour(), 320);
+    const maybeStartGeneralTour = () => {
+      if (!localStorage.getItem(STORAGE.tourPrefix + 'general') && state.vista === 'inicio') {
+        setTimeout(() => startTour(), 320);
+      }
+    };
+
+    if (!localStorage.getItem(STORAGE.setupDone)) {
+      setTimeout(() => openInitialSetup(maybeStartGeneralTour), 220);
+    } else {
+      maybeStartGeneralTour();
     }
   });
 
@@ -2551,6 +2838,12 @@ async function init() {
   setInterval(() => {
     checkHourlyExpiration();
     applyLiturgyStyle();
+    const todayKey = getLocalDateKey();
+    const dayChanged = todayKey !== state.currentDateKey;
+    if (dayChanged) {
+      state.currentDateKey = todayKey;
+    }
+
     const nowHour = new Date().getHours();
     const allowToday = state.hourlyMode !== 'viernes' || isFridaySpecial();
     const allowThisHour = !state.hourlyQuiet || !isQuietHour(nowHour);
@@ -2565,6 +2858,8 @@ async function init() {
     if (state.vista === 'inicio') renderInicio();
     else if (state.vista === 'devocion' && state.devocionActual === 'reloj-pasion') {
       renderRelojView(state.relojData);
+    } else if (dayChanged && state.vista === 'devocion' && state.devocionActual) {
+      renderDevocion(state.devocionActual);
     }
   }, 60000);
 }

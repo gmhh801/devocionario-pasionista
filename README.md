@@ -32,14 +32,15 @@ Aplicación web progresiva (**PWA**) de bolsillo, **100 % offline-first**, sin r
 
 - **100 % offline-first (`Service Worker`):** precarga toda la app, textos JSON y las 14 imágenes WebP para rezar sin conexión.
 - **Diseño de «librito de bolsillo»:** tres temas tipográficos (*Marfil*, *Breviario* y *Vigilia*), cuatro tamaños de letra, bloqueo de suspensión de pantalla (*Wake Lock*), vibración háptica opcional al pasar cuentas y ambientación litúrgica automática los viernes y a la Hora Nona (15:00).
+- **Configuración inicial y cuentas inteligentes:** asistente de 3 pasos en la primera apertura (papel, letra y pantalla activa), guía interactiva por toda la barra inferior y reinicio automático diario de cuentas (con modo opcional de reinicio inteligente).
 - **Ligera y sin frameworks:** HTML, CSS y JavaScript modular puro (`~1.9 MB` totales incluyendo mosaicos).
 
 ---
 
 ## Fuentes devocionales consultadas
 
-1. **Nuevo Devoto de la Pasión** — P. Fernando Piélagos, C.P. · Misioneros Pasionistas, Vicariato «Santa María de Guadalupe», México (hoy integrado en la [Provincia de Cristo Rey](https://www.pasionistasreg.com)).
-2. **«Nuestra» Pasión** — P. Pablo García, C.P. · Ediciones Misioneros Pasionistas, Provincia de Cristo Rey, México D.F., 2015.
+1. **Nuevo Devoto de la Pasión** — P. Fernando Piélagos Mediavilla, C.P. · Misioneros Pasionistas, Vicariato «Santa María de Guadalupe», México (hoy integrado en la [Provincia del Sagrado Corazón · SCOR](https://pasionistas-scor.com)).
+2. **«Nuestra» Pasión** — P. Pablo García Macho, C.P. ([Provincia del Sagrado Corazón · SCOR](https://pasionistas-scor.com); ed. original: Ediciones Sígueme, España) · Reedición consultada: Ediciones Misioneros Pasionistas, [Provincia de Cristo Rey](https://www.pasionistasreg.com), México D.F., 2015 (con cesión de derechos).
 3. **Preghiere e Canti — Missionari Passionisti** (trad. fiel del italiano) — Commissione Apostolato DOL · Centro Missionario Passionista, Calvi Risorta / Nápoles, 2010 — [Provincia MAPRAES](https://www.mapraes.org).
 
 ---
