@@ -1,0 +1,264 @@
+{
+  "titulo": "Sentencias de San Pablo de la Cruz",
+  "fuenteGeneral": "Cartas de San Pablo de la Cruz (Cartas a los Laicos y Cartas a los Pasionistas)",
+  "saludoInicial": {
+    "id": "SPC-08",
+    "texto": "«La Pasión de nuestro Señor Jesucristo esté siempre en nuestros corazones.»",
+    "autor": "San Pablo de la Cruz",
+    "latin": "Passio Domini Nostri Iesu Christi sit semper in cordibus nostris."
+  },
+  "citas": [
+    {
+      "id": "SPC-01",
+      "categoria": "Paz y calma",
+      "texto": "Tenga el corazón tranquilo, tranquilícelo a menudo.",
+      "variante": "«Tener el corazón siempre tranquilo, porque el diablo pesca en el agua turbia» (combinada con la exhortación a la calma).",
+      "contexto": "Consejo práctico a laicos (como Antonio Goffredi y Lucía Burlini) para no ceder ante la agitación interior o los escrúpulos tras cometer un defecto.",
+      "fuente": "Cartas a los Laicos (I y II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-06",
+      "categoria": "Interioridad y presencia",
+      "texto": "Hacer del propio corazón un oratorio para el Crucificado.",
+      "variante": null,
+      "contexto": "Invitación a transformar la vida cotidiana en un espacio de oración continua llevando la memoria de Cristo en el interior.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-13",
+      "categoria": "Silencio y discernimiento",
+      "texto": "Los peces no tienen lengua. En medio del mar tempestuoso nadan deslizándose en silencio.",
+      "variante": null,
+      "contexto": "Metáfora visual dirigida a laicos en prueba: quien atraviesa tempestades de sufrimiento debe custodiar la paz sin lamentarse ante nadie.",
+      "fuente": "Cartas a los Laicos (I y II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-23",
+      "categoria": "Humildad y nuevo comienzo",
+      "texto": "Ahora comienzas a ser discípulo de Cristo.",
+      "variante": "«Nunc incipis esse discipulus Christi» (inspirada en San Ignacio de Antioquía).",
+      "contexto": "Escrita a Inés Grazi y al Sr. Antonio al crecer sus cruces; señala que las pruebas marcan el verdadero inicio de la madurez cristiana.",
+      "fuente": "Cartas a los Laicos (I y II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-09",
+      "categoria": "Interioridad y presencia",
+      "texto": "Dios está más cerca de nosotros que la piel a nuestra carne.",
+      "variante": "«Dios está más cerca de nosotros que nosotros de nosotros mismos, bastante más cercano que la piel a nuestra carne.»",
+      "contexto": "Imagen gráfica usada en sus cartas para recordar la inhabitación divina y facilitar la oración de recogimiento sin esfuerzos de imaginación.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-11",
+      "categoria": "Silencio y discernimiento",
+      "texto": "Padecer y callar.",
+      "variante": "«Padecer y callar» (Iesus autem tacebat). «Es este un camino y una regla cortos para ser pronto santa y perfecta.»",
+      "contexto": "Su máxima preferida, repetida a María Teresa Palozzi, Ana María Calcagnini e Inés Grazi; imita el silencio de Jesús en la Pasión.",
+      "fuente": "Cartas a los Laicos (I y II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-04",
+      "categoria": "Paz y calma",
+      "texto": "La paz del corazón es reposo en Dios.",
+      "variante": null,
+      "contexto": "Síntesis de su dirección a María Teresa Palozzi: la paz interior brota del abandono en Dios y capacita para ser instrumento de paz con los demás.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-25",
+      "categoria": "Humildad y nuevo comienzo",
+      "texto": "Para ser santo se requiere una N y una T.",
+      "variante": "«Para ser santo se requiere una N y una T… la N eres tú, que eres una horrible Nada… La T es Dios, que es el Infinito Todo por esencia.»",
+      "contexto": "Fórmula mnemotécnica escrita a Mariana Girelli (1766) y al P. Pedro Vico (1768) para dejar que la propia pequeñez se sumerja en Dios.",
+      "fuente": "Cartas a los Pasionistas / Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-05",
+      "categoria": "Interioridad y presencia",
+      "texto": "Es un reposo recíproco: Dios en usted y usted en Dios.",
+      "variante": null,
+      "contexto": "Carta n. 51 a Lucía Burlini (1751); describe la intimidad contemplativa del alma que, desprendida de lo creado, descansa en el amor divino.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-14",
+      "categoria": "Silencio y discernimiento",
+      "texto": "Aférrese a los frutos y no a las hojas.",
+      "variante": "Variante en cartas: «Agárrese a los frutos y no a las hojas.»",
+      "contexto": "Carta al P. Tomás Fossi (1770); exhorta a buscar virtudes sólidas y fe viva en lugar de apegarse a consuelos o gustos sensibles en la oración.",
+      "fuente": "Cartas a los Pasionistas / Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-19",
+      "categoria": "Fortaleza en la prueba",
+      "texto": "Quien sube por la escalera del desnudo padecer sube al mismo tiempo por la escalera del puro amor.",
+      "variante": "«Quien sube hasta arriba en la escalera del desnudo padecer sube al mismo tiempo por la escalera del puro amor.»",
+      "contexto": "Definición nuclear de la espiritualidad pasionista: el sufrimiento aceptado sin consuelos egoístas desemboca en el amor más puro.",
+      "fuente": "Cartas a los Laicos (I y II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-02",
+      "categoria": "Paz y calma",
+      "texto": "El diablo pesca en el agua turbia.",
+      "variante": "«Haga el gran esfuerzo de tener el corazón siempre tranquilo, porque el diablo pesca en el agua turbia.»",
+      "contexto": "Escrita a la laica Inés Grazi; advierte que la inquietud y el desasosiego interior favorecen la tentación, mientras que la paz protege el alma.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-07",
+      "categoria": "Interioridad y presencia",
+      "texto": "Permanezca usted solitaria dentro de sí misma, en el tabernáculo de su corazón.",
+      "variante": null,
+      "contexto": "Escrita a Inés Grazi en tiempos de aridez; anima a recogerse en el santuario interior para tratar a solas con Jesús.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-28",
+      "categoria": "Muerte mística y Pasión",
+      "texto": "Hacer y promover la memoria de la pasión de Jesús.",
+      "variante": null,
+      "contexto": "Frase sintética con la que San Pablo de la Cruz definía su experiencia mística y el fin específico de la Congregación Pasionista.",
+      "fuente": "Cartas a los Pasionistas",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-12",
+      "categoria": "Silencio y discernimiento",
+      "texto": "Quien mucho padece, mucho calla.",
+      "variante": null,
+      "contexto": "Carta al Sr. Tomás; compara el sufrimiento con un bálsamo precioso que se evapora por la vanagloria si no se guarda bajo el sello del silencio.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-03",
+      "categoria": "Paz y calma",
+      "texto": "La verdadera paz no consiste en el consuelo sensible sino en la resignación a la divina voluntad.",
+      "variante": "«La verdadera paz no consiste en el consuelo sensible sino en la verdadera resignación a la divina voluntad en la parte superior del espíritu.»",
+      "contexto": "Dirigida en momentos de dificultad fundacional; enseña que la paz auténtica es aceptación de la voluntad de Dios por encima de las emociones.",
+      "fuente": "Cartas a los Laicos (I y II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-22",
+      "categoria": "Fortaleza en la prueba",
+      "texto": "Quien permanece en su nada y confía en Dios, no será engañado.",
+      "variante": "«Quien permanece en su nada, quien desconfía de sí mismo y confía en Dios, no será engañado.»",
+      "contexto": "Criterio de discernimiento para evitar ilusiones espirituales: la verdadera humildad y la confianza en Dios protegen del engaño.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-10",
+      "categoria": "Interioridad y presencia",
+      "texto": "Cuando se duerme este divino sueño en Jesucristo se aprende más que todos los sabios del mundo.",
+      "variante": "«Cuando se duerme este divino sueño en Jesucristo se aprende más que todos los sabios del mundo cuando, despiertos, estudian sus ciencias.»",
+      "contexto": "Carta n. 50 a Lucía Burlini (1749); alude al conocimiento infuso que Dios concede en el reposo de la oración contemplativa.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-17",
+      "categoria": "Fortaleza en la prueba",
+      "texto": "Cuando el padecer está más privado de consuelo es más puro.",
+      "variante": "«Cuando la cruz es más aflictiva y penetrante, mejor. Cuando el padecer está más privado de consuelo es más puro.»",
+      "contexto": "Carta n. 565 a Inés Grazi (1743); explica que el sufrimiento sin alivio humano purifica la intención y une más directamente con Dios.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-15",
+      "categoria": "Silencio y discernimiento",
+      "texto": "En la soledad interior se aprende más callando, con sagrado silencio de fe, que hablando.",
+      "variante": null,
+      "contexto": "Enseñanza sobre el silencio interior como escuela donde el Espíritu Santo instruye al alma sin ruido de discursos.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-24",
+      "categoria": "Humildad y nuevo comienzo",
+      "texto": "Nada tener, nada saber, nada poder.",
+      "variante": null,
+      "contexto": "Fórmula recurrente en cartas a religiosos y laicos (como Ana María Calcagnini) para expresar el despojo radical del corazón ante Dios.",
+      "fuente": "Cartas a los Pasionistas / Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-08",
+      "categoria": "Interioridad y presencia",
+      "texto": "La Pasión de nuestro Señor Jesucristo esté siempre en nuestros corazones.",
+      "variante": "«Passio Domini Nostri Iesu Christi sit semper in cordibus nostris.»",
+      "contexto": "Saludo y jaculatoria habitual al inicio de sus cartas; resume el centro de la espiritualidad pasionista.",
+      "fuente": "Cartas a los Laicos (I y II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-16",
+      "categoria": "Silencio y discernimiento",
+      "texto": "Cuanto más ruido hacen los diablos es signo de que el alma se acerca más a Dios.",
+      "variante": null,
+      "contexto": "Carta n. 565 a Inés Grazi (1743); busca quitar el miedo ante las tentaciones fuertes, interpretándolas como señal de progreso espiritual.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-18",
+      "categoria": "Fortaleza en la prueba",
+      "texto": "Cuando las criaturas nos son más contrarias, nos acercamos más a la unión con el Creador.",
+      "variante": "Tercera parte de la sentencia de la Carta n. 565 a Inés Grazi (1743).",
+      "contexto": "Anima a ver las contrariedades humanas como ocasión para desprenderse de apoyos terrenos y acercarse a Dios.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-27",
+      "categoria": "Muerte mística y Pasión",
+      "texto": "La vida de los verdaderos siervos de Dios es morir cada día.",
+      "variante": "«La vida de los verdaderos siervos de Dios es morir cada día: Quotidie morimur.»",
+      "contexto": "Carta n. 282 al P. Tomás Fossi (1768); resume la «muerte mística» al amor propio para renacer en Cristo a una vida nueva.",
+      "fuente": "Cartas a los Pasionistas / Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-21",
+      "categoria": "Fortaleza en la prueba",
+      "texto": "Es mejor padecer con Jesucristo y en Jesucristo, sin verlo ni saberlo o entenderlo.",
+      "variante": null,
+      "contexto": "Carta a Ana María Calcagnini; enseña que en la noche oscura de la fe no hace falta comprender racionalmente la prueba para que sea fecunda.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": false
+    },
+    {
+      "id": "SPC-20",
+      "categoria": "Fortaleza en la prueba",
+      "texto": "Quien supiera el gran tesoro que se encuentra en el padecer no desearía otra cosa que penas.",
+      "variante": null,
+      "contexto": "Carta a un corresponsal laico; presenta la cruz aceptada con fe como una riqueza escondida que purifica el alma como el oro en el fuego.",
+      "fuente": "Cartas a los Laicos (I)",
+      "soloExplorar": true
+    },
+    {
+      "id": "SPC-26",
+      "categoria": "Humildad y nuevo comienzo",
+      "texto": "Nada hay que agrade más a Dios que aniquilarse y abismarse en la nada. Esto asusta al diablo y le hace huir.",
+      "variante": null,
+      "contexto": "Escrita a Inés Grazi; vincula el reconocimiento humilde de la propia pequeñez con la victoria espiritual sobre la tentación.",
+      "fuente": "Cartas a los Laicos (II)",
+      "soloExplorar": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# Material fotográfico/escaneado de referencia (pesado y de uso editorial local)
+fuentes/
+
+# Archivos temporales y de sistema
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+app/vista-previa-*.html

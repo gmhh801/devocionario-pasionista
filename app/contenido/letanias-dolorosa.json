@@ -1,0 +1,75 @@
+{
+  "id": "letanias-dolorosa",
+  "titulo": "Letanías de la Virgen Dolorosa",
+  "subtitulo": "Alabanzas y súplicas a María, Madre del Crucificado",
+  "tipo": "letania",
+  "fuente": "Preghiere e Canti — Missionari Passionisti (Nápoles, 2010, pp. 91–94). Traducción fiel del italiano.",
+  "apertura": [
+    "Señor, ten piedad.",
+    "Cristo, ten piedad.",
+    "Señor, ten piedad.",
+    "Cristo, óyenos.",
+    "Cristo, escúchanos."
+  ],
+  "bloques": [
+    {
+      "respuesta": "ten piedad de nosotros.",
+      "lineas": [
+        "Padre que estás en los cielos",
+        "Hijo, Redentor del mundo",
+        "Espíritu Santo Paráclito",
+        "Santa Trinidad, un solo Dios"
+      ]
+    },
+    {
+      "respuesta": "ruega por nosotros.",
+      "lineas": [
+        "Madre del Crucificado",
+        "Madre de corazón traspasado",
+        "Madre del Redentor",
+        "Madre de los redimidos",
+        "Madre de los vivientes",
+        "Madre de los discípulos",
+        "Virgen obediente",
+        "Madre oferente",
+        "Virgen fiel",
+        "Virgen del silencio",
+        "Virgen del perdón",
+        "Virgen de la espera",
+        "Mujer desterrada",
+        "Mujer fuerte",
+        "Mujer intrépida",
+        "Mujer del dolor",
+        "Mujer de la nueva alianza",
+        "Mujer de la esperanza",
+        "Nueva Eva",
+        "Compañera del Redentor",
+        "Sierva de la reconciliación",
+        "Defensa de los inocentes",
+        "Valor de los perseguidos",
+        "Fortaleza de los oprimidos",
+        "Esperanza de los pecadores",
+        "Consuelo de los afligidos",
+        "Refugio de los necesitados",
+        "Alivio de los desterrados",
+        "Sostén de los débiles",
+        "Alivio de los enfermos",
+        "Reina de los mártires",
+        "Gloria de la Iglesia",
+        "Virgen de la Pascua"
+      ]
+    }
+  ],
+  "cordero": [
+    { "invocacion": "Cordero de Dios, que quitas el pecado del mundo,", "respuesta": "perdónanos, Señor." },
+    { "invocacion": "Cordero de Dios, que quitas el pecado del mundo,", "respuesta": "escúchanos, Señor." },
+    { "invocacion": "Cordero de Dios, que quitas el pecado del mundo,", "respuesta": "ten piedad de nosotros." }
+  ],
+  "oracionFinal": {
+    "titulo": "Oremos",
+    "parrafos": [
+      "Oh Dios, tú has querido que la vida de la Virgen quedara marcada por el misterio del dolor; concédenos, te rogamos, caminar con ella por el sendero de la Fe y unir nuestros sufrimientos a la Pasión de Cristo, para que se conviertan en ocasión de gracia e instrumento de salvación. Por Cristo nuestro Señor. Amén."
+    ]
+  },
+  "despedida": "Que nos proteja la Virgen María y nos guíe benigna en el camino de la vida. Amén."
+}

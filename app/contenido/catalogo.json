@@ -1,0 +1,201 @@
+{
+  "titulo": "Devocionario Pasionista",
+  "subtitulo": "Memoria de la Pasión",
+  "lema": "«La Pasión de Jesús es la obra más grande y estupenda del amor de Dios.»",
+  "autorLema": "San Pablo de la Cruz",
+  "frases": [
+    {
+      "texto": "«La Pasión de Jesús es la obra más grande y estupenda del amor de Dios.»",
+      "autor": "San Pablo de la Cruz"
+    },
+    {
+      "texto": "«Que la Pasión de Cristo esté siempre grabada en nuestros corazones.»",
+      "autor": "Saludo Pasionista"
+    },
+    {
+      "texto": "«Hacer memoria de la Pasión de Jesucristo es el remedio más saludable y eficaz para los males del mundo.»",
+      "autor": "San Pablo de la Cruz"
+    },
+    {
+      "texto": "«Permanece escondido en las llagas de Jesús Crucificado, que allí hallarás verdadera paz.»",
+      "autor": "San Pablo de la Cruz"
+    },
+    {
+      "texto": "«En la cruz de Cristo está todo el amor de Dios, está su inmensa misericordia.»",
+      "autor": "Papa Francisco · JMJ 2013"
+    },
+    {
+      "texto": "«Recordar la Pasión de Cristo es volver a vivir y a sentir los frutos de la Pasión, apropiándonos los sentimientos de Cristo.»",
+      "autor": "Presentación · «Nuestra» Pasión"
+    }
+  ],
+  "creditos": {
+    "autor": "Geovani Misael Hernández",
+    "comunidad": "Comunidad de Nuestra Señora de la Paz · Estudiantado de Filosofía (Santo Domingo, República Dominicana)",
+    "provincia": "Congregación de la Pasión de Jesucristo · Provincia de Cristo Rey",
+    "rol": "Recopilación, digitalización, diseño editorial y edición digital",
+    "colaboracion": "Desarrollo técnico asistido por IA (Antigravity)",
+    "anio": "2026",
+    "nota": "Fruto de la vida comunitaria y del carisma compartido: proyecto de preservación y acceso libre offline para la oración personal y comunitaria en la espiritualidad pasionista.",
+    "enlaces": [
+      {
+        "nombre": "Provincia de Cristo Rey",
+        "etiqueta": "pasionistasreg.com",
+        "url": "https://www.pasionistasreg.com"
+      },
+      {
+        "nombre": "Congregación Pasionista (Curia General)",
+        "etiqueta": "passiochristi.org",
+        "url": "https://www.passiochristi.org"
+      },
+      {
+        "nombre": "Portafolio del editor",
+        "etiqueta": "gmhh801.github.io",
+        "url": "https://gmhh801.github.io/"
+      },
+      {
+        "nombre": "ORCID",
+        "etiqueta": "0009-0005-8161-5166",
+        "url": "https://orcid.org/0009-0005-8161-5166"
+      }
+    ]
+  },
+  "version": "1.0.0",
+  "fuentes": [
+    {
+      "id": "nuevo-devoto",
+      "titulo": "Nuevo Devoto de la Pasión",
+      "editorial": "Misioneros Pasionistas — Vicariato «Santa María de Guadalupe», México (hoy integrado en la Provincia de Cristo Rey)",
+      "autor": "P. Fernando Piélagos, C.P.",
+      "enlaces": [
+        { "nombre": "Provincia de Cristo Rey", "url": "https://www.pasionistasreg.com" }
+      ]
+    },
+    {
+      "id": "nuestra-pasion",
+      "titulo": "«Nuestra» Pasión",
+      "editorial": "Ediciones Misioneros Pasionistas, Provincia de Cristo Rey, México D.F., 2015",
+      "autor": "P. Pablo García, C.P.",
+      "enlaces": [
+        { "nombre": "Provincia de Cristo Rey", "url": "https://www.pasionistasreg.com" }
+      ]
+    },
+    {
+      "id": "preghiere-e-canti",
+      "titulo": "Preghiere e Canti — Missionari Passionisti (trad. fiel del italiano)",
+      "editorial": "Centro Missionario Passionista, Calvi Risorta / Nápoles, 2010 — Provincia MAPRAES (Italia, Francia y Portugal)",
+      "autor": "Commissione Apostolato DOL",
+      "enlaces": [
+        { "nombre": "Provincia MAPRAES", "url": "https://www.mapraes.org" },
+        { "nombre": "Passionisti Italia", "url": "https://www.passionisti.org" }
+      ]
+    }
+  ],
+  "categorias": [
+    { "id": "horas", "nombre": "Horas y Memoria", "orden": 1 },
+    { "id": "coronas", "nombre": "Coronas y Rosarios", "orden": 2 },
+    { "id": "pasion", "nombre": "Devociones de la Pasión", "orden": 3 },
+    { "id": "letanias", "nombre": "Letanías y Poesía", "orden": 4 }
+  ],
+  "devociones": [
+    {
+      "id": "reloj-pasion",
+      "archivo": "reloj-pasion.json",
+      "titulo": "El Reloj de la Pasión",
+      "subtitulo": "Las 24 horas en compañía de Jesús",
+      "categoria": "horas",
+      "tipo": "reloj",
+      "duracion": "Cada hora",
+      "destacada": true,
+      "etiquetas": ["reloj", "horas", "24 horas", "noche", "día", "pasión"]
+    },
+    {
+      "id": "cinco-llagas",
+      "archivo": "cinco-llagas.json",
+      "titulo": "Corona de las Cinco Llagas",
+      "subtitulo": "Devoción propia de la Congregación de la Pasión",
+      "categoria": "coronas",
+      "tipo": "corona",
+      "duracion": "8–12 min",
+      "destacada": true,
+      "etiquetas": ["corona", "rosario", "llagas", "cinco llagas", "pasionista", "cuentas"]
+    },
+    {
+      "id": "siete-dolores",
+      "archivo": "siete-dolores.json",
+      "titulo": "Corona de la Virgen Dolorosa",
+      "subtitulo": "Los Siete Dolores de María Santísima",
+      "categoria": "coronas",
+      "tipo": "corona",
+      "duracion": "15–20 min",
+      "destacada": true,
+      "etiquetas": ["virgen", "dolorosa", "siete dolores", "rosario", "maría", "cuentas"]
+    },
+    {
+      "id": "viacrucis",
+      "archivo": "viacrucis.json",
+      "titulo": "Viacrucis",
+      "subtitulo": "14 estaciones con los mosaicos de nuestra parroquia",
+      "categoria": "pasion",
+      "tipo": "viacrucis",
+      "duracion": "20–30 min",
+      "destacada": true,
+      "etiquetas": ["viacrucis", "via crucis", "estaciones", "cruz", "viernes", "mosaicos"]
+    },
+    {
+      "id": "grados-pasion",
+      "archivo": "grados-pasion.json",
+      "titulo": "Grados de la Pasión",
+      "subtitulo": "Escala e invocaciones al Señor en su Pasión",
+      "categoria": "pasion",
+      "tipo": "grados",
+      "duracion": "5–8 min",
+      "destacada": false,
+      "etiquetas": ["grados", "escala", "invocaciones", "dulcísimo jesús", "ten piedad"]
+    },
+    {
+      "id": "siete-palabras",
+      "archivo": "siete-palabras.json",
+      "titulo": "Las Siete Palabras en la Cruz",
+      "subtitulo": "Oración y contemplación desde el trono de la Cruz",
+      "categoria": "pasion",
+      "tipo": "palabras",
+      "duracion": "10–15 min",
+      "destacada": false,
+      "etiquetas": ["siete palabras", "cruz", "viernes santo", "jueves santo", "evangelio"]
+    },
+    {
+      "id": "letanias-pasion",
+      "archivo": "letanias-pasion.json",
+      "titulo": "Letanías de la Pasión",
+      "subtitulo": "Invocaciones, súplicas y oración final",
+      "categoria": "letanias",
+      "tipo": "letania",
+      "duracion": "5 min",
+      "destacada": false,
+      "etiquetas": ["letanías", "pasión", "súplicas", "líbranos"]
+    },
+    {
+      "id": "letanias-dolorosa",
+      "archivo": "letanias-dolorosa.json",
+      "titulo": "Letanías de la Virgen Dolorosa",
+      "subtitulo": "Alabanzas y súplicas a la Madre al pie de la Cruz",
+      "categoria": "letanias",
+      "tipo": "letania",
+      "duracion": "5 min",
+      "destacada": false,
+      "etiquetas": ["letanías", "virgen", "dolorosa", "maría", "ruega por nosotros"]
+    },
+    {
+      "id": "soneto-no-me-mueve",
+      "archivo": "soneto-no-me-mueve.json",
+      "titulo": "No me mueve, mi Dios…",
+      "subtitulo": "Soneto anónimo a Cristo Crucificado",
+      "categoria": "letanias",
+      "tipo": "poema",
+      "duracion": "2 min",
+      "destacada": false,
+      "etiquetas": ["soneto", "poema", "crucificado", "amor", "anónimo"]
+    }
+  ]
+}

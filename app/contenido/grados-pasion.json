@@ -1,0 +1,181 @@
+{
+  "id": "grados-pasion",
+  "titulo": "Grados de la Pasión de Jesucristo",
+  "subtitulo": "Escala meditativa de los misterios de la Pasión",
+  "tipo": "grados",
+  "variantes": [
+    {
+      "id": "tradicional",
+      "nombre": "Grados tradicionales",
+      "fuente": "Nuevo Devoto de la Pasión (Misioneros Pasionistas, México, pp. 236–237).",
+      "nota": null,
+      "respuesta": "Ten piedad de nosotros, Señor; ten piedad.",
+      "items": [
+        {
+          "num": "1",
+          "texto": "Señor mío Jesucristo, que, todo angustiado en el huerto de Getsemaní, oraste al Padre y puesto en agonía sudaste sangre: ten piedad de nosotros."
+        },
+        {
+          "num": "2",
+          "texto": "Señor mío Jesucristo, que con el beso del traidor fuiste entregado en manos de los impíos, preso y atado como un ladrón, y abandonado de los discípulos: ten piedad de nosotros."
+        },
+        {
+          "num": "3",
+          "texto": "Señor mío Jesucristo, que fuiste proclamado reo de muerte por el tribunal de los judíos, llevado a Pilato como un malhechor, despreciado y escarnecido por el inicuo Herodes: ten piedad de nosotros."
+        },
+        {
+          "num": "4",
+          "texto": "Señor mío Jesucristo, que fuiste despojado de los vestidos, atado a una columna y cruelmente azotado: ten piedad de nosotros."
+        },
+        {
+          "num": "5",
+          "texto": "Señor mío Jesucristo, que fuiste coronado de espinas, abofeteado, golpeado con la caña, cubierto con manto de púrpura por burla, escarnecido de mil maneras y saturado de oprobios, ten piedad de nosotros."
+        },
+        {
+          "num": "6",
+          "texto": "Señor mío Jesucristo, que fuiste pospuesto al ladrón Barrabás, reprobado por los judíos y condenado a morir en la cruz, ten piedad de nosotros."
+        },
+        {
+          "num": "7",
+          "texto": "Señor mío Jesucristo, que, cargado con el madero de la cruz, fuiste conducido al Calvario, lugar del suplicio, como cordero a la muerte, ten piedad de nosotros."
+        },
+        {
+          "num": "8",
+          "texto": "Señor mío Jesucristo, que fuiste contado entre los ladrones, objeto de burla y de blasfemias, amargado con hiel y vinagre, y durante tres horas atormentado con horribles vejaciones en la cruz, ten piedad de nosotros."
+        },
+        {
+          "num": "9",
+          "texto": "Señor mío Jesucristo, que, muerto sobre el patíbulo de la cruz y herido con la lanza en presencia de tu santa Madre, derramaste sangre y agua, ten piedad de nosotros."
+        },
+        {
+          "num": "10",
+          "texto": "Señor mío Jesucristo, que, bajado de la cruz, fuiste bañado con las lágrimas de tu afligidísima Madre, ten piedad de nosotros."
+        },
+        {
+          "num": "11",
+          "texto": "Señor mío Jesucristo, que, cubierto de heridas y mostrando en tu cuerpo las cinco llagas, fuiste ungido con aromas y puesto en el santo sepulcro, ten piedad de nosotros."
+        }
+      ],
+      "oracionFinal": {
+        "titulo": "Oración conclusiva",
+        "texto": "Descienda, oh Padre, tu bendición sobre este pueblo que hace memoria de tu Hijo Jesús, en la esperanza de resucitar con Él. Venga el perdón y la consolación, se acreciente la fe, se fortalezca la certeza en la redención eterna. Por Cristo nuestro Señor. Amén."
+      }
+    },
+    {
+      "id": "invocaciones",
+      "nombre": "Invocaciones («Dulcísimo Jesús»)",
+      "fuente": "P. Pablo García, C.P., «Nuestra» Pasión (México, 2015, pp. 191–193) · Oración conclusiva de Preghiere e Canti (2010, pp. 83–84).",
+      "nota": "Al rezar estas invocaciones, denominadas también «Grados de la Pasión» o «Escala de la Pasión», debes hacerlo muy despacio y de un modo meditativo, deteniéndote en cualquier momento en que sientas más devoción o afecto hacia Jesús que sufrió por ti, y añadiendo libremente otras invocaciones que él te inspire. Cuando se rezan en público, el «ten piedad de nosotros» al final de cada invocación lo dicen todos los fieles.",
+      "respuesta": "ten piedad de nosotros.",
+      "items": [
+        {
+          "num": "I",
+          "versos": [
+            "Dulcísimo Jesús",
+            "agobiado por la tristeza en el Huerto,",
+            "sufriendo terrible agonía,",
+            "vertiendo sudor de sangre,"
+          ]
+        },
+        {
+          "num": "II",
+          "versos": [
+            "Dulcísimo Jesús",
+            "entregado con un beso en poder de los verdugos,",
+            "preso y maniatado como un criminal,",
+            "abandonado por tus discípulos,"
+          ]
+        },
+        {
+          "num": "III",
+          "versos": [
+            "Dulcísimo Jesús",
+            "proclamado reo de muerte en el inicuo concilio de los judíos,",
+            "conducido al tribunal de Pilato como malhechor,",
+            "y por el impío Herodes despreciado y escarnecido,"
+          ]
+        },
+        {
+          "num": "IV",
+          "versos": [
+            "Dulcísimo Jesús",
+            "despojado de tus vestidos,",
+            "atado con crueldad a una columna",
+            "y desgarrado con durísimos azotes,"
+          ]
+        },
+        {
+          "num": "V",
+          "versos": [
+            "Dulcísimo Jesús",
+            "coronado de agudas espinas,",
+            "herido con afrentosas bofetadas,",
+            "golpeado con una caña,",
+            "cubierto con escarnio tu rostro,",
+            "vestido con púrpura burlesca,",
+            "burlado e injuriado de mil maneras,",
+            "saturado de oprobios y desprecios,"
+          ]
+        },
+        {
+          "num": "VI",
+          "versos": [
+            "Dulcísimo Jesús",
+            "pospuesto a un criminal como Barrabás,",
+            "rechazado por los judíos,",
+            "y condenado injustamente a muerte de cruz,"
+          ]
+        },
+        {
+          "num": "VII",
+          "versos": [
+            "Dulcísimo Jesús",
+            "cargado y oprimido con el madero de la cruz,",
+            "conducido como manso cordero al lugar del suplicio,"
+          ]
+        },
+        {
+          "num": "VIII",
+          "versos": [
+            "Dulcísimo Jesús",
+            "juzgado y confundido con ladrones,",
+            "agraviado con ultrajes y blasfemias,",
+            "amargado con hiel y vinagre,",
+            "martirizado en la cruz con horribles tormentos durante tres horas,"
+          ]
+        },
+        {
+          "num": "IX",
+          "versos": [
+            "Dulcísimo Jesús",
+            "muerto en el infame patíbulo de la cruz,",
+            "traspasado con la lanza a la vista de tu santísima Madre",
+            "y derramando por la herida sangre y agua juntamente,"
+          ]
+        },
+        {
+          "num": "X",
+          "versos": [
+            "Dulcísimo Jesús",
+            "desclavado y bajado del sagrado leño de la cruz,",
+            "y bañado con lágrimas de tu afligidísima Madre,"
+          ]
+        },
+        {
+          "num": "XI",
+          "versos": [
+            "Dulcísimo Jesús",
+            "cubierto de cardenales y de heridas,",
+            "perforado con tus cinco llagas,",
+            "amortajado con aromas",
+            "y colocado en el sepulcro,"
+          ]
+        }
+      ],
+      "oracionFinal": {
+        "titulo": "Oración conclusiva",
+        "texto": "Descienda, oh Padre, tu bendición sobre este pueblo que hace memoria de tu Hijo Jesús, en la esperanza de resucitar con Él. Venga el perdón y la consolación, se acreciente la fe, se fortalezca la certeza en la redención eterna. Por Cristo nuestro Señor. Amén."
+      }
+    }
+  ]
+}

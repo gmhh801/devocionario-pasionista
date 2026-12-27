@@ -1,0 +1,2529 @@
+/* ==========================================================================
+   Devocionario Pasionista — Estética "De Bolsillo"
+   Inspirada en Preghiere e Canti (carmesí, filete dorado, negro hábito)
+   y en la lectura serena de un breviario físico.
+   ========================================================================== */
+
+:root {
+  --crimson: #8B1D1D;
+  --crimson-deep: #6C1414;
+  --gold: #D49E35;
+  --gold-soft: #E5BC63;
+  --habit-black: #161312;
+
+  /* Tema por defecto: Marfil */
+  --outer-bg: #231D1B;
+  --bg: #FAF5EB;
+  --surface: #FFFDF8;
+  --surface-alt: #F3EBDC;
+  --border: rgba(94, 67, 46, 0.16);
+  --text: #221C19;
+  --text-muted: #66584D;
+  --rubric: #8F1E1E;
+  --accent: #B37E1E;
+  --bead-off: #E6DAC6;
+  --bead-on: #8B1D1D;
+  --bead-special: #C8922A;
+  --shadow: 0 2px 12px rgba(26, 17, 12, 0.06);
+
+  /* Tipografía */
+  --font-serif: "Georgia", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Liberation Serif", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --reading-size: 1.05rem;
+  --reading-lh: 1.72;
+}
+
+/* Tema Breviario (Sepia cálido) */
+[data-theme="breviario"] {
+  --outer-bg: #1E1814;
+  --bg: #F2E6CE;
+  --surface: #F8EEDC;
+  --surface-alt: #E9D9BB;
+  --border: rgba(88, 60, 34, 0.2);
+  --text: #2A2016;
+  --text-muted: #6A5542;
+  --rubric: #841B1B;
+  --accent: #9A6914;
+  --bead-off: #DFCDAE;
+  --bead-on: #841B1B;
+  --bead-special: #B8801C;
+}
+
+/* Tema Vigilia (Oscuro — hábito pasionista) */
+[data-theme="vigilia"] {
+  --outer-bg: #0A0808;
+  --bg: #141110;
+  --surface: #1D1817;
+  --surface-alt: #26201E;
+  --border: rgba(232, 198, 122, 0.14);
+  --text: #EFE6D8;
+  --text-muted: #AFA292;
+  --rubric: #DF665A;
+  --accent: #E2B24C;
+  --bead-off: #342B28;
+  --bead-on: #C53D34;
+  --bead-special: #E2B24C;
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+/* Escalas de texto */
+[data-font="sm"] { --reading-size: 0.94rem; --reading-lh: 1.65; }
+[data-font="md"] { --reading-size: 1.06rem; --reading-lh: 1.72; }
+[data-font="lg"] { --reading-size: 1.20rem; --reading-lh: 1.78; }
+[data-font="xl"] { --reading-size: 1.36rem; --reading-lh: 1.82; }
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--outer-bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+}
+
+/* Carcasa de "librito de bolsillo" */
+.pocket-shell {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 48px rgba(0, 0, 0, 0.55);
+}
+
+@media (min-width: 540px) {
+  body {
+    padding: 16px 0;
+  }
+  .pocket-shell {
+    min-height: calc(100dvh - 32px);
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(212, 158, 53, 0.24);
+  }
+}
+
+/* Barra superior estilo portada Preghiere e Canti */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, var(--crimson) 0%, var(--crimson-deep) 100%);
+  color: #FAF3E6;
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  min-height: 58px;
+}
+
+.gold-rule {
+  height: 3px;
+  background: linear-gradient(90deg, #B57F21 0%, var(--gold-soft) 50%, #B57F21 100%);
+}
+
+.topbar-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar-kicker {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  opacity: 0.95;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-title {
+  margin: 1px 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 245, 225, 0.18);
+  background: rgba(20, 14, 13, 0.22);
+  color: inherit;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(20, 14, 13, 0.38);
+}
+
+.icon-btn:active {
+  transform: scale(0.94);
+}
+
+.icon-btn[hidden] {
+  display: none;
+}
+
+/* Contenido principal */
+.main-content {
+  flex: 1;
+  padding: 16px 16px 86px;
+}
+
+.loading-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 20px;
+  gap: 14px;
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+}
+
+/* Portada de bolsillo (Home hero inspirado en contraportada negra + oro + carmesí) */
+.pocket-cover {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #1A1514 0%, #100D0C 100%);
+  color: #F6EFE2;
+  border: 1px solid rgba(212, 158, 53, 0.35);
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.pocket-cover:hover {
+  border-color: rgba(229, 188, 99, 0.65);
+}
+
+.pocket-cover-band {
+  height: 6px;
+  background: var(--crimson);
+  border-bottom: 2px solid var(--gold);
+}
+
+.pocket-cover-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 16px 14px;
+}
+
+.pocket-cover-emblem {
+  width: 58px;
+  height: 70px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.5));
+}
+
+.cover-emblem-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 2px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 10px;
+  transition: transform 0.14s ease, filter 0.18s ease;
+}
+
+.cover-emblem-btn:hover {
+  transform: scale(1.04);
+}
+
+.cover-emblem-btn:active {
+  transform: scale(0.95);
+}
+
+.cover-emblem-tag {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   Sección interactiva: Conocimiento del Carisma — El Signo Pasionista
+   ========================================================================== */
+
+.signum-stage {
+  background: radial-gradient(circle at 50% 42%, #241C1A 0%, #120E0D 82%);
+  border: 1.5px solid rgba(212, 158, 53, 0.48);
+  border-top: 4px solid var(--crimson);
+  border-radius: 16px;
+  padding: 16px 12px 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: var(--shadow);
+}
+
+.signum-stage-hint {
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  color: var(--gold-soft);
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.signum-svg {
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.signum-part {
+  cursor: pointer;
+  transition: opacity 0.22s ease, filter 0.22s ease, transform 0.22s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.signum-svg.has-selection .signum-part {
+  opacity: 0.34;
+}
+
+.signum-svg.has-selection .signum-part.is-active {
+  opacity: 1;
+  filter: drop-shadow(0 0 10px rgba(242, 201, 107, 0.82));
+}
+
+.signum-part:hover {
+  opacity: 1 !important;
+}
+
+.signum-progress {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  color: rgba(243, 234, 217, 0.72);
+}
+
+.signum-chips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.signum-chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.signum-chip.is-seen::after {
+  content: "·";
+  color: var(--accent);
+  font-weight: 900;
+}
+
+.signum-chip.is-active {
+  background: var(--crimson);
+  border-color: var(--gold);
+  color: #FAF3E6;
+}
+
+.signum-chip.is-active::after {
+  color: var(--gold-soft);
+}
+
+.signum-detail-card {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-left: 4px solid var(--crimson);
+  border-radius: 13px;
+  padding: 15px 15px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 74px;
+  scroll-margin-bottom: 92px;
+  animation: fadeSlideIn 0.22s ease;
+}
+
+.signum-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.signum-stage {
+  scroll-margin-top: 74px;
+}
+
+.signum-detail-lema {
+  margin: 0 0 9px;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--rubric);
+}
+
+.signum-detail-nav {
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pocket-cover-quote {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.93rem;
+  line-height: 1.48;
+  font-style: italic;
+  color: #F3EAD9;
+}
+
+.pocket-cover-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+}
+
+.pocket-cover-author {
+  font-size: 0.71rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  font-style: normal;
+}
+
+.pocket-cover-hint {
+  font-size: 0.68rem;
+  color: rgba(243, 234, 217, 0.72);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.pocket-cover-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cover-next-btn {
+  border: 1px solid rgba(229, 188, 99, 0.38);
+  background: rgba(139, 29, 29, 0.35);
+  color: var(--gold-soft);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cover-next-btn:active {
+  transform: scale(0.9);
+}
+
+/* Pantalla breve de saludo pasionista al abrir */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: radial-gradient(circle at 50% 45%, #1E1817 0%, #0F0C0B 100%);
+  color: #FAF3E6;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  opacity: 1;
+  transition: opacity 0.45s ease;
+}
+
+.splash-screen[hidden] {
+  display: none;
+}
+
+.splash-screen.is-hiding {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-band {
+  width: 100%;
+  height: 16px;
+  background: var(--crimson);
+}
+
+.splash-band-top {
+  border-bottom: 3px solid var(--gold);
+}
+
+.splash-band-bottom {
+  border-top: 3px solid var(--gold);
+}
+
+.splash-center {
+  max-width: 340px;
+  padding: 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: splashRise 0.55s ease;
+}
+
+@keyframes splashRise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.splash-emblem {
+  width: 96px;
+  height: 116px;
+  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.6));
+}
+
+.splash-greeting {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: #F6EFE2;
+}
+
+.splash-author {
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+/* Hoja de contexto de citas de San Pablo de la Cruz */
+.quote-sheet-cat {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rubric);
+}
+
+.quote-sheet-main {
+  margin: 0 0 12px;
+  padding: 13px 14px;
+  border-left: 3px solid var(--gold);
+  background: var(--surface-alt);
+  border-radius: 0 11px 11px 0;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--text);
+}
+
+.quote-sheet-variant {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px dashed var(--border);
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.quote-sheet-context-box {
+  margin-bottom: 16px;
+}
+
+.quote-sheet-source {
+  margin: 8px 0 0;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.quote-sheet-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quote-counter {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 54px;
+  text-align: center;
+}
+
+.colophon-card {
+  background: linear-gradient(155deg, #1A1514 0%, #110E0D 100%);
+  color: #F3EAD9;
+  border: 1px solid rgba(212, 158, 53, 0.38);
+  border-top: 4px solid var(--crimson);
+  border-radius: 13px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.colophon-card .block-kicker {
+  color: var(--gold-soft);
+}
+
+.colophon-card .block-title {
+  color: #FAF3E6;
+}
+
+.colophon-card .prayer-text {
+  color: #E5D9C5;
+  font-size: 0.93rem;
+}
+
+.colophon-meta {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(229, 188, 99, 0.22);
+  font-size: 0.76rem;
+  color: var(--gold-soft);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.community-pill {
+  display: inline-block;
+  margin: 2px 0 8px;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(139, 29, 29, 0.36);
+  border: 1px solid rgba(229, 188, 99, 0.32);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: #F7EFE2;
+}
+
+.web-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 11px;
+}
+
+.web-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 99px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.web-chip:hover {
+  border-color: var(--accent);
+}
+
+.colophon-card .web-chip {
+  background: rgba(229, 188, 99, 0.12);
+  border-color: rgba(229, 188, 99, 0.42);
+  color: var(--gold-soft);
+}
+
+.mini-guide-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tour-try-btn {
+  width: 100%;
+  margin: -2px 0 11px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tarjeta en vivo del Reloj de la Pasión en Inicio */
+.live-hour-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(139, 29, 29, 0.28);
+  border-left: 4px solid var(--crimson);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 13px 14px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.live-hour-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold);
+}
+
+.live-hour-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--rubric);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rubric);
+  animation: pulse 2.2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.live-time {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--accent);
+}
+
+.live-hour-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.live-hour-cta {
+  margin-top: 7px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Buscador rápido */
+.search-wrap {
+  position: relative;
+  margin-bottom: 18px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 14px 10px 38px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+}
+
+.search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Secciones del catálogo */
+.cat-section {
+  margin-bottom: 20px;
+}
+
+.cat-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--rubric);
+}
+
+.cat-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.devotion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.devotion-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.devotion-card:hover {
+  border-color: var(--accent);
+}
+
+.devotion-card:active {
+  transform: scale(0.99);
+}
+
+.devotion-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--rubric);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  flex-shrink: 0;
+}
+
+.devotion-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.devotion-info h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.99rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.devotion-info p {
+  margin: 3px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.devotion-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.duration-pill {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.fav-mini {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+  font-size: 1rem;
+}
+
+.fav-mini.is-fav {
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Vista de lectura de devoción
+   ========================================================================== */
+
+.reader-header {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.reader-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.42rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.reader-subtitle {
+  margin: 5px 0 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-style: italic;
+  font-family: var(--font-serif);
+}
+
+.fav-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  border-radius: 10px;
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.fav-btn.is-fav {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-alt);
+}
+
+/* Selector de variantes y de días */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 12px;
+  padding: 4px;
+  background: var(--surface-alt);
+  border-radius: 11px;
+  border: 1px solid var(--border);
+}
+
+.seg-btn {
+  flex: 1;
+  min-width: 120px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.seg-btn.active {
+  background: var(--crimson);
+  color: #FAF3E6;
+}
+
+.day-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+
+.day-pill {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  padding: 6px 11px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.day-pill.active {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+}
+
+/* Bloques de texto litúrgico / devocional */
+.note-box {
+  background: var(--surface-alt);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  padding: 11px 13px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--text-muted);
+}
+
+.prayer-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 15px 15px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 74px;
+}
+
+.prayer-block.is-complete {
+  border-color: rgba(180, 130, 35, 0.55);
+}
+
+.block-kicker {
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  margin: 0 0 3px;
+}
+
+.block-title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  color: var(--text);
+}
+
+.scripture-box {
+  margin: 0 0 11px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  border-radius: 9px;
+  font-family: var(--font-serif);
+  font-size: calc(var(--reading-size) * 0.95);
+  line-height: var(--reading-lh);
+  font-style: italic;
+  color: var(--text);
+}
+
+.scripture-ref {
+  display: inline-block;
+  margin-left: 4px;
+  font-style: normal;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--rubric);
+}
+
+.silence-tag {
+  display: inline-block;
+  margin: 2px 0 10px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  border: 1px dashed var(--accent);
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-style: italic;
+  font-family: var(--font-serif);
+}
+
+.prayer-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  line-height: var(--reading-lh);
+  color: var(--text);
+}
+
+.prayer-text + .prayer-text {
+  margin-top: 10px;
+}
+
+.rubric-line {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  font-style: italic;
+  color: var(--rubric);
+  line-height: 1.45;
+}
+
+.vr-row {
+  display: flex;
+  gap: 8px;
+  margin: 5px 0;
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  line-height: 1.55;
+}
+
+.vr-rol {
+  font-weight: 700;
+  color: var(--rubric);
+  min-width: 22px;
+}
+
+.stanza {
+  margin: 10px 0 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--gold);
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  line-height: 1.6;
+  font-style: italic;
+}
+
+/* ==========================================================================
+   Contador interactivo de cuentas (Coronas y Siete Palabras)
+   ========================================================================== */
+
+.progress-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  margin-bottom: 14px;
+}
+
+.progress-bar-wrap {
+  flex: 1;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--crimson), var(--gold));
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+
+.progress-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.reset-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  cursor: pointer;
+}
+
+.bead-tray {
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Cadena y cuentas inspiradas en el rosario del hábito pasionista (madera negra / ébano + medallas) */
+.rosary-strand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 4px 2px;
+  overflow-x: auto;
+}
+
+.rosary-strand.compact-strand {
+  gap: 2px;
+}
+
+.rosary-chain-link {
+  width: 8px;
+  height: 2.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #7A6752 0%, #C6A468 50%, #7A6752 100%);
+  opacity: 0.72;
+  flex-shrink: 0;
+}
+
+.rosary-strand.compact-strand .rosary-chain-link {
+  width: 4px;
+}
+
+.bead-btn {
+  position: relative;
+  appearance: none;
+  border: 1px solid rgba(229, 188, 99, 0.25);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  /* Cuenta de madera negra / ébano del hábito pasionista */
+  background: radial-gradient(circle at 32% 28%, #544945 0%, #241E1C 48%, #0E0B0A 100%);
+  color: rgba(246, 236, 218, 0.78);
+  font-family: var(--font-serif);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 245, 225, 0.16),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.65),
+    0 2px 5px rgba(0, 0, 0, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.rosary-strand.compact-strand .bead-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 0.68rem;
+}
+
+.bead-btn:active {
+  transform: scale(0.88);
+}
+
+/* Cuenta ya rezada: madera iluminada en carmesí pasionista y filo dorado */
+.bead-btn.done {
+  background: radial-gradient(circle at 32% 28%, #D94B43 0%, #8B1D1D 52%, #470B0B 100%);
+  border-color: var(--gold-soft);
+  color: #FFF7E8;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 230, 210, 0.32),
+    inset 0 -3px 5px rgba(45, 5, 5, 0.65),
+    0 0 10px rgba(176, 40, 36, 0.45);
+}
+
+/* Medalla ovalada pasionista (Avemaría / Padrenuestro / Medalla de la Llaga o Dolor) */
+.bead-btn.medal {
+  width: 34px;
+  height: 42px;
+  border-radius: 50% / 44%;
+  border: 1.5px solid #B9934C;
+  background: radial-gradient(circle at 35% 26%, #6B5E4E 0%, #3A322A 55%, #1D1814 100%);
+  color: #EFE0BE;
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  flex-direction: column;
+  gap: 1px;
+  box-shadow:
+    inset 0 0 0 2px rgba(229, 188, 99, 0.24),
+    0 2px 6px rgba(0, 0, 0, 0.34);
+}
+
+.rosary-strand.compact-strand .bead-btn.medal {
+  width: 28px;
+  height: 36px;
+  font-size: 0.58rem;
+}
+
+.bead-btn.medal::before {
+  content: "✝";
+  font-size: 0.62rem;
+  line-height: 1;
+  color: var(--gold-soft);
+  opacity: 0.85;
+}
+
+.bead-btn.medal.done {
+  border-color: #F3D17E;
+  background: radial-gradient(circle at 35% 26%, #F2C96B 0%, #B88322 55%, #6E4A0B 100%);
+  color: #1A1107;
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 248, 224, 0.45),
+    0 0 12px rgba(212, 158, 53, 0.55);
+}
+
+.bead-btn.medal.done::before {
+  color: #4A1010;
+  opacity: 1;
+}
+
+/* Estrofa o invocación revelada al concluir las cuentas de un misterio */
+.stanza-reveal {
+  margin-top: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  border: 1px solid var(--accent);
+  border-left: 4px solid var(--crimson);
+  scroll-margin-top: 80px;
+  scroll-margin-bottom: 96px;
+  animation: fadeSlideIn 0.25s ease;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.stanza-reveal-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  margin-bottom: 6px;
+}
+
+.stanza-reveal-verses {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  line-height: 1.62;
+  font-style: italic;
+  color: var(--text);
+}
+
+.stanza-next-btn {
+  width: 100%;
+  border: none;
+  background: linear-gradient(180deg, var(--crimson) 0%, var(--crimson-deep) 100%);
+  color: #FAF3E6;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bead-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.rosary-legend {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.bead-tap-next {
+  margin-left: auto;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Botón de inicio de Corona (con pequeño crucifijo pasionista) */
+.start-corona-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.crucifix-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.start-corona-btn {
+  border: none;
+  background: linear-gradient(180deg, var(--crimson) 0%, var(--crimson-deep) 100%);
+  color: #FAF3E6;
+  padding: 9px 14px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(139, 29, 29, 0.3);
+}
+
+.start-corona-btn:active {
+  transform: scale(0.96);
+}
+
+/* Tarjeta de aviso horario en el Reloj de la Pasión */
+.hourly-notify-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.hourly-suboptions {
+  margin-top: 12px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.hourly-mode-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.hourly-mode-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  padding: 7px 6px;
+  border-radius: 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+}
+
+.hourly-mode-btn.active {
+  border-color: var(--crimson);
+  background: var(--crimson);
+  color: #FAF3E6;
+}
+
+.hourly-notify-note {
+  margin: 9px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.nona-notify-box {
+  padding: 10px 11px;
+  border-radius: 10px;
+  background: rgba(139, 29, 29, 0.1);
+  border: 1px solid rgba(212, 158, 53, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nona-notify-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--rubric);
+}
+
+.nona-notify-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.nona-test-btn {
+  align-self: flex-start;
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--rubric);
+  padding: 6px 11px;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Aviso solemne flotante en pantalla para la Hora Nona */
+.nona-toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 72px;
+  width: calc(100% - 28px);
+  max-width: 448px;
+  z-index: 90;
+  background: radial-gradient(circle at 50% 0%, #2C0D0D 0%, #100B0B 88%);
+  color: #FAF3E6;
+  border: 1.5px solid var(--gold-soft);
+  border-top: 3px solid var(--crimson);
+  border-radius: 14px;
+  padding: 13px 15px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+  animation: fadeSlideIn 0.3s ease;
+}
+
+.nona-toast-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.nona-toast-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.nona-toast-close {
+  border: none;
+  background: transparent;
+  color: #D7C8B3;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.nona-toast-body {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #F5ECDC;
+}
+
+/* ==========================================================================
+   Viacrucis — Navegación de bolsillo con mosaicos parroquiales
+   ========================================================================== */
+
+.vc-top-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+}
+
+.vc-stepper {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  margin-bottom: 10px;
+  scrollbar-width: thin;
+}
+
+.vc-step-pill {
+  flex-shrink: 0;
+  min-width: 34px;
+  height: 30px;
+  padding: 0 7px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vc-step-pill.is-done {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface-alt);
+}
+
+.vc-step-pill.is-active {
+  border-color: var(--gold);
+  background: var(--crimson);
+  color: #FAF3E6;
+}
+
+.vc-mosaic-frame {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 8px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #1E1816 0%, #110E0D 100%);
+  border: 1.5px solid rgba(212, 158, 53, 0.5);
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
+}
+
+.vc-mosaic-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 640 / 900;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 188, 99, 0.4);
+}
+
+.vc-mosaic-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(139, 29, 29, 0.92);
+  border: 1px solid rgba(229, 188, 99, 0.6);
+  color: #FAF3E6;
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.vc-mosaic-zoom {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(16, 12, 11, 0.72);
+  color: var(--gold-soft);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.vc-nav-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.vc-nav-counter {
+  font-family: var(--font-serif);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: center;
+  min-width: 68px;
+}
+
+.vc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.vc-thumb-card {
+  text-align: left;
+  padding: 7px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.vc-thumb-card.is-done {
+  border-color: var(--accent);
+}
+
+.vc-thumb-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 640 / 900;
+  object-fit: cover;
+  border-radius: 7px;
+  margin-bottom: 7px;
+}
+
+.vc-thumb-title {
+  font-family: var(--font-serif);
+  font-size: 0.8rem;
+  line-height: 1.32;
+  font-weight: 700;
+}
+
+.vc-thumb-num {
+  color: var(--rubric);
+  margin-right: 4px;
+}
+
+/* Lightbox para contemplar el mosaico ampliado */
+.lightbox-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(10, 7, 6, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  cursor: zoom-out;
+}
+
+.lightbox-overlay img {
+  max-width: 100%;
+  max-height: 80dvh;
+  border-radius: 10px;
+  border: 2px solid var(--gold-soft);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+}
+
+.lightbox-caption {
+  margin-top: 12px;
+  text-align: center;
+  color: #FAF3E6;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+}
+
+.lightbox-sub {
+  margin-top: 4px;
+  color: var(--gold-soft);
+  font-size: 0.74rem;
+}
+
+/* Acento litúrgico especial de los Viernes (Día de la Pasión del Señor) */
+[data-liturgy="viernes"] .topbar {
+  background: linear-gradient(180deg, #6B1111 0%, #3E0909 100%);
+}
+
+[data-liturgy="viernes"] .gold-rule {
+  height: 3.5px;
+  background: linear-gradient(90deg, #A3701A 0%, #F4CE74 50%, #A3701A 100%);
+}
+
+/* Acento solemne: Viernes a las 15:00 (Hora Nona — Muerte del Señor) */
+[data-liturgy="hora-nona"] .topbar {
+  background: linear-gradient(180deg, #210B0B 0%, #0D0909 100%);
+}
+
+[data-liturgy="hora-nona"] .gold-rule {
+  height: 3.5px;
+  background: linear-gradient(90deg, #7D5512 0%, #F5D481 50%, #7D5512 100%);
+}
+
+.liturgy-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.friday-banner {
+  background: linear-gradient(155deg, #5C1111 0%, #2B0A0A 100%);
+  color: #FAF3E6;
+  border: 1px solid rgba(229, 188, 99, 0.55);
+  border-radius: 13px;
+  padding: 13px 14px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.nona-banner {
+  background: radial-gradient(circle at 50% 0%, #2A0D0D 0%, #0F0B0B 82%);
+  color: #FAF3E6;
+  border: 1.5px solid rgba(229, 188, 99, 0.65);
+  border-top: 3px solid var(--crimson);
+  border-radius: 14px;
+  padding: 15px 15px 14px;
+  margin-bottom: 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
+  text-align: center;
+}
+
+.nona-cross {
+  display: inline-block;
+  font-size: 1.25rem;
+  color: var(--gold-soft);
+  margin-bottom: 4px;
+}
+
+.nona-verse {
+  margin: 4px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-style: italic;
+  line-height: 1.5;
+  color: #FAF3E6;
+}
+
+.nona-verse-ref {
+  font-style: normal;
+  font-size: 0.78rem;
+  color: var(--gold-soft);
+}
+
+.nona-invite {
+  margin: 0 0 12px;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: #D7C8B3;
+}
+
+[data-liturgy="hora-nona"] .clock-hero {
+  border-color: rgba(245, 212, 129, 0.72);
+  background: radial-gradient(circle at 50% 0%, #2A0C0C 0%, #0E0B0B 85%);
+}
+
+.friday-banner-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin-bottom: 5px;
+}
+
+.friday-banner-text {
+  margin: 0 0 11px;
+  font-family: var(--font-serif);
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: #F4E9D7;
+}
+
+.friday-banner-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.friday-chip {
+  flex: 1;
+  border: 1px solid rgba(229, 188, 99, 0.45);
+  background: rgba(20, 12, 11, 0.36);
+  color: var(--gold-soft);
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nona-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(139, 29, 29, 0.14);
+  border: 1px solid rgba(180, 130, 35, 0.45);
+  color: var(--rubric);
+  font-size: 0.68rem;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* ==========================================================================
+   Reloj de la Pasión (24 horas)
+   ========================================================================== */
+
+.clock-hero {
+  background: linear-gradient(155deg, #1B1514 0%, #110E0D 100%);
+  color: #F7EFE2;
+  border: 1px solid rgba(212, 158, 53, 0.42);
+  border-radius: 14px;
+  padding: 18px 16px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.clock-now-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(139, 29, 29, 0.5);
+  border: 1px solid rgba(229, 188, 99, 0.4);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  margin-bottom: 10px;
+}
+
+.clock-now-mystery {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  line-height: 1.4;
+}
+
+.clock-jaculatoria {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(229, 188, 99, 0.22);
+  font-family: var(--font-serif);
+  font-size: 0.88rem;
+  font-style: italic;
+  color: #D8CAB5;
+}
+
+.hour-row {
+  display: flex;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  align-items: baseline;
+}
+
+.hour-row.is-now {
+  border: 2px solid var(--crimson);
+  background: var(--surface-alt);
+}
+
+.hour-time {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--rubric);
+  min-width: 48px;
+}
+
+.hour-desc {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  line-height: 1.48;
+  color: var(--text);
+}
+
+/* ==========================================================================
+   Grados, Letanías y Poema
+   ========================================================================== */
+
+.grado-item {
+  padding: 13px 15px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.grado-num {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--rubric);
+  font-size: 0.86rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 5px;
+}
+
+.grado-verse {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  line-height: 1.62;
+}
+
+.grado-response {
+  margin: 6px 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  font-weight: 700;
+  font-style: italic;
+  color: var(--rubric);
+}
+
+.litany-table {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.litany-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dotted var(--border);
+  font-family: var(--font-serif);
+  font-size: var(--reading-size);
+  line-height: 1.5;
+}
+
+.litany-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.litany-resp {
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--rubric);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.poem-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px 20px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.poem-stanza {
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-size: calc(var(--reading-size) * 1.05);
+  line-height: 1.85;
+}
+
+.poem-stanza:last-child {
+  margin-bottom: 0;
+}
+
+/* Pie de fuente editorial */
+.source-footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.related-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Navegación inferior
+   ========================================================================== */
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  z-index: 25;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 540px) {
+  .bottom-nav {
+    position: sticky;
+    left: auto;
+    transform: none;
+  }
+}
+
+.nav-item {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 4px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-item.active {
+  color: var(--rubric);
+}
+
+/* ==========================================================================
+   Hojas modales (Ajustes y Oraciones comunes)
+   ========================================================================== */
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.sheet-overlay[hidden] {
+  display: none;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 7, 6, 0.62);
+}
+
+.sheet-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 18px 18px 0 0;
+  border-top: 3px solid var(--gold);
+  padding: 16px 18px 24px;
+  z-index: 2;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.sheet-scroll {
+  max-height: 82dvh;
+  overflow-y: auto;
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-header h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+}
+
+.sheet-header .icon-btn {
+  border-color: var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.setting-group {
+  margin-bottom: 16px;
+}
+
+.setting-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.setting-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.setting-row .setting-label {
+  margin-bottom: 2px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.theme-chip, .font-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 9px 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-chip.active, .font-chip.active {
+  border: 2px solid var(--crimson);
+  color: var(--rubric);
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+}
+
+.swatch-marfil { background: #FAF5EB; }
+.swatch-breviario { background: #F2E6CE; }
+.swatch-vigilia { background: #141110; border-color: var(--gold); }
+
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 25px;
+  flex-shrink: 0;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background: var(--bead-off);
+  border-radius: 99px;
+  transition: background 0.2s;
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  height: 19px;
+  width: 19px;
+  left: 3px;
+  bottom: 3px;
+  background: #FFFDF8;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.switch input:checked + .slider {
+  background: var(--crimson);
+}
+
+.switch input:checked + .slider::before {
+  transform: translateX(19px);
+}
+
+.offline-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2E8B57;
+}
+
+.quick-prayer {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.quick-prayer:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.quick-prayer h3 {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  color: var(--rubric);
+}
+
+.quick-prayer p {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  line-height: 1.65;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  font-family: var(--font-serif);
+}
+
+/* ==========================================================================
+   Guía interactiva paso a paso (Tour de bolsillo)
+   ========================================================================== */
+
+.tour-launch-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tour-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+
+.tour-layer[hidden] {
+  display: none;
+}
+
+.tour-spotlight {
+  position: fixed;
+  border-radius: 14px;
+  border: 2px solid var(--gold-soft);
+  box-shadow: 0 0 0 9999px rgba(10, 7, 6, 0.76), 0 0 22px rgba(229, 188, 99, 0.45);
+  pointer-events: none;
+  transition: top 0.28s ease, left 0.28s ease, width 0.28s ease, height 0.28s ease;
+  z-index: 81;
+}
+
+.tour-card {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  width: calc(100% - 28px);
+  max-width: 448px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid rgba(212, 158, 53, 0.55);
+  border-top: 4px solid var(--crimson);
+  border-radius: 16px;
+  padding: 15px 16px 14px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  z-index: 82;
+  transition: top 0.25s ease, bottom 0.25s ease;
+}
+
+.tour-card.at-top {
+  bottom: auto;
+  top: 74px;
+}
+
+.tour-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.tour-step-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.tour-skip-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.tour-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  color: var(--text);
+}
+
+.tour-body {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.54;
+  color: var(--text-muted);
+}
+
+.tour-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tour-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--bead-off);
+  transition: width 0.2s ease, background 0.2s ease;
+}
+
+.tour-dot.active {
+  width: 20px;
+  border-radius: 99px;
+  background: var(--crimson);
+}
+
+.tour-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tour-btn-sec,
+.tour-btn-pri {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tour-btn-sec {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.tour-btn-sec:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+.tour-btn-pri {
+  border: none;
+  background: var(--crimson);
+  color: #FAF3E6;
+}

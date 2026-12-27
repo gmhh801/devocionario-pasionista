@@ -1,0 +1,60 @@
+{
+  "id": "signo-pasionista",
+  "titulo": "El Signo Pasionista",
+  "subtitulo": "Conocimiento del carisma · Toca cada elemento del escudo",
+  "introduccion": "El Signo Pasionista es el emblema que los religiosos y religiosas de la Congregación de la Pasión llevan sobre el pecho, a la altura del corazón. Cada elemento resume la espiritualidad recibida por San Pablo de la Cruz.",
+  "elementos": [
+    {
+      "id": "cruz",
+      "nombre": "La Cruz blanca",
+      "etiqueta": "Cruz",
+      "lema": "Luz y victoria que vencen las tinieblas",
+      "significado": "La Cruz brota desde lo más hondo del corazón y se eleva sobre él. Su color blanco, contrastando con el negro del escudo y del hábito, simboliza la luz nueva, la pureza y la gracia que nacen de la entrega de Cristo, anunciando la victoria pascual sobre el pecado y la muerte.",
+      "cita": "«En la cruz de Cristo está todo el amor de Dios.»"
+    },
+    {
+      "id": "corazon",
+      "nombre": "El Corazón negro",
+      "etiqueta": "Corazón",
+      "lema": "Amor extremo y memoria viva de la Pasión",
+      "significado": "El corazón simboliza el amor infinito de Dios manifestado en Jesús Crucificado, y a la vez el corazón del creyente llamado a guardar dentro de sí su memoria. El fondo negro recuerda el luto por la muerte del Señor y el color austero del hábito pasionista.",
+      "cita": "«Hacer del propio corazón un oratorio para el Crucificado.» — San Pablo de la Cruz"
+    },
+    {
+      "id": "inscripcion",
+      "nombre": "«JESU XPI PASSIO»",
+      "etiqueta": "Inscripción",
+      "lema": "La Pasión de Jesucristo",
+      "significado": "Es la abreviatura tradicional en latín y letras griegas (XPI = Christi) de «Jesu Christi Passio»: La Pasión de Jesucristo. Resume el núcleo del carisma pasionista y del cuarto voto especial de la Congregación: promover y mantener viva la memoria de la Pasión como la obra más grande y estupenda del amor de Dios.",
+      "cita": "«La Pasión de Jesús es la obra más grande y estupenda del amor de Dios.» — San Pablo de la Cruz"
+    },
+    {
+      "id": "clavos",
+      "nombre": "Los Tres Clavos",
+      "etiqueta": "Clavos",
+      "lema": "Unión fiel al sacrificio redentor",
+      "significado": "Los tres clavos entrecruzados al pie del corazón recuerdan los clavos con que Jesús fue fijado en la Cruz por sus manos y sus pies. Evocan los dolores redentores del Señor y, en la tradición religiosa, remiten también a la entrega total en los votos de pobreza, castidad y obediencia unidos al amor crucificado.",
+      "cita": "«Madre llena de aflicción, las llagas de Jesucristo graba en mi corazón.»"
+    },
+    {
+      "id": "olivo",
+      "nombre": "La rama de Olivo",
+      "etiqueta": "Olivo",
+      "lema": "Paz, misericordia y reconciliación",
+      "significado": "La rama de olivo que abraza el costado izquierdo del corazón es signo bíblico de paz, perdón y reconciliación. Recuerda que de la Cruz no brota rencor sino la paz verdadera que Cristo ofrece al mundo entero.",
+      "cita": "«La paz del corazón es reposo en Dios.» — San Pablo de la Cruz"
+    },
+    {
+      "id": "palma",
+      "nombre": "La rama de Palma",
+      "etiqueta": "Palma",
+      "lema": "Fidelidad, martirio y triunfo pascual",
+      "significado": "La palma al costado derecho del corazón es el símbolo cristiano tradicional del martirio y del triunfo definitivo de la Resurrección. Evoca la fidelidad hasta el extremo de los testigos de la fe y de los santos y mártires pasionistas.",
+      "cita": "«Quien sube por la escalera del desnudo padecer sube al mismo tiempo por la escalera del puro amor.»"
+    }
+  ],
+  "historia": {
+    "titulo": "Origen en la visión de 1720",
+    "texto": "En el verano de 1720, durante un tiempo de intensa oración en Castellazzo (Italia), San Pablo de la Cruz relató haberse visto espiritualmente revestido de un hábito negro que llevaba sobre el pecho una cruz blanca y el santo nombre de Jesús. A partir de aquella experiencia mística se fue configurando el Signo Pasionista completo que hoy identifica a toda la Familia Pasionista en el mundo."
+  }
+}

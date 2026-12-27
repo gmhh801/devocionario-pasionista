@@ -1,0 +1,62 @@
+{
+  "id": "letanias-pasion",
+  "titulo": "Letanías de la Pasión",
+  "subtitulo": "Súplicas a Jesucristo en los misterios de su Pasión",
+  "tipo": "letania",
+  "fuente": "Preghiere e Canti — Missionari Passionisti (Nápoles, 2010, pp. 87–90). Traducción fiel del italiano.",
+  "bloques": [
+    {
+      "respuesta": "ten piedad de nosotros.",
+      "lineas": [
+        "Oh Jesús, Hijo de Dios vivo",
+        "Oh Jesús, Sacerdote y Redentor",
+        "Oh Jesús, Varón de dolores",
+        "Oh Jesús, desconocido por tu pueblo",
+        "Oh Jesús, vendido por treinta monedas",
+        "Oh Jesús, triste hasta la muerte",
+        "Oh Jesús, cubierto de sudor de sangre",
+        "Oh Jesús, traicionado por Judas con un beso",
+        "Oh Jesús, apresado y atado como un malhechor",
+        "Oh Jesús, abandonado por tus discípulos",
+        "Oh Jesús, acusado por falsos testigos",
+        "Oh Jesús, negado tres veces por Pedro",
+        "Oh Jesús, proclamado reo de muerte",
+        "Oh Jesús, ultrajado y cubierto de salivas",
+        "Oh Jesús, golpeado con puñetazos",
+        "Oh Jesús, llevado encadenado ante Pilato",
+        "Oh Jesús, escarnecido por Herodes",
+        "Oh Jesús, pospuesto al asesino Barrabás"
+      ]
+    },
+    {
+      "respuesta": "líbranos, Señor.",
+      "lineas": [
+        "Por tu sudor de sangre",
+        "Por tu dolorosa flagelación",
+        "Por tu coronación de espinas",
+        "Por tu fatigoso camino con el peso de la cruz",
+        "Por tu cruel crucifixión",
+        "Por tus sagradas llagas",
+        "Por tu muerte",
+        "En la hora de nuestra muerte",
+        "En el día del juicio"
+      ]
+    }
+  ],
+  "antifona": [
+    { "rol": "V.", "texto": "Te adoramos, oh Cristo, y te bendecimos," },
+    { "rol": "R.", "texto": "porque por tu santa cruz has redimido al mundo." }
+  ],
+  "oracionFinal": {
+    "titulo": "Oremos",
+    "parrafos": [
+      "Oh Dios, Padre nuestro, que nos has amado primero y nos has dado a tu Hijo amado para nuestra salvación, haz que correspondamos a tu amor y vivamos como verdaderos hijos tuyos.",
+      "Tú que en la carne inmaculada de Cristo has condenado el pecado, ayúdanos a conservarnos en tu presencia puros e irreprensibles.",
+      "Tú que prefieres ser misericordioso antes que airado, concédenos llorar, como se debe, los pecados cometidos, para alcanzar tu perdón.",
+      "Tú que nos has reconciliado contigo por medio de la sangre de tu Hijo, cordero inocente, haz que nada nos arranque jamás de tu amistad y de tu amor.",
+      "Tú que has sido glorificado por tu Hijo, obediente hasta la muerte de cruz, haz que seamos transformados a su imagen para ser partícipes de su gloria.",
+      "Tú que has asociado a la Virgen María a la pasión de tu Hijo, concédenos, por su intercesión, el fruto de todo bien para la salvación.",
+      "Tú que has resucitado a Jesucristo de entre los muertos por medio de tu Espíritu, da la vida también a nuestros cuerpos mortales por tu Espíritu que habita en nosotros. Por Cristo nuestro Señor. Amén."
+    ]
+  }
+}

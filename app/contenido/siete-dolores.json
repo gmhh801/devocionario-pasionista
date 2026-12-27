@@ -1,0 +1,188 @@
+{
+  "id": "siete-dolores",
+  "titulo": "Corona de la Virgen Dolorosa",
+  "subtitulo": "Rosario de los Siete Dolores de María Santísima",
+  "tipo": "corona",
+  "cuentasPorMisterio": {
+    "tipo": "siete-dolores",
+    "padrenuestro": 1,
+    "avemarias": 7,
+    "gloria": 1
+  },
+  "enlaceRelacionado": {
+    "id": "letanias-dolorosa",
+    "texto": "Continuar con las Letanías de la Virgen Dolorosa"
+  },
+  "variantes": [
+    {
+      "id": "biblica",
+      "nombre": "Forma bíblica tradicional",
+      "fuente": "Nuevo Devoto de la Pasión (Misioneros Pasionistas, México, pp. 238–240).",
+      "nota": null,
+      "inicio": [
+        {
+          "rol": "Rubrica",
+          "texto": "Por la señal de la Santa Cruz… Señor mío Jesucristo…"
+        },
+        {
+          "rol": "P.",
+          "texto": "Dios mío, ven en mi auxilio."
+        },
+        {
+          "rol": "R.",
+          "texto": "Señor, date prisa en socorrerme."
+        },
+        {
+          "rol": "Rubrica",
+          "texto": "Gloria al Padre…"
+        }
+      ],
+      "rubricaMisterio": "Padrenuestro, siete Avemarías y Gloria.",
+      "misterios": [
+        {
+          "numero": "Primer Dolor",
+          "titulo": "Profecía del anciano Simeón",
+          "cita": "Lc 2, 25-35",
+          "lectura": "«Había en Jerusalén un hombre, llamado Simeón, justo y piadoso, que esperaba la consolación de Israel, y el Espíritu Santo estaba en él… Movido por el Espíritu, vino al templo, y, al entrar los padres con el niño Jesús…, Simeón lo tomó en sus brazos y, bendiciendo a Dios, dijo: “Ahora, Señor, puedes ya dejar ir en paz a tu siervo…” … Y dijo a María, su madre: “Está puesto para caída y levantamiento de muchos en Israel…, y una espada atravesará tu alma para que se descubran los pensamientos de muchos corazones”.»"
+        },
+        {
+          "numero": "Segundo Dolor",
+          "titulo": "La huida a Egipto",
+          "cita": "Mt 2, 13-14",
+          "lectura": "«Cuando se fueron (los Magos), el ángel del Señor se apareció en sueños a José y le dijo: “Levántate, toma al niño y a su madre, huye a Egipto, y estáte allí hasta que te avise, porque Herodes busca al niño para matarlo”. Levantándose de noche, tomó al niño y a su madre y se retiró a Egipto.»"
+        },
+        {
+          "numero": "Tercer Dolor",
+          "titulo": "La Virgen pierde a su Hijo en el templo",
+          "cita": "Lc 2, 41-50",
+          "lectura": "«Sus padres iban cada año a Jerusalén en la fiesta de la Pascua. Cuando era ya de doce años, al subir sus padres, según el rito festivo, y volverse ellos, acabados los días, el Niño Jesús se quedó en Jerusalén sin que sus padres lo echasen de ver… Al cabo de tres días le hallaron en el templo, sentado en medio de los doctores, oyéndolos y preguntándoles. Cuando sus padres le vieron, quedaron sorprendidos, y su madre le dijo: “Hijo, ¿por qué has obrado así con nosotros? Mira que tu padre y yo, apenados, andábamos buscándote”. Y él les dijo: “¿Y por qué me buscaban? ¿No saben que es preciso que me ocupe en las cosas de mi Padre?” Ellos no entendieron lo que les decía.»"
+        },
+        {
+          "numero": "Cuarto Dolor",
+          "titulo": "La Virgen encuentra a su Hijo en el camino al Calvario",
+          "cita": "Lam 1, 2-21",
+          "lectura": "«Ustedes, los que pasan por el camino, vean y díganme: ¿Hay dolor semejante a mi dolor? ¡Cómo me han maltratado!… “¿Quién se te iguala, quién se te asemeja? ¿A quién te compararé, para consolarte? Inmensa como el mar es tu aflicción. ¿Quién podrá curarte?”»"
+        },
+        {
+          "numero": "Quinto Dolor",
+          "titulo": "María al pie de la Cruz",
+          "cita": "Jn 19, 25-27",
+          "lectura": "«Estaban junto a la cruz de Jesús su Madre… Jesús, viendo a su Madre y al discípulo a quien amaba, que estaba allí, dijo a la Madre: “Mujer, he ahí a tu hijo”. Luego dijo al discípulo: “He ahí a tu Madre”. Y desde aquella hora el discípulo la recibió en su casa.»"
+        },
+        {
+          "numero": "Sexto Dolor",
+          "titulo": "María recibe en sus brazos a Jesús muerto",
+          "cita": "Jn 19, 38-40",
+          "lectura": "«José de Arimatea, que era discípulo de Jesús, aunque oculto por temor de los judíos, rogó a Pilato que le permitiese tomar el cuerpo de Jesús, y Pilato se lo permitió. Vino, pues, y tomó el cuerpo. Llegó Nicodemo, el mismo que había venido a él de noche al principio, y trajo una mezcla de mirra y áloe, como unas cien libras. Tomaron, pues, el cuerpo de Jesús, y lo fajaron con bandas y aromas, según es costumbre sepultar entre los judíos.»"
+        },
+        {
+          "numero": "Séptimo Dolor",
+          "titulo": "Sepultura de Jesús",
+          "cita": "Jn 19, 41-42",
+          "lectura": "«Había cerca del sitio donde fue crucificado un huerto y en el huerto un sepulcro nuevo, en donde nadie había sido sepultado aún. Allí, a causa de la preparación de la pascua de los judíos, por estar cerca el monumento, pusieron a Jesús.»"
+        }
+      ],
+      "cierre": {
+        "versiculo": [
+          {
+            "rol": "P.",
+            "texto": "Ruega por nosotros, Virgen de los Dolores."
+          },
+          {
+            "rol": "R.",
+            "texto": "Para que seamos dignos de alcanzar las promesas de Jesucristo."
+          }
+        ],
+        "titulo": "Oración",
+        "texto": "Señor, que en tu misterio de salvación has querido que continuara la Pasión de tu Hijo en los miembros de su cuerpo, que es la Iglesia: haz que, unidos a la Virgen María, Madre dolorosa al pie de la cruz, la imitemos y sirvamos a Cristo en los hermanos que sufren. Él, que vive y reina por los siglos de los siglos. Amén."
+      }
+    },
+    {
+      "id": "meditativa",
+      "nombre": "Con meditación guiada",
+      "fuente": "P. Pablo García, C.P., «Nuestra» Pasión (Ediciones Misioneros Pasionistas, México, 2015, pp. 199–203).",
+      "nota": "Por su singular colaboración en la obra de la salvación y por haber sufrido tanto injustamente con su Hijo, la Santísima Virgen de los Dolores merece nuestro especial cariño y veneración. Al principio de cada dolor ofrecemos el pasaje bíblico correspondiente seguido de un breve silencio y una oración.",
+      "inicio": [
+        {
+          "rol": "V.",
+          "texto": "Dios mío, ven en mi auxilio."
+        },
+        {
+          "rol": "R.",
+          "texto": "Señor, date prisa en socorrerme."
+        },
+        {
+          "rol": "V.",
+          "texto": "Gloria al Padre…"
+        },
+        {
+          "rol": "R.",
+          "texto": "Como era en el principio…"
+        }
+      ],
+      "rubricaMisterio": "Un Padrenuestro, siete Avemarías y un Gloria.",
+      "misterios": [
+        {
+          "numero": "Primer Dolor",
+          "titulo": "La profecía de Simeón",
+          "cita": "Lc 2, 34-35",
+          "lectura": "«Simeón los bendijo, y dijo a María, su madre: —Mira: éste está puesto para que todos en Israel caigan o se levanten: será una bandera discutida, mientras que a ti una espada te traspasará el corazón; así quedará patente lo que todos piensan.»",
+          "silencio": true,
+          "oracion": "Oh María madre mía: ¡Qué dolor tan profundo atravesó tu alma, cuando en el templo oíste que muchos tropezarían en tu Hijo y se perderían! Ayúdanos para que Jesús no sea para nosotros ocasión de caída, sino más bien de salvación y de vida eterna."
+        },
+        {
+          "numero": "Segundo Dolor",
+          "titulo": "La huida a Egipto",
+          "cita": "Mt 2, 13-15",
+          "lectura": "«Apenas se marcharon, el ángel del Señor se apareció en sueños a José y le dijo: —Levántate, toma al niño y a su madre y huye a Egipto. Quédate allí hasta nuevo aviso, porque Herodes va a buscar al niño para matarlo. José se levantó, tomó al niño y a su madre de noche, se fue a Egipto y se quedó hasta la muerte de Herodes.»",
+          "silencio": true,
+          "oracion": "Oh María madre mía, desterrada de tu país: Protege a todos los que, para poder vivir, se ven obligados a abandonar su patria. Fortalece a los emigrantes, a los exiliados, a los perseguidos y a los que tienen que vivir en tierra extraña. Concédenos la gracia de que también nosotros nos consideremos peregrinos en esta tierra y, en profunda nostalgia del cielo, nos esforcemos por llegar a la verdadera patria."
+        },
+        {
+          "numero": "Tercer Dolor",
+          "titulo": "Angustia por el Hijo perdido",
+          "cita": "Lc 2, 41-48",
+          "lectura": "«Sus padres iban cada año a Jerusalén por las fiestas de Pascua. Cuando Jesús cumplió doce años subieron a las fiestas según la costumbre, y cuando éstas terminaron, se volvieron. Pero el niño Jesús se quedó en Jerusalén, sin que lo supieran sus padres. Éstos, creyendo que iba en la caravana, al terminar la primera jornada, se pusieron a buscarlo entre los parientes y conocidos y, como no lo encontraban, volvieron a Jerusalén en su busca. A los tres días lo encontraron, por fin, en el templo, sentado en medio de los maestros, escuchándoles y haciéndoles preguntas… Al verlo se quedaron extrañados y le dijo su madre: —Hijo, ¿por qué te has portado así con nosotros? ¡Mira con qué angustia te buscábamos tu padre y yo!»",
+          "silencio": true,
+          "oracion": "Oh Madre llena de preocupación y de angustia en busca de tu Hijo: Escucha la oración de todos los padres en sus preocupaciones por los hijos. Y a los hombres que se han apartado de Dios concédeles la gracia de volver a encontrar a este Padre tan bueno y misericordioso. Y de encontrarte a ti."
+        },
+        {
+          "numero": "Cuarto Dolor",
+          "titulo": "Encuentro con Jesús camino del Calvario",
+          "cita": "Jn 19, 16-17",
+          "lectura": "«Entonces, al fin (Pilato) se lo entregó para que lo crucificaran. Y con eso se hicieron cargo de Jesús. Él, llevando a cuestas su cruz, salió para un lugar que llamaban la Calavera (en arameo, Gólgota). Allí lo crucificaron.»",
+          "silencio": true,
+          "oracion": "Oh Madre tan probada por el dolor, sobre todo en el camino de Jesús al Calvario: No te apartes de nosotros en la desgracia, la enfermedad y la muerte, cuando nos encontremos ya sin fuerzas para llevar la cruz. Con tu poderosa intercesión haznos experimentar que Dios sostiene a los suyos, aun en las mayores tentaciones, dificultades y peligros. Ayuda, sobre todo, a los que tienen un calvario más largo o más penoso."
+        },
+        {
+          "numero": "Quinto Dolor",
+          "titulo": "María al pie de la cruz",
+          "cita": "Jn 19, 25-27",
+          "lectura": "«Estaban junto a la cruz de Jesús su madre; la hermana de su madre, María de Cleofás, y María Magdalena. Al ver a su madre y a su lado al discípulo preferido, dijo Jesús: —Mujer, ése es tu hijo. Y luego al discípulo: —Ésa es tu madre.»",
+          "silencio": true,
+          "oracion": "Oh Madre mía María: ¡Qué dolor tan grande sintió tu corazón al ver a tu Hijo luchando con la muerte y sin poder ayudarle! En este dolor ofreciste con él tu vida y te hiciste Madre de todos los hombres. Concédenos la gracia de que, a tu ejemplo, nos sometamos siempre a la voluntad de Dios y, en nuestros sufrimientos y tribulaciones, confiemos plenamente en su amor y fidelidad."
+        },
+        {
+          "numero": "Sexto Dolor",
+          "titulo": "María recibe en sus brazos al Hijo muerto",
+          "cita": "Jn 19, 38-40",
+          "lectura": "«Después de esto, José de Arimatea, discípulo de Jesús, pero clandestino por miedo a las autoridades judías, le pidió a Pilato que le dejaran retirar el cuerpo. Pilato se lo autorizó. Él fue y quitó el cuerpo de Jesús. Fue también Nicodemo… llevando unas cien libras de una mezcla de mirra y áloe… Echando aromas al cuerpo de Jesús, como acostumbraban a enterrar los judíos, lo vendaron de arriba abajo.»",
+          "silencio": true,
+          "oracion": "Madre mía María, en el luto más profundo recibes a Jesús en tus brazos y, muerto, le ofreces todavía tu amor. Escucha a todos los que, en sus necesidades, acuden a tu corazón maternal, y ayuda principalmente a aquellas madres que no han tenido ni siquiera el consuelo de recibir en sus brazos al hijo muerto, porque ha fallecido lejos o porque está en la lista de los «desaparecidos», pero al que no volverán a ver más, acá en la tierra. Por tu intercesión, guárdalas de toda desesperación y ayúdalas a encontrar de nuevo en la fe la alegría y la paz."
+        },
+        {
+          "numero": "Séptimo Dolor",
+          "titulo": "Sepultura de Jesús",
+          "cita": "Jn 19, 41-42",
+          "lectura": "«En el sitio donde lo crucificaron había un huerto, y en el huerto un sepulcro nuevo donde todavía no habían enterrado a nadie. Como para los judíos era día de preparativos y el sepulcro estaba cerca, pusieron allí a Jesús.»",
+          "silencio": true,
+          "oracion": "Madre mía María, tú ves cómo tu Hijo es colocado en el sepulcro y sabes que el amor es más fuerte que la muerte. No dejes de estar a nuestro lado en la hora de nuestra muerte, cuando tengamos que abandonar a los demás. Sobre todo entonces, consuélanos con la esperanza de la resurrección y de la gloria eterna, que tu Hijo ha preparado para cuantos creen en él."
+        }
+      ],
+      "cierre": {
+        "titulo": "Oración final",
+        "texto": "Oh Dios todopoderoso, que has concedido a María, la Madre de Jesús, el valor de estar bajo la cruz y de compartir todos los sufrimientos de su Hijo. Ayúdanos a llevar nuestra cruz de cada día, y concédenos que María esté siempre a nuestro lado, para que nos enseñe a imitar a Jesús en su pasión y así poder llegar también nosotros a participar un día en la gloria de la resurrección. Por Jesucristo nuestro Señor. Amén."
+      }
+    }
+  ]
+}

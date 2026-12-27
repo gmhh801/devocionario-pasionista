@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+type: software
+title: "Devocionario Pasionista · Memoria de la Pasión"
+message: "Si utilizas o referencias esta edición digital y aplicación web progresiva, por favor cítala con los siguientes metadatos."
+version: "0.1.0"
+date-released: "2026-12-27"
+license: GPL-3.0-or-later
+repository-code: "https://github.com/gmhh801/devocionario-pasionista"
+url: "https://gmhh801.github.io/devocionario-pasionista/"
+abstract: "Aplicación web progresiva (PWA) 100 % offline de bolsillo con las principales devociones de la espiritualidad pasionista: Reloj de la Pasión (24 h), Corona de las Cinco Llagas, Corona de los Siete Dolores, Viacrucis con 14 mosaicos, Grados de la Pasión, Siete Palabras, Letanías y 28 sentencias contextualizadas de San Pablo de la Cruz. Código fuente bajo GNU GPL-3.0-or-later; textos acreditados a sus fuentes pasionistas."
+authors:
+  - family-names: "Hernández"
+    given-names: "Geovani Misael"
+    orcid: "https://orcid.org/0009-0005-8161-5166"
+    affiliation: "Instituto Superior Pedro Francisco Bonó"
+keywords:
+  - devocionario-pasionista
+  - espiritualidad-pasionista
+  - san-pablo-de-la-cruz
+  - pwa
+  - offline-first
+  - humanidades-digitales
+  - edicion-digital
+  - software-libre
