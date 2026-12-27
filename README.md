@@ -1,5 +1,7 @@
 # Devocionario Pasionista · Memoria de la Pasión
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25699651.svg)](https://doi.org/10.5281/zenodo.25699651)
+
 > *«La Pasión de Jesús es la obra más grande y estupenda del amor de Dios.»* — San Pablo de la Cruz
 
 Aplicación web progresiva (**PWA**) de bolsillo, **100 % offline-first**, sin rastreadores y sin dependencias externas, concebida para la oración personal y comunitaria en la espiritualidad de la **Congregación de la Pasión de Jesucristo (Misioneros Pasionistas)**.

@@ -3,6 +3,7 @@ type: software
 title: "Devocionario Pasionista · Memoria de la Pasión"
 message: "Si utilizas o referencias esta edición digital y aplicación web progresiva, por favor cítala con los siguientes metadatos."
 version: "0.1.0"
+doi: 10.5281/zenodo.25699651
 date-released: "2026-12-27"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/gmhh801/devocionario-pasionista"
