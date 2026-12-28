@@ -280,6 +280,72 @@ html, body {
   opacity: 0.85;
 }
 
+.pocket-cover.is-diario-cover {
+  background: linear-gradient(150deg, #1E1513 0%, #311417 58%, #15100F 100%);
+  border-color: rgba(229, 188, 99, 0.58);
+}
+
+.pocket-cover.is-saint-cover {
+  background: linear-gradient(150deg, #241812 0%, #2C1416 55%, #14100E 100%);
+  border-color: rgba(229, 188, 99, 0.68);
+}
+
+.cover-portrait-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.cover-saint-portrait {
+  width: 60px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid rgba(229, 188, 99, 0.72);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.cover-special-kicker {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin-bottom: 4px;
+}
+
+.cover-special-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.24;
+  color: #FAF3E6;
+}
+
+.cover-special-quote {
+  font-size: 0.88rem !important;
+  opacity: 0.92;
+}
+
+.cover-today-pill {
+  appearance: none;
+  border: 1px solid rgba(229, 188, 99, 0.5);
+  background: rgba(139, 29, 29, 0.42);
+  color: var(--gold-soft);
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cover-today-pill:hover {
+  background: rgba(139, 29, 29, 0.68);
+}
+
 /* ==========================================================================
    Sección interactiva: Conocimiento del Carisma — El Signo Pasionista
    ========================================================================== */
@@ -566,7 +632,7 @@ html, body {
 }
 
 .quote-sheet-main {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   padding: 13px 14px;
   border-left: 3px solid var(--gold);
   background: var(--surface-alt);
@@ -576,6 +642,32 @@ html, body {
   line-height: 1.55;
   font-style: italic;
   color: var(--text);
+}
+
+.quote-audio-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.quote-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quote-audio-btn.is-playing {
+  background: var(--crimson);
+  border-color: var(--gold);
+  color: #FAF3E6;
 }
 
 .quote-sheet-variant {
@@ -692,6 +784,24 @@ html, body {
   background: rgba(229, 188, 99, 0.12);
   border-color: rgba(229, 188, 99, 0.42);
   color: var(--gold-soft);
+}
+
+.web-chip-icon {
+  flex-shrink: 0;
+  opacity: 0.95;
+}
+
+.colophon-card .web-chip.is-instagram {
+  background: rgba(139, 29, 29, 0.36);
+  border-color: rgba(229, 188, 99, 0.56);
+  color: #F6DC97;
+}
+
+.prayer-block .web-chip.is-instagram,
+.prayer-block .web-chip.is-facebook {
+  background: rgba(139, 29, 29, 0.08);
+  border-color: rgba(169, 121, 36, 0.45);
+  color: var(--rubric);
 }
 
 .mini-guide-btn {
@@ -1862,8 +1972,11 @@ html, body {
 }
 
 [data-liturgy="hora-nona"] .clock-hero {
-  border-color: rgba(245, 212, 129, 0.72);
-  background: radial-gradient(circle at 50% 0%, #2A0C0C 0%, #0E0B0B 85%);
+  border-color: rgba(245, 212, 129, 0.78);
+}
+
+[data-liturgy="hora-nona"] .clock-hero-scrim {
+  background: linear-gradient(180deg, rgba(36, 8, 8, 0.68) 0%, rgba(22, 6, 6, 0.46) 48%, rgba(10, 6, 6, 0.84) 100%);
 }
 
 .friday-banner-kicker {
@@ -1919,44 +2032,87 @@ html, body {
    ========================================================================== */
 
 .clock-hero {
-  background: linear-gradient(155deg, #1B1514 0%, #110E0D 100%);
+  position: relative;
+  overflow: hidden;
+  background-color: #140F0E;
   color: #F7EFE2;
-  border: 1px solid rgba(212, 158, 53, 0.42);
-  border-radius: 14px;
-  padding: 18px 16px;
+  border: 1.5px solid rgba(212, 158, 53, 0.56);
+  border-radius: 15px;
+  padding: 24px 16px 20px;
   margin-bottom: 16px;
   text-align: center;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.32);
+}
+
+.clock-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.clock-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(16, 11, 10, 0.66) 0%, rgba(16, 11, 10, 0.44) 48%, rgba(12, 8, 7, 0.82) 100%);
+  pointer-events: none;
+}
+
+.clock-hero-content {
+  position: relative;
+  z-index: 2;
 }
 
 .clock-now-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   padding: 4px 12px;
   border-radius: 99px;
-  background: rgba(139, 29, 29, 0.5);
-  border: 1px solid rgba(229, 188, 99, 0.4);
-  font-size: 0.78rem;
+  background: rgba(20, 14, 13, 0.68);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(229, 188, 99, 0.42);
+  font-size: 0.77rem;
   font-weight: 700;
-  color: var(--gold-soft);
-  margin-bottom: 10px;
+  letter-spacing: 0.03em;
+  color: #EBD296;
+  margin-bottom: 11px;
 }
 
 .clock-now-mystery {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 1.24rem;
+  font-size: 1.26rem;
   line-height: 1.4;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.82);
 }
 
 .clock-jaculatoria {
-  margin: 12px 0 0;
+  margin: 13px 0 0;
   padding-top: 10px;
-  border-top: 1px solid rgba(229, 188, 99, 0.22);
+  border-top: 1px solid rgba(229, 188, 99, 0.34);
   font-family: var(--font-serif);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-style: italic;
-  color: #D8CAB5;
+  color: #EFE2CD;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+.clock-back-now-btn {
+  margin-top: 11px;
+  border: 1px solid rgba(229, 188, 99, 0.55);
+  background: rgba(16, 11, 10, 0.65);
+  color: var(--gold-soft);
+  padding: 5px 12px;
+  border-radius: 99px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .hour-row {
@@ -1968,6 +2124,13 @@ html, body {
   border: 1px solid var(--border);
   margin-bottom: 8px;
   align-items: baseline;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hour-row.is-previewing {
+  border-color: var(--gold);
+  background: var(--surface-alt);
 }
 
 .hour-row.is-now {
@@ -2280,6 +2443,29 @@ html, body {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
+}
+
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.ambient-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.settings-divider {
+  margin: 14px 0 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rubric);
 }
 
 .switch {
@@ -2629,4 +2815,1731 @@ html, body {
   line-height: 1.48;
   color: var(--text-muted);
   text-align: center;
+}
+
+/* ==========================================================================
+   Integración sonora: botón Escuchar, barra flotante y resaltado dinámico
+   ========================================================================== */
+
+body.has-audio-dock .main-content {
+  padding-bottom: 196px;
+}
+
+/* Modo oración guiada (por defecto al escuchar): bloquea scroll manual, cuentas y oculta + Cuenta */
+body.audio-guided-lock .main-content {
+  touch-action: none;
+  user-select: none;
+}
+
+body.audio-guided-lock .bead-btn,
+body.audio-guided-lock .vc-stepper,
+body.audio-guided-lock .vc-nav-bar,
+body.audio-guided-lock .vc-top-controls,
+body.audio-guided-lock .progress-strip .reset-btn,
+body.audio-guided-lock .progress-strip .mini-guide-btn,
+body.audio-guided-lock [data-mark-word],
+body.audio-guided-lock [data-select-var],
+body.audio-guided-lock [data-select-day] {
+  pointer-events: none;
+}
+
+body.audio-guided-lock .bead-tap-next,
+body.audio-guided-lock .stanza-next-btn,
+body.audio-guided-lock .start-corona-btn,
+body.audio-guided-lock [data-mark-word] {
+  display: none !important;
+}
+
+body.audio-guided-lock .bead-btn {
+  cursor: default;
+}
+
+.audio-lock-btn {
+  border: 1px solid rgba(229, 188, 99, 0.36);
+  background: rgba(139, 29, 29, 0.34);
+  color: var(--gold-soft);
+  border-radius: 99px;
+  padding: 3px 9px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: center;
+}
+
+.audio-lock-btn.is-unlocked {
+  background: rgba(255, 248, 235, 0.08);
+  border-color: rgba(255, 248, 235, 0.24);
+  color: rgba(246, 239, 226, 0.72);
+}
+
+.reader-action-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  padding: 8px 13px;
+  border-radius: 99px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.listen-btn.has-recorded {
+  background: linear-gradient(180deg, var(--crimson) 0%, var(--crimson-deep) 100%);
+  border-color: var(--gold);
+  color: #FAF3E6;
+  box-shadow: 0 2px 10px rgba(139, 29, 29, 0.28);
+}
+
+.listen-btn.is-playing {
+  border-color: var(--gold-soft);
+  box-shadow: 0 0 0 2px rgba(212, 158, 53, 0.35);
+}
+
+.listen-btn:active {
+  transform: scale(0.96);
+}
+
+.listen-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(250, 243, 230, 0.18);
+  color: var(--gold-soft);
+}
+
+.listen-hint {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Resaltado en vivo del bloque / fila / cuenta que está sonando */
+.is-speaking {
+  border-color: var(--gold) !important;
+  box-shadow: 0 0 0 2px rgba(212, 158, 53, 0.42), var(--shadow) !important;
+  transition: box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.litany-row.is-speaking {
+  background: var(--surface-alt);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin: 0 -8px;
+  border-left: 3px solid var(--crimson);
+}
+
+.litany-row.is-responding .litany-resp {
+  font-weight: 700;
+  color: var(--crimson);
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 3px;
+}
+
+.poem-stanza.is-speaking {
+  background: var(--surface-alt);
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--gold);
+}
+
+.bead-btn.is-speaking-bead {
+  transform: scale(1.16);
+  border-color: #F7D884 !important;
+  box-shadow:
+    0 0 0 3px rgba(242, 206, 116, 0.55),
+    0 0 14px rgba(212, 158, 53, 0.75) !important;
+  animation: beadGlow 1.5s infinite ease-in-out;
+}
+
+@keyframes beadGlow {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(242, 206, 116, 0.5), 0 0 12px rgba(212, 158, 53, 0.65); }
+  50% { box-shadow: 0 0 0 5px rgba(242, 206, 116, 0.22), 0 0 18px rgba(212, 158, 53, 0.9); }
+}
+
+/* Barra flotante de reproducción de bolsillo */
+.audio-dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  width: calc(100% - 16px);
+  max-width: 464px;
+  z-index: 35;
+  background: linear-gradient(160deg, #1E1716 0%, #110D0C 100%);
+  color: #FAF3E6;
+  border: 1px solid rgba(212, 158, 53, 0.58);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+  animation: fadeSlideIn 0.22s ease;
+}
+
+.audio-dock[hidden] {
+  display: none;
+}
+
+.audio-dock-progress {
+  height: 3.5px;
+  background: rgba(255, 245, 225, 0.14);
+}
+
+.audio-dock-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--crimson), var(--gold-soft));
+  transition: width 0.28s ease;
+}
+
+.audio-dock-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 11px 3px;
+}
+
+.audio-dock-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.audio-dock-meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 1px;
+}
+
+.audio-mode-badge {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.audio-dock-count {
+  font-size: 0.67rem;
+  color: rgba(246, 239, 226, 0.65);
+}
+
+.audio-dock-label {
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  color: #FAF3E6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audio-dock-close {
+  border: none;
+  background: transparent;
+  color: rgba(246, 239, 226, 0.72);
+  font-size: 0.9rem;
+  padding: 2px 5px;
+  cursor: pointer;
+}
+
+.audio-dock-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 5px 14px 9px;
+}
+
+.audio-ctrl-btn {
+  border: 1px solid rgba(229, 188, 99, 0.28);
+  background: rgba(255, 248, 235, 0.08);
+  color: #F6EFE2;
+  min-width: 44px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 10px;
+}
+
+.audio-play-btn {
+  border: 1.5px solid var(--gold-soft);
+  background: linear-gradient(180deg, var(--crimson) 0%, var(--crimson-deep) 100%);
+  color: #FAF3E6;
+  width: 56px;
+  height: 36px;
+  border-radius: 99px;
+  font-size: 0.98rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 10px rgba(139, 29, 29, 0.45);
+}
+
+.audio-play-btn:active,
+.audio-ctrl-btn:active,
+.audio-rate-btn:active {
+  transform: scale(0.93);
+}
+
+/* ==========================================================================
+   Inicio sereno (Oración de hoy + Catálogo en 2 niveles) y vista Comunidad
+   ========================================================================== */
+
+.daily-card {
+  background: var(--surface);
+  border: 1px solid rgba(212, 158, 53, 0.52);
+  border-top: 3.5px solid var(--crimson);
+  border-radius: 14px;
+  padding: 15px 15px 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.daily-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.daily-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--rubric);
+}
+
+.daily-day-pill {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 99px;
+}
+
+.daily-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--text);
+}
+
+.daily-motivo {
+  margin: 0 0 13px;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+}
+
+.daily-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.daily-btn-pri {
+  flex: 1.25;
+  border: none;
+  background: linear-gradient(180deg, var(--crimson) 0%, var(--crimson-deep) 100%);
+  color: #FAF3E6;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.daily-btn-sec {
+  flex: 1;
+  border: 1px solid var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.daily-btn-pri:active,
+.daily-btn-sec:active {
+  transform: scale(0.97);
+}
+
+.catalog-toggle-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+}
+
+.catalog-toggle-btn span:last-child {
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  color: var(--rubric);
+}
+
+.home-community-strip {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px dashed rgba(212, 158, 53, 0.55);
+  background: var(--surface-alt);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-community-strip strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  color: var(--rubric);
+}
+
+.home-community-strip span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+/* Selectores de Oración diaria en Ajustes */
+.setting-select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-family: var(--font-sans);
+}
+
+.setting-time {
+  padding: 6px 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+/* Sub-pestañas y tarjetas de Comunidad / Iglesia / Encíclica */
+.comunidad-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.comunidad-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 8px 4px;
+  border-radius: 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.comunidad-tab-btn.active {
+  background: var(--crimson);
+  color: #FAF3E6;
+}
+
+/* Tarjetas destacadas de Carisma (Diario Espiritual, Santos y Signo) */
+.charism-hero-card {
+  padding: 16px 16px 14px;
+  margin-bottom: 12px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #1E1513 0%, #311417 58%, #15100F 100%);
+  color: #FAF3E6;
+  border: 1px solid rgba(229, 188, 99, 0.56);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.charism-hero-card:active {
+  transform: scale(0.99);
+}
+
+.charism-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.charism-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.charism-pill {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: rgba(229, 188, 99, 0.16);
+  border: 1px solid rgba(229, 188, 99, 0.42);
+  color: var(--gold-soft);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.charism-hero-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  line-height: 1.28;
+  color: #FAF3E6;
+}
+
+.charism-hero-desc {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: rgba(250, 243, 230, 0.86);
+}
+
+.charism-hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(229, 188, 99, 0.22);
+  font-size: 0.76rem;
+  color: rgba(250, 243, 230, 0.78);
+}
+
+.charism-cta {
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.charism-feature-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.charism-feature-card:hover {
+  border-color: var(--accent);
+}
+
+.charism-feature-card:active {
+  transform: scale(0.99);
+}
+
+.charism-thumb {
+  width: 68px;
+  height: 90px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1.5px solid rgba(212, 158, 53, 0.55);
+}
+
+.charism-thumb-fallback,
+.charism-signum-box {
+  width: 68px;
+  height: 90px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: linear-gradient(155deg, #211816 0%, #120E0D 100%);
+  border: 1.5px solid rgba(212, 158, 53, 0.52);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: var(--gold-soft);
+  font-size: 1.5rem;
+}
+
+.charism-signum-box img {
+  width: 48px;
+  height: 60px;
+  object-fit: contain;
+}
+
+.charism-feature-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.charism-feature-kicker {
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  margin-bottom: 3px;
+}
+
+.charism-feature-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.charism-feature-desc {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  line-height: 1.44;
+  color: var(--text-muted);
+}
+
+.charism-feature-cta {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.contact-offline-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 248, 235, 0.08);
+  border: 1px solid rgba(229, 188, 99, 0.25);
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #EAE0CE;
+}
+
+.contact-offline-box strong {
+  color: var(--gold-soft);
+}
+
+.chapter-acc {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.chapter-acc summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 10px 12px;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+.chapter-acc summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter-acc summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--rubric);
+  font-size: 0.82rem;
+}
+
+.chapter-acc[open] summary::after {
+  content: "▴";
+}
+
+.chapter-num {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  flex-shrink: 0;
+}
+
+.chapter-body {
+  margin: 0;
+  padding: 0 12px 11px;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  line-height: 1.58;
+  color: var(--text);
+}
+
+/* ==========================================================================
+   Santos y Beatos Pasionistas (Tarjeta festiva en Inicio + Galería y Ficha)
+   ========================================================================== */
+
+.feast-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: linear-gradient(155deg, #211716 0%, #130E0D 100%);
+  color: #FAF3E6;
+  border: 1.5px solid rgba(212, 158, 53, 0.56);
+  border-left: 4px solid var(--crimson);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+
+.feast-thumb {
+  width: 68px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1.5px solid rgba(229, 188, 99, 0.65);
+  flex-shrink: 0;
+}
+
+.feast-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.feast-kicker {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin-bottom: 3px;
+}
+
+.feast-title {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  color: #FAF3E6;
+}
+
+.feast-sub {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: #E2D5C0;
+}
+
+.feast-cta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+}
+
+.saints-filter-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 13px;
+}
+
+.saints-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+  margin-bottom: 16px;
+}
+
+.saint-card {
+  text-align: left;
+  padding: 7px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.saint-card:hover {
+  border-color: var(--accent);
+}
+
+.saint-card:active {
+  transform: scale(0.98);
+}
+
+.saint-card.is-today {
+  border: 2px solid var(--crimson);
+}
+
+.saint-card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(212, 158, 53, 0.4);
+  margin-bottom: 7px;
+}
+
+.saint-card-date {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--rubric);
+  margin-bottom: 2px;
+}
+
+.saint-card-name {
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--text);
+}
+
+.saint-hero-frame {
+  position: relative;
+  max-width: 280px;
+  margin: 0 auto 14px;
+  padding: 8px;
+  border-radius: 15px;
+  background: linear-gradient(155deg, #201816 0%, #120E0D 100%);
+  border: 1.5px solid rgba(212, 158, 53, 0.56);
+  box-shadow: var(--shadow);
+  cursor: zoom-in;
+}
+
+.saint-hero-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid rgba(229, 188, 99, 0.45);
+}
+
+.saint-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+/* ==========================================================================
+   Diario Espiritual de San Pablo de la Cruz (lector de 40 días)
+   ========================================================================== */
+
+.diario-epigraph {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.diario-featured-card {
+  position: relative;
+  padding: 15px 16px;
+  margin-bottom: 14px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, #1E1614 0%, #2E1315 55%, #161110 100%);
+  color: #FAF3E6;
+  border: 1px solid rgba(212, 158, 53, 0.48);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.diario-featured-card.is-today {
+  border-color: rgba(229, 188, 99, 0.85);
+}
+
+.diario-featured-card:active {
+  transform: scale(0.99);
+}
+
+.diario-featured-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+  margin-bottom: 5px;
+}
+
+.diario-featured-title {
+  margin: 0 0 7px;
+  font-family: var(--font-serif);
+  font-size: 1.12rem;
+  line-height: 1.3;
+  color: #FAF3E6;
+}
+
+.diario-featured-quote {
+  margin: 0 0 9px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: rgba(250, 243, 230, 0.86);
+}
+
+.diario-featured-card .feast-cta {
+  color: var(--gold-soft);
+}
+
+.diario-intro-box {
+  margin-bottom: 14px;
+}
+
+.diario-progress-card {
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.diario-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.diario-progress-top strong {
+  color: var(--text);
+}
+
+.diario-progress-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.diario-progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--crimson), var(--accent));
+  transition: width 0.25s ease;
+}
+
+.diario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.diario-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.diario-row:hover {
+  border-color: var(--accent);
+}
+
+.diario-row:active {
+  transform: scale(0.99);
+}
+
+.diario-row.is-today {
+  border: 1.5px solid var(--crimson);
+  background: linear-gradient(180deg, var(--surface) 0%, var(--surface-alt) 100%);
+}
+
+.diario-row-date {
+  flex-shrink: 0;
+  width: 68px;
+  padding: 6px 5px;
+  border-radius: 9px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.diario-row.is-today .diario-row-date {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #FAF3E6;
+}
+
+.diario-row-day {
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.diario-row.is-today .diario-row-day {
+  color: #FAF3E6;
+}
+
+.diario-row-num {
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+.diario-row.is-today .diario-row-num {
+  color: var(--gold-soft);
+}
+
+.diario-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.diario-row-title {
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--text);
+}
+
+.diario-row-sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.diario-row-mark {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.diario-row.is-read .diario-row-mark {
+  background: rgba(169, 121, 36, 0.16);
+  color: var(--accent);
+}
+
+.diario-entry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.daily-day-pill.is-today-pill {
+  background: var(--crimson);
+  color: #FAF3E6;
+  border-color: var(--crimson);
+}
+
+.diario-quote-callout {
+  margin: 0 0 14px;
+}
+
+.diario-reading-card {
+  padding: 18px 17px;
+}
+
+.diario-paragraph {
+  margin: 0 0 14px;
+  line-height: 1.72;
+  padding: 6px 10px;
+  margin-left: -10px;
+  margin-right: -10px;
+  border-radius: 10px;
+  border-left: 3px solid transparent;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.diario-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+.diario-paragraph.is-speaking {
+  background: rgba(169, 121, 36, 0.13);
+  border-left-color: var(--crimson);
+}
+
+.diario-read-action {
+  margin: 14px 0 12px;
+}
+
+.diario-mark-btn {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.diario-mark-btn.is-read {
+  background: rgba(169, 121, 36, 0.14);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ==========================================================================
+   Cuaderno personal de intenciones (Guardadas + Inicio + Lectores)
+   ========================================================================== */
+
+.favoritos-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+  padding: 4px;
+  margin-bottom: 14px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.favoritos-tab-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 9px 8px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.favoritos-tab-btn.active {
+  background: var(--crimson);
+  color: #FAF3E6;
+}
+
+.home-intentions-strip {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(169, 121, 36, 0.45);
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+
+.home-intentions-strip strong {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  color: var(--text);
+}
+
+.home-intentions-strip span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.home-intentions-strip > span:last-child {
+  font-style: normal;
+  color: var(--rubric);
+  font-weight: 700;
+}
+
+.intentions-intro {
+  background: linear-gradient(155deg, #1E1513 0%, #311417 65%, #16100F 100%);
+  color: #FAF3E6;
+  border: 1px solid rgba(229, 188, 99, 0.48);
+  border-radius: 14px;
+  padding: 14px 16px 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.intentions-epigraph {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 0.97rem;
+  font-style: italic;
+  line-height: 1.48;
+  color: #FAF3E6;
+}
+
+.intentions-intro-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.72rem;
+  color: var(--gold-soft);
+}
+
+.intentions-privacy-note {
+  opacity: 0.85;
+  color: rgba(246, 239, 226, 0.78);
+}
+
+.intention-form-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+}
+
+.intention-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.int-cancel-edit {
+  border: none;
+  background: transparent;
+  color: var(--rubric);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.intention-textarea,
+.intention-note-input {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  resize: vertical;
+}
+
+.intention-textarea:focus,
+.intention-note-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.intention-note-input {
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  padding: 8px 12px;
+}
+
+.intention-cat-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.int-cat-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-radius: 99px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.int-cat-pill.active {
+  background: var(--crimson);
+  border-color: var(--crimson);
+  color: #FAF3E6;
+}
+
+.intention-submit-btn {
+  width: 100%;
+}
+
+.intentions-toast-banner {
+  margin-bottom: 12px;
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(169, 121, 36, 0.14);
+  border: 1px solid rgba(169, 121, 36, 0.45);
+  color: var(--text);
+  font-size: 0.83rem;
+  font-weight: 600;
+  text-align: center;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.intention-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.intention-filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.int-filter-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  padding: 7px 6px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.int-filter-btn.active {
+  border-color: var(--accent);
+  background: var(--surface-alt);
+  color: var(--rubric);
+}
+
+.int-offer-all-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(169, 121, 36, 0.55);
+  background: rgba(169, 121, 36, 0.12);
+  color: var(--rubric);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.intentions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.intention-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3.5px solid var(--accent);
+  border-radius: 13px;
+  padding: 13px 14px 11px;
+  box-shadow: var(--shadow);
+}
+
+.intention-card.is-pinned {
+  border-left-color: var(--crimson);
+}
+
+.intention-card.is-completed {
+  opacity: 0.86;
+  border-left-color: var(--text-muted);
+}
+
+.intention-card.is-sample {
+  border-style: dashed;
+  border-left-style: solid;
+}
+
+.devotion-card.is-sample {
+  border-style: dashed;
+}
+
+.diario-row.is-sample,
+.prayer-block.is-sample {
+  border-style: dashed;
+}
+
+.bead-btn.is-tour-demo {
+  box-shadow: 0 0 0 2px rgba(212, 158, 53, 0.55);
+}
+
+.devotion-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.intention-sample-badge {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: rgba(139, 29, 29, 0.14);
+  color: var(--rubric);
+  border: 1px dashed rgba(139, 29, 29, 0.4);
+}
+
+.intention-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.intention-cat-tag {
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--rubric);
+}
+
+.intention-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.intention-pin-badge,
+.intention-offered-badge,
+.intention-done-badge {
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+}
+
+.intention-pin-badge {
+  background: rgba(139, 29, 29, 0.12);
+  color: var(--rubric);
+}
+
+.intention-offered-badge {
+  background: rgba(169, 121, 36, 0.16);
+  color: var(--accent);
+}
+
+.intention-done-badge {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.intention-date {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.intention-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.intention-note {
+  margin: 5px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.intention-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.int-act-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.int-act-btn.is-active {
+  border-color: var(--accent);
+  color: var(--rubric);
+  background: rgba(169, 121, 36, 0.12);
+}
+
+.int-act-btn.is-danger {
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.intention-delete-confirm {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--text);
+}
+
+.intention-delete-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.int-del-yes {
+  border: 1px solid var(--crimson);
+  background: var(--crimson);
+  color: #FAF3E6;
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.int-del-no {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Franja desplegable de intenciones dentro de cada devoción */
+.reader-intentions-bar {
+  margin-top: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(169, 121, 36, 0.42);
+  background: var(--surface-alt);
+  overflow: hidden;
+}
+
+.reader-intentions-toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 9px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.reader-intentions-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.reader-intentions-icon {
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.reader-offered-pill {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(169, 121, 36, 0.18);
+  color: var(--accent);
+}
+
+.reader-intentions-chevron {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.reader-intentions-body {
+  padding: 2px 12px 12px;
+  border-top: 1px solid var(--border);
+}
+
+.reader-intentions-prayer {
+  margin: 8px 0 8px;
+  font-family: var(--font-serif);
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.reader-intentions-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.reader-intentions-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  line-height: 1.38;
+  color: var(--text);
+}
+
+.reader-int-cat {
+  color: var(--rubric);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.reader-int-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.reader-int-copy small {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.reader-int-check {
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.reader-intentions-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reader-offer-btn {
+  border: 1px solid var(--crimson);
+  background: var(--crimson);
+  color: #FAF3E6;
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reader-offer-btn.is-done {
+  border-color: var(--accent);
+  background: rgba(169, 121, 36, 0.16);
+  color: var(--accent);
+}
+
+.reader-edit-notebook-btn {
+  border: none;
+  background: transparent;
+  color: var(--rubric);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 4px 2px;
 }

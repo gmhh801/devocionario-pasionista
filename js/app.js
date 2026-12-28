@@ -2,6 +2,8 @@
 // Devocionario Pasionista — Aplicación de bolsillo 100% offline
 // ==========================================================================
 
+import { createAudioController, hasRecordedAudio } from './audio-engine.js';
+
 const STORAGE = {
   theme: 'dp_theme',
   font: 'dp_font',
@@ -9,6 +11,10 @@ const STORAGE = {
   haptics: 'dp_haptics',
   smartReset: 'dp_smart_reset',
   showVariants: 'dp_show_variants',
+  dailyDevotion: 'dp_daily_devotion',       // 'auto' | devotionId
+  dailyReminder: 'dp_daily_reminder',       // 'true' | 'false'
+  dailyReminderTime: 'dp_daily_rem_time',   // 'HH:MM'
+  dailyReminderLast: 'dp_daily_rem_last',   // 'YYYY-MM-DD'
   hourlyNotify: 'dp_hourly_notify',
   hourlyMode: 'dp_hourly_mode',       // '24h' | 'viernes' | 'indefinido'
   hourlyUntil: 'dp_hourly_until',     // timestamp ms para modo 24h
@@ -18,15 +24,71 @@ const STORAGE = {
   beadsMetaPrefix: 'dp_beads_meta_',
   tourPrefix: 'dp_tour_seen_v1_',
   setupDone: 'dp_initial_setup_v1',
+  diarioLeidas: 'dp_diario_leidas',
+  diarioLast: 'dp_diario_last',
+  intentions: 'dp_intentions_v1',
 };
+
+const INTENTION_CATEGORIES = [
+  { id: 'personal', label: 'Personal', icon: '✦' },
+  { id: 'familia', label: 'Familia', icon: '♡' },
+  { id: 'enfermos', label: 'Salud', icon: '✚' },
+  { id: 'difuntos', label: 'Difuntos', icon: '✝' },
+  { id: 'iglesia', label: 'Iglesia', icon: '⛪' },
+  { id: 'gratitud', label: 'Gratitud', icon: '☀' },
+];
+
+function loadIntentions() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE.intentions) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch {
+    return [];
+  }
+}
+
+const WEEKLY_PRAYER_PLAN = [
+  { id: 'letanias-pasion', dia: 'Domingo', motivo: 'Día del Señor · Alabanza a Cristo Redentor.' },
+  { id: 'cinco-llagas', dia: 'Lunes', motivo: 'Comenzar la semana contemplando las Cinco Llagas de Jesús.' },
+  { id: 'letanias-dolorosa', dia: 'Martes', motivo: 'Caminar junto a María Dolorosa en sus súplicas.' },
+  { id: 'grados-pasion', dia: 'Miércoles', motivo: 'Recorrer paso a paso los misterios de la Pasión del Señor.' },
+  { id: 'siete-palabras', dia: 'Jueves', motivo: 'Escuchar con amor las Siete Palabras de Jesús desde la Cruz.' },
+  { id: 'viacrucis', dia: 'Viernes', motivo: 'Viernes · Día de la Pasión del Señor.' },
+  { id: 'siete-dolores', dia: 'Sábado', motivo: 'Sábado mariano · Memoria de los Siete Dolores de María.' },
+];
 
 const state = {
   catalogo: null,
   citasData: null,
   signoData: null,
+  comunidadData: null,
+  santosData: null,
+  diarioData: null,
   cacheDevociones: new Map(),
   relojData: null,
-  vista: 'inicio',         // 'inicio' | 'reloj' | 'favoritos' | 'fuentes' | 'devocion' | 'signo'
+  vista: 'inicio',         // 'inicio' | 'reloj' | 'favoritos' | 'comunidad' | 'devocion' | 'signo' | 'santos' | 'diario'
+  comunidadTab: 'carisma', // 'carisma' | 'provincia' | 'iglesia' | 'fuentes'
+  favoritosTab: 'devociones', // 'devociones' | 'intenciones'
+  intenciones: loadIntentions(),
+  intencionesFiltro: 'activas', // 'activas' | 'agradecidas' | 'todas'
+  intencionDraftCat: 'personal',
+  intencionEditingId: null,
+  intencionConfirmDeleteId: null,
+  intencionesBannerMsg: '',
+  readerIntentionsOpen: false,
+  tourSampleFavId: null,
+  tourDemoWordReveal: false,
+  tourDemoDiarioId: null,
+  santosFiltro: 'todos',
+  santoActivoId: null,
+  diarioFiltro: 'todos',
+  diarioActivoId: null,
+  coverSlideIdx: 0,
+  diarioLeidas: new Set(JSON.parse(localStorage.getItem(STORAGE.diarioLeidas) || '[]')),
+  diarioLastId: localStorage.getItem(STORAGE.diarioLast) || null,
+  catalogExpanded: false,
+  autoPlayDevocion: null,
+  relojPreviewHour: null,
   devocionActual: null,
   signoActivoId: 'cruz',
   signoVistos: new Set(['cruz']),
@@ -43,13 +105,16 @@ const state = {
   haptics: localStorage.getItem(STORAGE.haptics) !== 'false',
   smartReset: localStorage.getItem(STORAGE.smartReset) === 'true',
   showVariants: localStorage.getItem(STORAGE.showVariants) === 'true',
+  dailyDevotion: localStorage.getItem(STORAGE.dailyDevotion) || 'auto',
+  dailyReminder: localStorage.getItem(STORAGE.dailyReminder) === 'true',
+  dailyReminderTime: localStorage.getItem(STORAGE.dailyReminderTime) || '08:00',
   hourlyNotify: localStorage.getItem(STORAGE.hourlyNotify) === 'true',
   hourlyMode: localStorage.getItem(STORAGE.hourlyMode) || '24h',
   hourlyUntil: Number(localStorage.getItem(STORAGE.hourlyUntil) || '0'),
   hourlyQuiet: localStorage.getItem(STORAGE.hourlyQuiet) !== 'false',
   lastNotifiedHour: new Date().getHours(),
   currentDateKey: '',
-  wakeLockEnabled: localStorage.getItem(STORAGE.wakeLock) === 'true',
+  wakeLockEnabled: localStorage.getItem(STORAGE.wakeLock) !== 'false',
   wakeLock: null,
 };
 
@@ -57,7 +122,6 @@ const $root = document.getElementById('app-root');
 const $btnBack = document.getElementById('btn-back');
 const $topbarKicker = document.getElementById('topbar-kicker');
 const $topbarTitle = document.getElementById('topbar-title');
-const $offlineStatus = document.getElementById('offline-status');
 
 // ---------------- Utilidades ----------------
 
@@ -373,6 +437,8 @@ function navegar(hash) {
 
 async function handleRoute() {
   if (tourState.active) endTour({ fromRoute: true });
+  if (audioCtrl.isActive()) audioCtrl.stop();
+  state.relojPreviewHour = null;
   state.stanzaRevealIdx = null;
   state.cierreDoneReveal = false;
   const raw = (window.location.hash || '#inicio').slice(1);
@@ -389,14 +455,26 @@ async function handleRoute() {
     await renderSignoView();
     return;
   }
-  if (raw === 'favoritos') {
+  if (raw === 'santos' || raw.startsWith('santos/')) {
+    state.santoActivoId = raw.startsWith('santos/') ? raw.slice('santos/'.length) : null;
+    await renderSantosView();
+    return;
+  }
+  if (raw === 'diario' || raw.startsWith('diario/')) {
+    state.diarioActivoId = raw.startsWith('diario/') ? raw.slice('diario/'.length) : null;
+    await renderDiarioView();
+    return;
+  }
+  if (raw === 'favoritos' || raw === 'intenciones') {
     state.vista = 'favoritos';
+    if (raw === 'intenciones') state.favoritosTab = 'intenciones';
     renderFavoritos();
     return;
   }
-  if (raw === 'fuentes') {
-    state.vista = 'fuentes';
-    renderFuentes();
+  if (raw === 'comunidad' || raw === 'fuentes') {
+    state.vista = 'comunidad';
+    if (raw === 'fuentes') state.comunidadTab = 'fuentes';
+    await renderComunidad();
     return;
   }
   state.vista = 'inicio';
@@ -444,7 +522,53 @@ function getFraseActual() {
   };
 }
 
-function renderQuoteSheet() {
+const quoteAudio = new Audio();
+quoteAudio.preload = 'auto';
+let quoteAudioPlaying = false;
+
+function updateQuotePlayBtn() {
+  const btn = document.getElementById('quote-play-btn');
+  if (!btn) return;
+  btn.classList.toggle('is-playing', quoteAudioPlaying);
+  btn.textContent = quoteAudioPlaying ? '❚❚ Pausar voz' : '▶ Escuchar sentencia';
+}
+
+function stopQuoteAudio() {
+  quoteAudio.pause();
+  quoteAudio.currentTime = 0;
+  quoteAudio.onended = null;
+  quoteAudio.onerror = null;
+  quoteAudioPlaying = false;
+  updateQuotePlayBtn();
+}
+
+function playQuoteAudio(cita) {
+  if (!cita?.id) return;
+  if (audioCtrl.isActive()) audioCtrl.stop();
+  quoteAudio.pause();
+  quoteAudio.src = `./audio/citas/${cita.id}.mp3`;
+  quoteAudio.playbackRate = audioCtrl.getSettings().rate || 1;
+  quoteAudioPlaying = true;
+  updateQuotePlayBtn();
+
+  quoteAudio.onended = () => {
+    quoteAudioPlaying = false;
+    updateQuotePlayBtn();
+  };
+  quoteAudio.onerror = () => {
+    quoteAudioPlaying = false;
+    updateQuotePlayBtn();
+  };
+  const p = quoteAudio.play();
+  if (p && typeof p.catch === 'function') {
+    p.catch(() => {
+      quoteAudioPlaying = false;
+      updateQuotePlayBtn();
+    });
+  }
+}
+
+function renderQuoteSheet({ autoplay = false } = {}) {
   const todas = state.citasData?.citas || [];
   if (!todas.length) return;
   const total = todas.length;
@@ -466,17 +590,115 @@ function renderQuoteSheet() {
   document.getElementById('quote-sheet-context').textContent = c.contexto;
   document.getElementById('quote-sheet-source').textContent = `Fuente: ${c.fuente} (${c.id})`;
   document.getElementById('quote-counter').textContent = `${idx + 1} / ${total}`;
+
+  if (autoplay) {
+    playQuoteAudio(c);
+  } else {
+    stopQuoteAudio();
+  }
 }
 
 function openQuoteSheetById(citaId) {
   const todas = state.citasData?.citas || [];
   const foundIdx = todas.findIndex((c) => c.id === citaId);
   state.exploreCitaIdx = foundIdx >= 0 ? foundIdx : 0;
-  renderQuoteSheet();
   openSheet('quote-sheet');
+  renderQuoteSheet({ autoplay: true });
 }
 
 // ---------------- Vista: Inicio ----------------
+
+function getDailyPrayerInfo() {
+  const dayIdx = new Date().getDay();
+  const plan = WEEKLY_PRAYER_PLAN[dayIdx] || WEEKLY_PRAYER_PLAN[1];
+  const isCustom = state.dailyDevotion && state.dailyDevotion !== 'auto';
+  const targetId = isCustom ? state.dailyDevotion : plan.id;
+  const dev = state.catalogo?.devociones?.find((d) => d.id === targetId) || state.catalogo?.devociones?.[1];
+  if (!dev) return null;
+  return {
+    dev,
+    dia: isCustom ? 'Tu devoción fija' : plan.dia,
+    motivo: isCustom
+      ? 'Elegida por ti como oración diaria predeterminada (puedes cambiarla en Ajustes).'
+      : plan.motivo,
+  };
+}
+
+function showDailyReminderToast(daily) {
+  const existing = document.getElementById('daily-toast');
+  if (existing) existing.remove();
+  const el = document.createElement('div');
+  el.id = 'daily-toast';
+  el.className = 'nona-toast';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `
+    <div class="nona-toast-top">
+      <span class="nona-toast-kicker">✝ Recordatorio de oración</span>
+      <button class="nona-toast-close" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="nona-toast-body">
+      Es momento de tu oración de hoy: <strong>${esc(daily.dev.titulo)}</strong>.
+    </p>
+  `;
+  document.body.appendChild(el);
+  const remove = () => el.remove();
+  el.querySelector('.nona-toast-close')?.addEventListener('click', remove);
+  el.addEventListener('click', (e) => {
+    if (e.target.closest('.nona-toast-close')) return;
+    remove();
+    navegar(`#devocion/${daily.dev.id}`);
+  });
+  setTimeout(remove, 8000);
+}
+
+function checkDailyReminderNow() {
+  if (!state.dailyReminder || !state.catalogo) return;
+  const today = getLocalDateKey();
+  if (localStorage.getItem(STORAGE.dailyReminderLast) === today) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  if (`${hh}:${mm}` !== state.dailyReminderTime) return;
+
+  localStorage.setItem(STORAGE.dailyReminderLast, today);
+  const daily = getDailyPrayerInfo();
+  if (!daily) return;
+  vibrate([20, 80, 28]);
+  showDailyReminderToast(daily);
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification('Devocionario Pasionista · Oración de hoy', {
+        body: `Te invitamos a rezar hoy: ${daily.dev.titulo}.`,
+        icon: './icons/icon-192.png',
+        tag: 'devocionario-diaria',
+      });
+      n.onclick = () => {
+        window.focus();
+        navegar(`#devocion/${daily.dev.id}`);
+      };
+    } catch {
+      // ignorar si el navegador requiere SW
+    }
+  }
+}
+
+function getTodaySaint() {
+  const list = state.santosData?.santos || [];
+  if (!list.length) return null;
+  const now = new Date();
+  const m = now.getMonth() + 1;
+  const d = now.getDate();
+  return list.find((s) => s.mes === m && Array.isArray(s.dias) && s.dias.includes(d)) || null;
+}
+
+function getNextUpcomingSaint() {
+  const list = state.santosData?.santos || [];
+  if (!list.length) return null;
+  const now = new Date();
+  const todayScore = (now.getMonth() + 1) * 100 + now.getDate();
+  const sorted = list.slice().sort((a, b) => a.mes * 100 + a.dias[0] - (b.mes * 100 + b.dias[0]));
+  return sorted.find((s) => s.mes * 100 + s.dias[0] >= todayScore) || sorted[0];
+}
 
 function renderInicio() {
   const lit = getLiturgyState();
@@ -495,7 +717,92 @@ function renderInicio() {
 
   const nowInfo = getCurrentHourInfo();
   const frase = getFraseActual();
+  const daily = getDailyPrayerInfo();
+  const todaySaint = getTodaySaint();
+  const todayDiario = getTodayDiarioEntry(state.diarioData?.entradas || []);
+  const coverSlides = [];
+  if (todaySaint) coverSlides.push({ kind: 'saint', saint: todaySaint });
+  if (todayDiario) coverSlides.push({ kind: 'diario', entry: todayDiario });
+  if (!coverSlides.length) coverSlides.push({ kind: 'quote' });
+  const activeSlideIdx = state.coverSlideIdx % coverSlides.length;
+  const activeSlide = coverSlides[activeSlideIdx];
+  const canSwitchSpecial = coverSlides.length > 1;
   const q = state.busqueda.trim().toLowerCase();
+  const showCatalog = state.catalogExpanded || Boolean(q);
+
+  let coverHtml = '';
+  if (activeSlide.kind === 'saint') {
+    const s = activeSlide.saint;
+    coverHtml = `
+      <section class="pocket-cover is-saint-cover" id="cover-quote-card" data-cover-kind="saint" role="button" tabindex="0" title="Toca para conocer la vida y oración de ${esc(s.nombre)}">
+        <div class="pocket-cover-band"></div>
+        <div class="pocket-cover-body">
+          <div class="cover-portrait-wrap">
+            <img class="cover-saint-portrait" src="${esc(s.imagen)}" alt="${esc(s.nombre)}" />
+            <span class="cover-emblem-tag">Hoy</span>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div class="cover-special-kicker">✝ Fiesta de hoy · ${esc(s.categoria)} pasionista</div>
+            <h2 class="cover-special-title">${esc(s.nombre)}</h2>
+            <p class="pocket-cover-quote cover-special-quote">${esc(s.frase)}</p>
+            <div class="pocket-cover-meta">
+              <span class="pocket-cover-author">${esc(s.fechaEtiqueta.split('(')[0].trim())}</span>
+              <div class="pocket-cover-actions">
+                <span class="pocket-cover-hint">Vida y oración →</span>
+                ${canSwitchSpecial ? '<button class="cover-next-btn" id="cover-next-slide" aria-label="Ver Diario Espiritual de hoy" title="Ver Diario Espiritual de hoy">↻</button>' : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  } else if (activeSlide.kind === 'diario') {
+    const e = activeSlide.entry;
+    coverHtml = `
+      <section class="pocket-cover is-diario-cover" id="cover-quote-card" data-cover-kind="diario" role="button" tabindex="0" title="Toca para leer y escuchar esta jornada del Diario Espiritual">
+        <div class="pocket-cover-band"></div>
+        <div class="pocket-cover-body">
+          <button class="cover-emblem-btn" id="open-signum-btn" aria-label="Explorar el Signo Pasionista" title="Toca el Signo Pasionista para conocer su significado">
+            <img class="pocket-cover-emblem" src="./icons/signum.svg" alt="Emblema Pasionista" />
+            <span class="cover-emblem-tag">El Signo</span>
+          </button>
+          <div style="flex:1;min-width:0;">
+            <div class="cover-special-kicker">❦ Diario Espiritual · ${esc(e.diasRetiro)} (${esc(e.fechaCorta)}, 1720)</div>
+            <p class="pocket-cover-quote">${esc(e.fraseDestacada)}</p>
+            <div class="pocket-cover-meta">
+              <span class="pocket-cover-author">San Pablo de la Cruz · ${esc(e.titulo)}</span>
+              <div class="pocket-cover-actions">
+                <span class="pocket-cover-hint">Leer y escuchar →</span>
+                ${canSwitchSpecial ? '<button class="cover-next-btn" id="cover-next-slide" aria-label="Ver fiesta de hoy" title="Ver fiesta de hoy">↻</button>' : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  } else {
+    coverHtml = `
+      <section class="pocket-cover" id="cover-quote-card" data-cover-kind="quote" role="button" tabindex="0" title="Toca para leer y escuchar el contexto de esta carta">
+        <div class="pocket-cover-band"></div>
+        <div class="pocket-cover-body">
+          <button class="cover-emblem-btn" id="open-signum-btn" aria-label="Explorar el Signo Pasionista" title="Toca el Signo Pasionista para conocer su significado">
+            <img class="pocket-cover-emblem" src="./icons/signum.svg" alt="Emblema Pasionista" />
+            <span class="cover-emblem-tag">El Signo</span>
+          </button>
+          <div style="flex:1;min-width:0;">
+            <p class="pocket-cover-quote">${esc(frase.texto)}</p>
+            <div class="pocket-cover-meta">
+              <span class="pocket-cover-author">${esc(frase.autor)}</span>
+              <div class="pocket-cover-actions">
+                <span class="pocket-cover-hint">Leer carta</span>
+                <button class="cover-next-btn" id="cover-next-quote" aria-label="Siguiente frase" title="Cambiar frase">↻</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
 
   const filtradas = state.catalogo.devociones.filter((d) => {
     if (!q) return true;
@@ -520,26 +827,14 @@ function renderInicio() {
     })
     .join('');
 
+  const activeIntentions = getActiveIntentions();
+  const topIntention = activeIntentions[0] || null;
+  const intentionsSubtitle = topIntention
+    ? `«${topIntention.texto.length > 58 ? `${topIntention.texto.slice(0, 57).trim()}…` : topIntention.texto}»`
+    : 'Anota por quién ofreces tu oración cada día';
+
   $root.innerHTML = `
-    <section class="pocket-cover" id="cover-quote-card" role="button" tabindex="0" title="Toca para leer el contexto de esta carta">
-      <div class="pocket-cover-band"></div>
-      <div class="pocket-cover-body">
-        <button class="cover-emblem-btn" id="open-signum-btn" aria-label="Explorar el Signo Pasionista" title="Toca el Signo Pasionista para conocer su significado">
-          <img class="pocket-cover-emblem" src="./icons/signum.svg" alt="Emblema Pasionista" />
-          <span class="cover-emblem-tag">El Signo</span>
-        </button>
-        <div style="flex:1;min-width:0;">
-          <p class="pocket-cover-quote">${esc(frase.texto)}</p>
-          <div class="pocket-cover-meta">
-            <span class="pocket-cover-author">${esc(frase.autor)}</span>
-            <div class="pocket-cover-actions">
-              <span class="pocket-cover-hint">Leer carta</span>
-              <button class="cover-next-btn" id="cover-next-quote" aria-label="Siguiente frase" title="Cambiar frase">↻</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    ${coverHtml}
 
     ${
       isNona
@@ -578,6 +873,25 @@ function renderInicio() {
     }
 
     ${
+      daily
+        ? `
+      <section class="daily-card" id="daily-prayer-card">
+        <div class="daily-card-top">
+          <span class="daily-kicker">✝ Tu oración de hoy</span>
+          <span class="daily-day-pill">${esc(daily.dia)}</span>
+        </div>
+        <h2 class="daily-title">${esc(daily.dev.titulo)}</h2>
+        <p class="daily-motivo">${esc(daily.motivo)}</p>
+        <div class="daily-actions">
+          <button class="daily-btn-pri" id="daily-pray-btn">Rezar ahora</button>
+          <button class="daily-btn-sec" id="daily-listen-btn">▶ Escuchar</button>
+        </div>
+      </section>
+    `
+        : ''
+    }
+
+    ${
       nowInfo
         ? `
       <button class="live-hour-card" id="open-live-hour">
@@ -592,28 +906,87 @@ function renderInicio() {
         : ''
     }
 
-    <div class="search-wrap">
-      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      <input
-        type="search"
-        class="search-input"
-        id="search-input"
-        placeholder="Buscar devoción, rosario, letanía…"
-        value="${esc(state.busqueda)}"
-        autocomplete="off"
-      />
-    </div>
+    <button class="catalog-toggle-btn" id="toggle-catalog-btn" aria-expanded="${showCatalog ? 'true' : 'false'}">
+      <span>Todas las devociones (${state.catalogo.devociones.length})</span>
+      <span>${showCatalog ? 'Ocultar ↑' : 'Explorar ↓'}</span>
+    </button>
 
     ${
-      categoriasHtml ||
-      `<div class="empty-state">No se encontraron devociones para «${esc(state.busqueda)}».</div>`
+      showCatalog
+        ? `
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input
+          type="search"
+          class="search-input"
+          id="search-input"
+          placeholder="Buscar devoción, rosario, letanía…"
+          value="${esc(state.busqueda)}"
+          autocomplete="off"
+        />
+      </div>
+
+      ${
+        categoriasHtml ||
+        `<div class="empty-state">No se encontraron devociones para «${esc(state.busqueda)}».</div>`
+      }
+    `
+        : ''
     }
+
+    <button class="home-intentions-strip" id="home-go-intenciones">
+      <div>
+        <strong>${activeIntentions.length ? `Cuaderno de intenciones (${activeIntentions.length})` : 'Cuaderno de intenciones'}</strong>
+        <span>${esc(intentionsSubtitle)}</span>
+      </div>
+      <span>→</span>
+    </button>
+
+    <button class="home-community-strip" id="home-go-comunidad">
+      <div>
+        <strong>Carisma, Provincia e Iglesia</strong>
+        <span>Diario Espiritual, Santos, Signo Pasionista, vocaciones y Santa Sede</span>
+      </div>
+      <span>→</span>
+    </button>
   `;
 
   bindListEvents();
 
+  if (daily) {
+    document.getElementById('daily-pray-btn')?.addEventListener('click', () => {
+      vibrate(12);
+      navegar(`#devocion/${daily.dev.id}`);
+    });
+    document.getElementById('daily-listen-btn')?.addEventListener('click', () => {
+      vibrate(14);
+      state.autoPlayDevocion = daily.dev.id;
+      navegar(`#devocion/${daily.dev.id}`);
+    });
+  }
+
+  document.getElementById('toggle-catalog-btn')?.addEventListener('click', () => {
+    state.catalogExpanded = !state.catalogExpanded;
+    if (!state.catalogExpanded) state.busqueda = '';
+    vibrate(10);
+    renderInicio();
+  });
+
+  document.getElementById('home-go-intenciones')?.addEventListener('click', () => {
+    state.favoritosTab = 'intenciones';
+    vibrate(10);
+    navegar('#intenciones');
+  });
+
+  document.getElementById('home-go-comunidad')?.addEventListener('click', () => {
+    state.comunidadTab = 'carisma';
+    vibrate(10);
+    navegar('#comunidad');
+  });
+
   const coverCard = document.getElementById('cover-quote-card');
   const nextBtn = document.getElementById('cover-next-quote');
+  const nextSlideBtn = document.getElementById('cover-next-slide');
   const signumBtn = document.getElementById('open-signum-btn');
   const portadaCitas = getCitasPortada();
 
@@ -622,6 +995,15 @@ function renderInicio() {
       e.stopPropagation();
       vibrate(14);
       navegar('#signo');
+    });
+  }
+
+  if (nextSlideBtn && coverSlides.length > 1) {
+    nextSlideBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      state.coverSlideIdx = (activeSlideIdx + 1) % coverSlides.length;
+      vibrate(10);
+      renderInicio();
     });
   }
 
@@ -634,19 +1016,31 @@ function renderInicio() {
     });
   }
 
-  if (coverCard && state.citasData?.citas?.length) {
-    const openContext = () => {
-      vibrate(10);
-      openQuoteSheetById(frase.id);
+  if (coverCard) {
+    const openCoverTarget = () => {
+      vibrate(12);
+      if (activeSlide.kind === 'saint') {
+        navegar(`#santos/${activeSlide.saint.id}`);
+      } else if (activeSlide.kind === 'diario') {
+        navegar(`#diario/${activeSlide.entry.id}`);
+      } else if (state.citasData?.citas?.length) {
+        openQuoteSheetById(frase.id);
+      }
     };
     coverCard.addEventListener('click', (e) => {
-      if (e.target.closest('#cover-next-quote') || e.target.closest('#open-signum-btn')) return;
-      openContext();
+      if (
+        e.target.closest('#cover-next-quote') ||
+        e.target.closest('#cover-next-slide') ||
+        e.target.closest('#open-signum-btn')
+      ) {
+        return;
+      }
+      openCoverTarget();
     });
     coverCard.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openContext();
+        openCoverTarget();
       }
     });
   }
@@ -675,14 +1069,17 @@ function renderInicio() {
   }
 }
 
-function renderDevotionCard(d) {
-  const isFav = state.favoritos.has(d.id);
+function renderDevotionCard(d, { isSample = false } = {}) {
+  const isFav = isSample || state.favoritos.has(d.id);
   return `
-    <div class="devotion-card" data-open-devocion="${esc(d.id)}" role="button" tabindex="0">
+    <div class="devotion-card ${isSample ? 'is-sample' : ''}" data-open-devocion="${esc(d.id)}" role="button" tabindex="0">
       <div class="devotion-mark" aria-hidden="true">${marcaTipo(d.tipo)}</div>
       <div class="devotion-info">
-        <h3>${esc(d.titulo)}</h3>
-        <p>${esc(d.subtitulo)}</p>
+        <div class="devotion-title-row">
+          <h3>${esc(d.titulo)}</h3>
+          ${isSample ? '<span class="intention-sample-badge">Ejemplo</span>' : ''}
+        </div>
+        <p>${esc(isSample ? 'Ejemplo de la guía · desaparecerá al terminar este recorrido' : d.subtitulo)}</p>
       </div>
       <div class="devotion-meta">
         <span class="duration-pill">${esc(d.duracion)}</span>
@@ -726,132 +1123,1414 @@ function bindListEvents() {
   });
 }
 
-// ---------------- Vista: Guardadas ----------------
+// ---------------- Cuaderno personal de intenciones ----------------
 
-function renderFavoritos() {
+function saveIntentions() {
+  const persistent = state.intenciones.filter((x) => !x._tourSample);
+  localStorage.setItem(STORAGE.intentions, JSON.stringify(persistent));
+}
+
+function clearTourSampleIntentions() {
+  const before = state.intenciones.length;
+  state.intenciones = state.intenciones.filter((x) => !x._tourSample);
+  return state.intenciones.length !== before;
+}
+
+function ensureTourSampleIntention() {
+  if (getActiveIntentions().length > 0) return false;
+  const today = getLocalDateKey();
+  state.intenciones.unshift({
+    id: 'int_tour_sample',
+    texto: 'Por la paz de mi familia y por quienes más sufren hoy',
+    categoria: 'familia',
+    nota: 'Ejemplo de la guía · desaparecerá al terminar este recorrido',
+    fijada: false,
+    estado: 'activa',
+    creada: today,
+    createdTs: Date.now(),
+    ofrecidaEn: null,
+    _tourSample: true,
+  });
+  return true;
+}
+
+function getIntentionCategory(catId) {
+  return INTENTION_CATEGORIES.find((c) => c.id === catId) || INTENTION_CATEGORIES[0];
+}
+
+function getActiveIntentions() {
+  return state.intenciones
+    .filter((item) => item.estado !== 'cumplida')
+    .sort((a, b) => {
+      if (Boolean(b.fijada) !== Boolean(a.fijada)) return b.fijada ? 1 : -1;
+      return (b.createdTs || 0) - (a.createdTs || 0);
+    });
+}
+
+function formatShortDateEs(dateKey) {
+  if (!dateKey) return '';
+  const parts = String(dateKey).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return '';
+  const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  return `${parts[2]} ${months[(parts[1] - 1) % 12]}`;
+}
+
+function addIntention({ texto, categoria, nota }) {
+  const cleanText = String(texto || '').trim();
+  if (!cleanText) return null;
+  const today = getLocalDateKey();
+  const entry = {
+    id: `int_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    texto: cleanText,
+    categoria: getIntentionCategory(categoria).id,
+    nota: String(nota || '').trim(),
+    fijada: false,
+    estado: 'activa',
+    creada: today,
+    createdTs: Date.now(),
+    ofrecidaEn: null,
+  };
+  state.intenciones.unshift(entry);
+  saveIntentions();
+  return entry;
+}
+
+function updateIntention(id, patch) {
+  const idx = state.intenciones.findIndex((x) => x.id === id);
+  if (idx === -1) return null;
+  state.intenciones[idx] = { ...state.intenciones[idx], ...patch };
+  saveIntentions();
+  return state.intenciones[idx];
+}
+
+function deleteIntention(id) {
+  state.intenciones = state.intenciones.filter((x) => x.id !== id);
+  if (state.intencionEditingId === id) state.intencionEditingId = null;
+  if (state.intencionConfirmDeleteId === id) state.intencionConfirmDeleteId = null;
+  saveIntentions();
+}
+
+function offerAllActiveIntentionsToday() {
+  const today = getLocalDateKey();
+  let count = 0;
+  state.intenciones.forEach((item) => {
+    if (item.estado !== 'cumplida') {
+      item.ofrecidaEn = today;
+      count += 1;
+    }
+  });
+  if (count > 0) saveIntentions();
+  return count;
+}
+
+function renderReaderIntentionsBar() {
+  const active = getActiveIntentions();
+  if (!active.length) return '';
+  const today = getLocalDateKey();
+  const allOfferedToday = active.every((x) => x.ofrecidaEn === today);
+  const open = state.readerIntentionsOpen;
+  const countLabel = active.length === 1 ? '1 intención' : `${active.length} intenciones`;
+
+  return `
+    <section class="reader-intentions-bar ${open ? 'is-open' : ''}" id="reader-intentions-bar">
+      <button class="reader-intentions-toggle" id="reader-intentions-toggle" aria-expanded="${open ? 'true' : 'false'}">
+        <span class="reader-intentions-summary">
+          <span class="reader-intentions-icon">✦</span>
+          <span>En tu oración hoy · <strong>${countLabel}</strong></span>
+          ${allOfferedToday ? '<span class="reader-offered-pill">✓ Ofrecidas</span>' : ''}
+        </span>
+        <span class="reader-intentions-chevron">${open ? '▴' : '▾'}</span>
+      </button>
+      ${
+        open
+          ? `
+        <div class="reader-intentions-body">
+          <p class="reader-intentions-prayer">«Señor, por los méritos de tu santa Pasión, te ofrezco esta oración por:»</p>
+          <ul class="reader-intentions-list">
+            ${active
+              .map((item) => {
+                const cat = getIntentionCategory(item.categoria);
+                const offered = item.ofrecidaEn === today;
+                return `
+                  <li class="${offered ? 'is-offered' : ''}">
+                    <span class="reader-int-cat" aria-hidden="true">${cat.icon}</span>
+                    <div class="reader-int-copy">
+                      <span>${esc(item.texto)}</span>
+                      ${item.nota ? `<small>${esc(item.nota)}</small>` : ''}
+                    </div>
+                    ${offered ? '<span class="reader-int-check" title="Ofrecida hoy">✓</span>' : ''}
+                  </li>
+                `;
+              })
+              .join('')}
+          </ul>
+          <div class="reader-intentions-footer">
+            <button class="reader-offer-btn ${allOfferedToday ? 'is-done' : ''}" id="reader-offer-all-btn">
+              ${allOfferedToday ? '✓ Ofrecidas hoy en oración' : '✝ Ofrecer ahora'}
+            </button>
+            <button class="reader-edit-notebook-btn" id="reader-open-notebook-btn">Cuaderno →</button>
+          </div>
+        </div>
+      `
+          : ''
+      }
+    </section>
+  `;
+}
+
+// ---------------- Vista: Guardadas e Intenciones ----------------
+
+function renderFavoritos({ skipAutoTour = false } = {}) {
+  const tab = state.favoritosTab || 'devociones';
+  const activeIntentions = getActiveIntentions();
+  const completedIntentions = state.intenciones.filter((x) => x.estado === 'cumplida');
+  const savedDevotions = state.catalogo.devociones.filter((d) => state.favoritos.has(d.id));
+
   setTopbar({
-    kicker: 'Acceso rápido',
-    title: 'Devociones guardadas',
+    kicker: tab === 'intenciones' ? 'Cuaderno personal' : 'Acceso rápido',
+    title: tab === 'intenciones' ? 'Mis intenciones' : 'Guardadas',
     showBack: false,
   });
   updateBottomNav('favoritos');
 
-  const items = state.catalogo.devociones.filter((d) => state.favoritos.has(d.id));
-  $root.innerHTML = items.length
-    ? `<div class="devotion-list">${items.map((d) => renderDevotionCard(d)).join('')}</div>`
-    : `<div class="empty-state">
-        <p>Todavía no has guardado ninguna devoción.</p>
-        <p style="font-size:0.86rem;">Toca la estrella <strong>☆</strong> en cualquier devoción para tenerla siempre a mano.</p>
-      </div>`;
+  const tabsHtml = `
+    <div class="favoritos-tabs" role="tablist">
+      <button class="favoritos-tab-btn ${tab === 'devociones' ? 'active' : ''}" data-fav-tab="devociones">
+        Devociones${savedDevotions.length ? ` (${savedDevotions.length})` : ''}
+      </button>
+      <button class="favoritos-tab-btn ${tab === 'intenciones' ? 'active' : ''}" data-fav-tab="intenciones">
+        Intenciones${activeIntentions.length ? ` (${activeIntentions.length})` : ''}
+      </button>
+    </div>
+  `;
 
-  bindListEvents();
-}
+  if (tab === 'devociones') {
+    const sampleDev =
+      !savedDevotions.length && state.tourSampleFavId
+        ? state.catalogo.devociones.find((d) => d.id === state.tourSampleFavId) || state.catalogo.devociones[0]
+        : null;
 
-// ---------------- Vista: Fuentes y Créditos ----------------
+    const listHtml = savedDevotions.length
+      ? `<div class="devotion-list">${savedDevotions.map((d) => renderDevotionCard(d)).join('')}</div>`
+      : sampleDev
+      ? `<div class="devotion-list">${renderDevotionCard(sampleDev, { isSample: true })}</div>`
+      : `<div class="empty-state">
+          <p>Todavía no has guardado ninguna devoción.</p>
+          <p style="font-size:0.86rem;">Toca la estrella <strong>☆</strong> en cualquier devoción para tenerla siempre a mano.</p>
+        </div>`;
 
-function renderFuentes() {
-  setTopbar({
-    kicker: 'Patrimonio Pasionista',
-    title: 'Fuentes y créditos',
-    showBack: false,
-  });
-  updateBottomNav('fuentes');
+    $root.innerHTML = `
+      ${tabsHtml}
+      <div style="display:flex;justify-content:flex-end;margin:-4px 0 10px;">
+        <button class="mini-guide-btn" id="guardadas-guide-btn">✦ Cómo usar Guardadas</button>
+      </div>
+      ${listHtml}
+      <button class="home-intentions-strip" id="fav-go-intenciones" style="margin-top:14px;">
+        <div>
+          <strong>${activeIntentions.length ? `Cuaderno de intenciones (${activeIntentions.length} activas)` : 'Abrir cuaderno de intenciones'}</strong>
+          <span>Anota las personas y necesidades que pones en tu oración diaria</span>
+        </div>
+        <span>→</span>
+      </button>
+    `;
 
-  const c = state.catalogo.creditos;
-  const creditosHtml = c
-    ? `
-      <article class="colophon-card">
-        <div class="block-kicker">Edición digital y comunidad</div>
-        <h3 class="block-title">${esc(c.autor)}</h3>
-        ${c.comunidad ? `<div class="community-pill">${esc(c.comunidad)}</div>` : ''}
-        ${c.provincia ? `<p class="prayer-text" style="color:var(--gold-soft);font-size:0.84rem;margin-bottom:8px;">${esc(c.provincia)}</p>` : ''}
-        <p class="prayer-text">${esc(c.rol)}.</p>
-        <p class="prayer-text" style="margin-top:6px;opacity:0.88;">${esc(c.colaboracion)}.</p>
-        <p class="prayer-text" style="margin-top:8px;font-style:italic;opacity:0.86;">${esc(c.nota)}</p>
+    bindListEvents();
+    $root.querySelectorAll('[data-fav-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.favoritosTab = btn.dataset.favTab;
+        vibrate(10);
+        renderFavoritos();
+      });
+    });
+    document.getElementById('guardadas-guide-btn')?.addEventListener('click', () => {
+      vibrate(12);
+      startSectionTour('guardadas');
+    });
+    document.getElementById('fav-go-intenciones')?.addEventListener('click', () => {
+      state.favoritosTab = 'intenciones';
+      vibrate(10);
+      renderFavoritos();
+    });
+
+    if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'guardadas')) {
+      setTimeout(() => {
+        if (
+          !tourState.active &&
+          state.vista === 'favoritos' &&
+          (state.favoritosTab || 'devociones') === 'devociones' &&
+          !localStorage.getItem(STORAGE.tourPrefix + 'guardadas')
+        ) {
+          startSectionTour('guardadas');
+        }
+      }, 380);
+    }
+    return;
+  }
+
+  // Sub-pestaña: Cuaderno de intenciones personales
+  const today = getLocalDateKey();
+  const editingItem = state.intencionEditingId
+    ? state.intenciones.find((x) => x.id === state.intencionEditingId) || null
+    : null;
+  const activeCat = editingItem ? editingItem.categoria : state.intencionDraftCat || 'personal';
+  const filter = state.intencionesFiltro || 'activas';
+
+  const visibleList = state.intenciones
+    .filter((item) => {
+      if (filter === 'activas') return item.estado !== 'cumplida';
+      if (filter === 'agradecidas') return item.estado === 'cumplida';
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.estado !== b.estado) return a.estado === 'cumplida' ? 1 : -1;
+      if (Boolean(b.fijada) !== Boolean(a.fijada)) return b.fijada ? 1 : -1;
+      return (b.createdTs || 0) - (a.createdTs || 0);
+    });
+
+  const pendingOfferCount = activeIntentions.filter((x) => x.ofrecidaEn !== today).length;
+
+  const cardsHtml = visibleList.length
+    ? visibleList
+        .map((item) => {
+          const cat = getIntentionCategory(item.categoria);
+          const isCompleted = item.estado === 'cumplida';
+          const isOfferedToday = item.ofrecidaEn === today;
+          const isConfirmingDelete = state.intencionConfirmDeleteId === item.id;
+          return `
+            <article class="intention-card ${item.fijada ? 'is-pinned' : ''} ${isCompleted ? 'is-completed' : ''} ${item._tourSample ? 'is-sample' : ''}">
+              <div class="intention-card-top">
+                <span class="intention-cat-tag">${cat.icon} ${esc(cat.label)}</span>
+                <div class="intention-badges">
+                  ${item._tourSample ? '<span class="intention-sample-badge">Ejemplo</span>' : ''}
+                  ${item.fijada && !isCompleted ? '<span class="intention-pin-badge">★ Fijada</span>' : ''}
+                  ${isOfferedToday && !isCompleted ? '<span class="intention-offered-badge">✓ Ofrecida hoy</span>' : ''}
+                  ${isCompleted ? '<span class="intention-done-badge">☀ Agradecida</span>' : ''}
+                  <span class="intention-date">${esc(formatShortDateEs(item.creada))}</span>
+                </div>
+              </div>
+              <p class="intention-text">${esc(item.texto)}</p>
+              ${item.nota ? `<p class="intention-note">${esc(item.nota)}</p>` : ''}
+              ${
+                isConfirmingDelete
+                  ? `
+                <div class="intention-delete-confirm">
+                  <span>¿Quitar esta intención del cuaderno?</span>
+                  <div class="intention-delete-btns">
+                    <button class="int-del-yes" data-int-del-yes="${esc(item.id)}">Sí, quitar</button>
+                    <button class="int-del-no" data-int-del-no="${esc(item.id)}">Cancelar</button>
+                  </div>
+                </div>
+              `
+                  : `
+                <div class="intention-actions">
+                  ${
+                    !isCompleted
+                      ? `
+                    <button class="int-act-btn ${isOfferedToday ? 'is-active' : ''}" data-int-offer="${esc(item.id)}" title="${isOfferedToday ? 'Quitar marca de ofrecida hoy' : 'Marcar como ofrecida hoy'}">
+                      ${isOfferedToday ? '✓ Ofrecida' : '✝ Ofrecer hoy'}
+                    </button>
+                    <button class="int-act-btn ${item.fijada ? 'is-active' : ''}" data-int-pin="${esc(item.id)}" title="${item.fijada ? 'Quitar de fijadas' : 'Fijar arriba'}">
+                      ${item.fijada ? '★' : '☆'}
+                    </button>
+                  `
+                      : ''
+                  }
+                  <button class="int-act-btn ${isCompleted ? 'is-active' : ''}" data-int-toggle-done="${esc(item.id)}" title="${isCompleted ? 'Volver a poner en oración' : 'Marcar como agradecida o concluida'}">
+                    ${isCompleted ? '↺ Rezar de nuevo' : '☀ Agradecer'}
+                  </button>
+                  <button class="int-act-btn" data-int-edit="${esc(item.id)}" aria-label="Editar intención" title="Editar">✎</button>
+                  <button class="int-act-btn is-danger" data-int-del="${esc(item.id)}" aria-label="Quitar intención" title="Quitar">✕</button>
+                </div>
+              `
+              }
+            </article>
+          `;
+        })
+        .join('')
+    : `
+      <div class="empty-state intention-empty">
         ${
-          c.enlaces?.length
-            ? `<div class="web-links">
-                ${c.enlaces
-                  .map(
-                    (l) =>
-                      `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`
-                  )
-                  .join('')}
-              </div>`
+          filter === 'agradecidas'
+            ? '<p>Aún no has pasado ninguna intención a «Agradecidas».</p><p style="font-size:0.85rem;">Cuando una gracia se cumpla o concluya, toca <strong>☀ Agradecer</strong> para guardarla en tu memoria de gratitud.</p>'
+            : '<p>Tu cuaderno está listo para tus intenciones.</p><p style="font-size:0.85rem;">Escribe arriba el nombre de alguien o una necesidad: aparecerán discretamente al abrir cualquier devoción para que puedas ofrecerlas al Señor.</p>'
+        }
+      </div>
+    `;
+
+  $root.innerHTML = `
+    ${tabsHtml}
+
+    <section class="intentions-intro" id="intentions-intro">
+      <p class="intentions-epigraph">«Ponga en las llagas de Jesús a todas las personas por quienes desea rogar.»</p>
+      <div class="intentions-intro-meta">
+        <span>San Pablo de la Cruz</span>
+        <span class="intentions-privacy-note">Privado · solo en tu teléfono, nunca se comparte</span>
+      </div>
+    </section>
+
+    <div style="display:flex;justify-content:flex-end;margin:-6px 0 12px;">
+      <button class="mini-guide-btn" id="intenciones-guide-btn">✦ Cómo usar el cuaderno</button>
+    </div>
+
+    <form class="intention-form-card" id="intention-form">
+      <div class="intention-form-head">
+        <span class="block-kicker">${editingItem ? 'Editar intención' : 'Nueva intención'}</span>
+        ${editingItem ? '<button type="button" class="int-cancel-edit" id="int-cancel-edit">Cancelar</button>' : ''}
+      </div>
+      <textarea
+        id="int-text-input"
+        class="intention-textarea"
+        rows="2"
+        maxlength="240"
+        placeholder="¿Por quién o por qué ofreces tu oración hoy?"
+        required
+      >${esc(editingItem ? editingItem.texto : '')}</textarea>
+      <input
+        type="text"
+        id="int-note-input"
+        class="intention-note-input"
+        maxlength="160"
+        placeholder="Nota breve opcional (p. ej. fecha, detalle o agradecimiento)"
+        value="${esc(editingItem ? editingItem.nota : '')}"
+      />
+      <div class="intention-cat-pills" role="group" aria-label="Categoría de la intención">
+        ${INTENTION_CATEGORIES.map(
+          (c) => `
+          <button
+            type="button"
+            class="int-cat-pill ${activeCat === c.id ? 'active' : ''}"
+            data-int-cat="${c.id}"
+          >${c.icon} ${esc(c.label)}</button>
+        `
+        ).join('')}
+      </div>
+      <button type="submit" class="daily-btn-pri intention-submit-btn">
+        ${editingItem ? 'Guardar cambios' : '✦ Guardar en mi cuaderno'}
+      </button>
+    </form>
+
+    ${
+      state.intencionesBannerMsg
+        ? `<div class="intentions-toast-banner">${esc(state.intencionesBannerMsg)}</div>`
+        : ''
+    }
+
+    ${
+      state.intenciones.length
+        ? `
+      <div class="intention-toolbar">
+        <div class="intention-filters" role="tablist">
+          <button class="int-filter-btn ${filter === 'activas' ? 'active' : ''}" data-int-filter="activas">
+            En oración (${activeIntentions.length})
+          </button>
+          <button class="int-filter-btn ${filter === 'agradecidas' ? 'active' : ''}" data-int-filter="agradecidas">
+            Agradecidas (${completedIntentions.length})
+          </button>
+          <button class="int-filter-btn ${filter === 'todas' ? 'active' : ''}" data-int-filter="todas">
+            Todas
+          </button>
+        </div>
+        ${
+          filter !== 'agradecidas' && pendingOfferCount > 0
+            ? `<button class="int-offer-all-btn" id="int-offer-all-btn">✝ Ofrecer todas hoy (${pendingOfferCount})</button>`
             : ''
         }
-        <div class="colophon-meta">
-          <span>Versión ${esc(state.catalogo.version)}</span>
-          <span>${esc(c.anio)} · Memoria de la Pasión</span>
+      </div>
+    `
+        : ''
+    }
+
+    <div class="intentions-list">
+      ${cardsHtml}
+    </div>
+  `;
+
+  state.intencionesBannerMsg = '';
+
+  $root.querySelectorAll('[data-fav-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.favoritosTab = btn.dataset.favTab;
+      state.intencionEditingId = null;
+      state.intencionConfirmDeleteId = null;
+      vibrate(10);
+      renderFavoritos();
+    });
+  });
+
+  $root.querySelectorAll('[data-int-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const catId = btn.dataset.intCat;
+      state.intencionDraftCat = catId;
+      $root.querySelectorAll('[data-int-cat]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.intCat === catId);
+      });
+      vibrate(8);
+    });
+  });
+
+  document.getElementById('int-cancel-edit')?.addEventListener('click', () => {
+    state.intencionEditingId = null;
+    state.intencionDraftCat = 'personal';
+    vibrate(8);
+    renderFavoritos();
+  });
+
+  const form = document.getElementById('intention-form');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const texto = document.getElementById('int-text-input')?.value || '';
+    const nota = document.getElementById('int-note-input')?.value || '';
+    const selectedBtn = $root.querySelector('[data-int-cat].active');
+    const categoria = selectedBtn ? selectedBtn.dataset.intCat : state.intencionDraftCat || 'personal';
+    if (!texto.trim()) return;
+
+    if (editingItem) {
+      updateIntention(editingItem.id, { texto: texto.trim(), nota: nota.trim(), categoria });
+      state.intencionEditingId = null;
+      state.intencionesBannerMsg = '✓ Intención actualizada.';
+    } else {
+      addIntention({ texto, categoria, nota });
+      state.intencionesFiltro = 'activas';
+      state.intencionesBannerMsg = '✦ Intención guardada en tu cuaderno.';
+    }
+    state.intencionDraftCat = 'personal';
+    vibrate(16);
+    renderFavoritos();
+  });
+
+  $root.querySelectorAll('[data-int-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.intencionesFiltro = btn.dataset.intFilter;
+      state.intencionConfirmDeleteId = null;
+      vibrate(8);
+      renderFavoritos();
+    });
+  });
+
+  document.getElementById('int-offer-all-btn')?.addEventListener('click', () => {
+    const n = offerAllActiveIntentionsToday();
+    if (n > 0) {
+      state.intencionesBannerMsg =
+        n === 1
+          ? '✝ Intención puesta hoy en el Corazón de Jesús.'
+          : `✝ ${n} intenciones puestas hoy en el Corazón de Jesús.`;
+      vibrate([16, 60, 22]);
+      renderFavoritos();
+    }
+  });
+
+  $root.querySelectorAll('[data-int-offer]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.intOffer;
+      const item = state.intenciones.find((x) => x.id === id);
+      if (!item) return;
+      const nowKey = getLocalDateKey();
+      const nextVal = item.ofrecidaEn === nowKey ? null : nowKey;
+      updateIntention(id, { ofrecidaEn: nextVal });
+      vibrate(14);
+      renderFavoritos();
+    });
+  });
+
+  $root.querySelectorAll('[data-int-pin]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.intPin;
+      const item = state.intenciones.find((x) => x.id === id);
+      if (!item) return;
+      updateIntention(id, { fijada: !item.fijada });
+      vibrate(12);
+      renderFavoritos();
+    });
+  });
+
+  $root.querySelectorAll('[data-int-toggle-done]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.intToggleDone;
+      const item = state.intenciones.find((x) => x.id === id);
+      if (!item) return;
+      const nextEstado = item.estado === 'cumplida' ? 'activa' : 'cumplida';
+      updateIntention(id, { estado: nextEstado, fijada: nextEstado === 'cumplida' ? false : item.fijada });
+      state.intencionesBannerMsg =
+        nextEstado === 'cumplida'
+          ? '☀ Guardada en tu memoria de gratitud.'
+          : '✦ Vuelta a poner en tus intenciones activas.';
+      vibrate(14);
+      renderFavoritos();
+    });
+  });
+
+  $root.querySelectorAll('[data-int-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.intEdit;
+      const item = state.intenciones.find((x) => x.id === id);
+      if (!item) return;
+      state.intencionEditingId = id;
+      state.intencionDraftCat = item.categoria;
+      state.intencionConfirmDeleteId = null;
+      vibrate(10);
+      renderFavoritos();
+      document.getElementById('int-text-input')?.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  $root.querySelectorAll('[data-int-del]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.intencionConfirmDeleteId = btn.dataset.intDel;
+      vibrate(10);
+      renderFavoritos();
+    });
+  });
+
+  $root.querySelectorAll('[data-int-del-no]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.intencionConfirmDeleteId = null;
+      vibrate(8);
+      renderFavoritos();
+    });
+  });
+
+  document.getElementById('intenciones-guide-btn')?.addEventListener('click', () => {
+    vibrate(12);
+    startSectionTour('intenciones');
+  });
+
+  $root.querySelectorAll('[data-int-del-yes]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      deleteIntention(btn.dataset.intDelYes);
+      vibrate(14);
+      renderFavoritos();
+    });
+  });
+
+  if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'intenciones')) {
+    setTimeout(() => {
+      if (
+        !tourState.active &&
+        state.vista === 'favoritos' &&
+        state.favoritosTab === 'intenciones' &&
+        !localStorage.getItem(STORAGE.tourPrefix + 'intenciones')
+      ) {
+        startSectionTour('intenciones');
+      }
+    }, 380);
+  }
+}
+
+// ---------------- Vista: Comunidad (Provincia, Iglesia y Fuentes) ----------------
+
+function renderSocialIcon(tipo) {
+  if (tipo === 'instagram') {
+    return `<svg class="web-chip-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>`;
+  }
+  if (tipo === 'facebook') {
+    return `<svg class="web-chip-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>`;
+  }
+  return '';
+}
+
+async function renderComunidad() {
+  setTopbar({
+    kicker: 'Familia Pasionista e Iglesia',
+    title: 'Comunidad',
+    showBack: false,
+  });
+  updateBottomNav('comunidad');
+
+  if (!state.comunidadData) {
+    try {
+      state.comunidadData = await fetchJSON('./contenido/comunidad.json');
+    } catch {
+      state.comunidadData = null;
+    }
+  }
+
+  const com = state.comunidadData;
+  const tab = state.comunidadTab || 'carisma';
+
+  const tabsHtml = `
+    <div class="comunidad-tabs" role="tablist">
+      <button class="comunidad-tab-btn ${tab === 'carisma' ? 'active' : ''}" data-com-tab="carisma">Carisma</button>
+      <button class="comunidad-tab-btn ${tab === 'provincia' ? 'active' : ''}" data-com-tab="provincia">Provincia</button>
+      <button class="comunidad-tab-btn ${tab === 'iglesia' ? 'active' : ''}" data-com-tab="iglesia">Iglesia</button>
+      <button class="comunidad-tab-btn ${tab === 'fuentes' ? 'active' : ''}" data-com-tab="fuentes">Fuentes</button>
+    </div>
+  `;
+
+  let bodyHtml = '';
+
+  if (tab === 'carisma') {
+    const entradas = state.diarioData?.entradas || [];
+    const todayDiario = getTodayDiarioEntry(entradas);
+    const readCount = state.diarioLeidas.size;
+    const todaySaint = getTodaySaint();
+    const featuredSaint = todaySaint || getNextUpcomingSaint();
+    const totalSantos = state.santosData?.santos?.length || 15;
+
+    bodyHtml = `
+      <section class="charism-hero-card" id="fuentes-open-diario" role="button" tabindex="0">
+        <div class="charism-card-top">
+          <span class="charism-kicker">❦ Escritos del Fundador · 1720–1721</span>
+          <span class="charism-pill">${todayDiario ? `Hoy · ${esc(todayDiario.diasRetiro)}` : `${readCount}/${entradas.length || 34} leídas`}</span>
+        </div>
+        <h3 class="charism-hero-title">Diario Espiritual de San Pablo de la Cruz</h3>
+        <p class="charism-hero-desc">
+          ${
+            todayDiario
+              ? `${esc(todayDiario.fechaCorta)}: ${esc(todayDiario.titulo)}. ${esc(todayDiario.fraseDestacada)}`
+              : 'Los cuarenta días de retiro en San Carlos de Castellazzo, en traducción fiel al español, listos para leer y escuchar párrafo a párrafo.'
+          }
+        </p>
+        <div class="charism-hero-footer">
+          <span>40 días de retiro en Castellazzo</span>
+          <span class="charism-cta">Abrir Diario →</span>
+        </div>
+      </section>
+
+      <section class="charism-feature-card" id="fuentes-open-santos" role="button" tabindex="0">
+        ${
+          featuredSaint
+            ? `<img class="charism-thumb" src="${esc(featuredSaint.imagen)}" alt="${esc(featuredSaint.nombre)}" />`
+            : `<div class="charism-thumb-fallback">✦</div>`
+        }
+        <div class="charism-feature-body">
+          <div class="charism-feature-kicker">✦ Testigos de la Pasión · ${totalSantos} semblanzas</div>
+          <h3 class="charism-feature-title">Santos y Beatos Pasionistas</h3>
+          <p class="charism-feature-desc">
+            ${
+              todaySaint
+                ? `Fiesta de hoy: ${esc(todaySaint.nombre)}.`
+                : featuredSaint
+                ? `Próxima fiesta (${esc(featuredSaint.fechaEtiqueta.split('(')[0].trim())}): ${esc(featuredSaint.nombre)}.`
+                : 'Calendario propio, retratos, semblanzas y oraciones de nuestra familia religiosa.'
+            }
+          </p>
+          <span class="charism-feature-cta">Explorar galería y oraciones →</span>
+        </div>
+      </section>
+
+      <section class="charism-feature-card" id="fuentes-open-signo" role="button" tabindex="0">
+        <div class="charism-signum-box">
+          <img src="./icons/signum.svg" alt="El Signo Pasionista" />
+        </div>
+        <div class="charism-feature-body">
+          <div class="charism-feature-kicker">✝ Emblema de la Congregación</div>
+          <h3 class="charism-feature-title">El Signo Pasionista</h3>
+          <p class="charism-feature-desc">
+            Recorrido interactivo por el corazón negro, la cruz blanca, los tres clavos, la inscripción y las ramas de palma y olivo.
+          </p>
+          <span class="charism-feature-cta">Explorar cada símbolo →</span>
+        </div>
+      </section>
+    `;
+  } else if (tab === 'provincia' && com) {
+    const prov = com.provincia;
+    const voc = prov.vocaciones;
+    bodyHtml = `
+      <article class="colophon-card">
+        <div class="block-kicker">Nuestra Provincia · México y RD</div>
+        <h3 class="block-title">${esc(prov.nombre)}</h3>
+        <p class="prayer-text" style="font-style:italic;color:var(--gold-soft);margin-bottom:8px;">${esc(prov.lema)}</p>
+        <p class="prayer-text">${esc(prov.resumen)}</p>
+        <div class="contact-offline-box">
+          <strong>Vocaciones y contacto:</strong><br/>
+          Correo: ${esc(voc.contactoOffline.correo)}<br/>
+          Tel.: ${esc(voc.contactoOffline.telefono)}<br/>
+          ${esc(voc.contactoOffline.direccion)}
+        </div>
+        <div class="web-links">
+          ${(prov.enlaces || [])
+            .map(
+              (l) =>
+                `<a class="web-chip ${l.icono ? `is-${esc(l.icono)}` : ''}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${renderSocialIcon(l.icono)}<span>${esc(l.nombre)}</span> ↗</a>`
+            )
+            .join('')}
         </div>
       </article>
-    `
-    : '';
 
-  const fuentesHtml = state.catalogo.fuentes
-    .map(
-      (f) => `
       <div class="prayer-block">
-        <div class="block-kicker">Fuente impresa</div>
-        <h3 class="block-title">${esc(f.titulo)}</h3>
-        <p class="prayer-text" style="font-size:0.94rem;">${esc(f.editorial)}</p>
-        ${f.autor ? `<p class="rubric-line">${esc(f.autor)}</p>` : ''}
+        <div class="block-kicker">Pastoral Vocacional</div>
+        <h3 class="block-title">${esc(voc.titulo)}</h3>
+        <p class="prayer-text" style="font-size:0.94rem;">${esc(voc.texto)}</p>
         ${
-          f.enlaces?.length
+          voc.enlaces?.length
             ? `<div class="web-links">
-                ${f.enlaces
+                ${voc.enlaces
                   .map(
                     (l) =>
-                      `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`
+                      `<a class="web-chip ${l.icono ? `is-${esc(l.icono)}` : ''}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${renderSocialIcon(l.icono)}<span>${esc(l.nombre)}</span> ↗</a>`
                   )
                   .join('')}
               </div>`
             : ''
         }
       </div>
-    `
-    )
-    .join('');
 
-  $root.innerHTML = `
-    ${creditosHtml}
-    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">
-      <button class="tour-launch-btn" id="fuentes-open-signo">
-        <span>✝ Conocimiento del Carisma · El Signo Pasionista</span>
-        <span>→</span>
-      </button>
-      <button class="tour-launch-btn" id="fuentes-launch-tour">
-        <span>✦ Recorrer guía interactiva del devocionario</span>
-        <span>→</span>
-      </button>
-    </div>
-    <div class="note-box">
-      Este devocionario de bolsillo reúne prácticas tradicionales de la espiritualidad pasionista para facilitar la oración personal y comunitaria sin necesidad de conexión a internet.
-    </div>
-    ${fuentesHtml}
-    <div class="prayer-block">
-      <div class="block-kicker">Uso sin conexión (PWA)</div>
-      <h3 class="block-title">Cómo llevarlo en tu teléfono</h3>
-      <p class="prayer-text" style="font-size:0.94rem;">
-        Una vez abierto, todos los textos quedan guardados en tu dispositivo. En Android puedes tocar <strong>«Instalar aplicación»</strong> en el menú del navegador; en iPhone toca <strong>Compartir → Añadir a pantalla de inicio</strong>.
-      </p>
-    </div>
-  `;
+      <h3 class="cat-heading">Familia Pasionista</h3>
+      ${com.familiaPasionista
+        .map(
+          (f) => `
+        <article class="prayer-block">
+          <div class="block-kicker">Vida religiosa pasionista</div>
+          <h3 class="block-title">${esc(f.nombre)}</h3>
+          <p class="prayer-text" style="font-size:0.94rem;">${esc(f.descripcion)}</p>
+          <p class="rubric-line" style="font-style:normal;color:var(--text-muted);margin-top:8px;">${esc(f.ubicacion)}</p>
+          ${
+            f.enlaces?.length
+              ? `<div class="web-links">
+                  ${f.enlaces
+                    .map((l) => `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`)
+                    .join('')}
+                </div>`
+              : ''
+          }
+        </article>
+      `
+        )
+        .join('')}
+    `;
+  } else if (tab === 'iglesia' && com) {
+    const ss = com.santaSede;
+    const enc = ss.enciclica;
+    bodyHtml = `
+      <article class="colophon-card">
+        <div class="block-kicker">${esc(ss.kicker)}</div>
+        <h3 class="block-title">${esc(ss.papa)}</h3>
+        <p class="prayer-text">${esc(ss.intro)}</p>
+        <div class="web-links">
+          ${ss.enlaces
+            .map((l) => `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`)
+            .join('')}
+        </div>
+      </article>
 
-  document.getElementById('fuentes-open-signo')?.addEventListener('click', () => {
-    vibrate(12);
-    navegar('#signo');
+      <article class="prayer-block">
+        <div class="block-kicker">Magisterio reciente</div>
+        <h3 class="block-title">${esc(enc.titulo)}</h3>
+        <p class="rubric-line" style="margin:0 0 8px;">${esc(enc.fecha)} · ${esc(enc.tema)}</p>
+        <p class="prayer-text" style="font-size:0.94rem;margin-bottom:12px;">${esc(enc.resumen)}</p>
+
+        ${enc.capitulos
+          .map(
+            (cap, idx) => `
+          <details class="chapter-acc" ${idx === 0 ? 'open' : ''}>
+            <summary>
+              <span class="chapter-num">${esc(cap.num)}</span>
+              <span>${esc(cap.titulo)}</span>
+            </summary>
+            <p class="chapter-body">${esc(cap.ideas)}</p>
+          </details>
+        `
+          )
+          .join('')}
+
+        <div class="note-box" style="margin:12px 0 0;">${esc(enc.notaExtra)}</div>
+      </article>
+
+      <h3 class="cat-heading">Iglesia en México y República Dominicana</h3>
+      ${com.iglesiaLocal
+        .map(
+          (ig) => `
+        <article class="prayer-block">
+          <div class="block-kicker">Iglesia particular</div>
+          <h3 class="block-title">${esc(ig.pais)}</h3>
+          <p class="prayer-text" style="font-size:0.94rem;">${esc(ig.descripcion)}</p>
+          <div class="web-links">
+            ${ig.enlaces
+              .map((l) => `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`)
+              .join('')}
+          </div>
+        </article>
+      `
+        )
+        .join('')}
+    `;
+  } else {
+    const c = state.catalogo.creditos;
+    const creditosHtml = c
+      ? `
+        <article class="colophon-card">
+          <div class="block-kicker">Edición digital y comunidad</div>
+          <h3 class="block-title">${esc(c.autor)}</h3>
+          ${c.comunidad ? `<div class="community-pill">${esc(c.comunidad)}</div>` : ''}
+          ${c.provincia ? `<p class="prayer-text" style="color:var(--gold-soft);font-size:0.84rem;margin-bottom:8px;">${esc(c.provincia)}</p>` : ''}
+          <p class="prayer-text">${esc(c.rol)}.</p>
+          <p class="prayer-text" style="margin-top:6px;opacity:0.88;">${esc(c.colaboracion)}.</p>
+          <p class="prayer-text" style="margin-top:8px;font-style:italic;opacity:0.86;">${esc(c.nota)}</p>
+          ${
+            c.enlaces?.length
+              ? `<div class="web-links">
+                  ${c.enlaces
+                    .map((l) => `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`)
+                    .join('')}
+                </div>`
+              : ''
+          }
+          <div class="colophon-meta">
+            <span>Versión ${esc(state.catalogo.version)}</span>
+            <span>${esc(c.anio)} · Memoria de la Pasión</span>
+          </div>
+        </article>
+      `
+      : '';
+
+    const fuentesHtml = state.catalogo.fuentes
+      .map(
+        (f) => `
+        <div class="prayer-block">
+          <div class="block-kicker">Fuente impresa</div>
+          <h3 class="block-title">${esc(f.titulo)}</h3>
+          <p class="prayer-text" style="font-size:0.94rem;">${esc(f.editorial)}</p>
+          ${f.autor ? `<p class="rubric-line">${esc(f.autor)}</p>` : ''}
+          ${
+            f.enlaces?.length
+              ? `<div class="web-links">
+                  ${f.enlaces
+                    .map((l) => `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`)
+                    .join('')}
+                </div>`
+              : ''
+          }
+        </div>
+      `
+      )
+      .join('');
+
+    bodyHtml = `
+      ${creditosHtml}
+      <div style="margin-bottom:14px;">
+        <button class="tour-launch-btn" id="fuentes-launch-tour">
+          <span>✦ Recorrer guía interactiva del devocionario</span>
+          <span>→</span>
+        </button>
+      </div>
+      <div class="note-box">
+        Este devocionario de bolsillo reúne prácticas tradicionales de la espiritualidad pasionista para acompañar la oración personal y comunitaria.
+      </div>
+      ${fuentesHtml}
+      <div class="prayer-block">
+        <div class="block-kicker">En tu teléfono</div>
+        <h3 class="block-title">Cómo llevarlo en tu pantalla de inicio</h3>
+        <p class="prayer-text" style="font-size:0.94rem;">
+          En Android puedes tocar <strong>«Instalar aplicación»</strong> en el menú del navegador; en iPhone toca <strong>Compartir → Añadir a pantalla de inicio</strong>.
+        </p>
+      </div>
+    `;
+  }
+
+  $root.innerHTML = `${tabsHtml}${bodyHtml}`;
+
+  $root.querySelectorAll('[data-com-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.comunidadTab = btn.dataset.comTab;
+      vibrate(10);
+      renderComunidad();
+    });
   });
 
-  const tourBtn = document.getElementById('fuentes-launch-tour');
-  if (tourBtn) {
-    tourBtn.addEventListener('click', () => startTour());
+  const bindCharismCard = (id, hash) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const go = () => {
+      vibrate(12);
+      navegar(hash);
+    };
+    el.addEventListener('click', go);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        go();
+      }
+    });
+  };
+
+  bindCharismCard('fuentes-open-signo', '#signo');
+  bindCharismCard('fuentes-open-santos', '#santos');
+  bindCharismCard('fuentes-open-diario', '#diario');
+
+  document.getElementById('fuentes-launch-tour')?.addEventListener('click', () => startTour());
+}
+
+// ---------------- Vista: Diario Espiritual de San Pablo de la Cruz ----------------
+
+function getTodayDiarioEntry(entradas = []) {
+  const now = new Date();
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const dd = String(now.getDate()).padStart(2, '0');
+  const key = `${mm}-${dd}`;
+  return entradas.find((e) => Array.isArray(e.fechasMatch) && e.fechasMatch.includes(key)) || null;
+}
+
+function saveDiarioLeidas() {
+  localStorage.setItem(STORAGE.diarioLeidas, JSON.stringify([...state.diarioLeidas]));
+}
+
+function toggleDiarioLeida(id) {
+  if (state.diarioLeidas.has(id)) {
+    state.diarioLeidas.delete(id);
+  } else {
+    state.diarioLeidas.add(id);
   }
+  saveDiarioLeidas();
+}
+
+async function renderDiarioView({ skipAutoTour = false } = {}) {
+  state.vista = 'diario';
+  if (!state.diarioData) {
+    state.diarioData = await fetchJSON('./contenido/diario-espiritual.json');
+  }
+  const data = state.diarioData;
+  const entradas = data.entradas || [];
+  const todayEntry = getTodayDiarioEntry(entradas);
+
+  if (state.diarioActivoId) {
+    const idx = entradas.findIndex((e) => e.id === state.diarioActivoId);
+    const e = idx >= 0 ? entradas[idx] : entradas[0];
+    if (!e) {
+      navegar('#diario');
+      return;
+    }
+
+    state.diarioLastId = e.id;
+    localStorage.setItem(STORAGE.diarioLast, e.id);
+
+    setTopbar({
+      kicker: `Diario Espiritual · ${e.diasRetiro}`,
+      title: e.fechaCorta,
+      showBack: true,
+    });
+    updateBottomNav('');
+
+    const isRead = state.diarioLeidas.has(e.id);
+    const isToday = todayEntry?.id === e.id;
+    const prevEntry = idx > 0 ? entradas[idx - 1] : null;
+    const nextEntry = idx < entradas.length - 1 ? entradas[idx + 1] : null;
+    const diarioAudioId = `diario-${e.id}`;
+    const activeHere = audioCtrl.isActive() && audioCtrl.getDevocionId() === diarioAudioId;
+    const playingHere = activeHere && audioCtrl.isPlaying();
+
+    $root.innerHTML = `
+      <header class="reader-header">
+        <div class="diario-entry-meta">
+          <span class="daily-day-pill ${isToday ? 'is-today-pill' : ''}">${isToday ? '✝ Hoy en el retiro · ' : ''}${esc(e.diasRetiro)}</span>
+          <span class="daily-day-pill">${esc(e.tema)}</span>
+        </div>
+        <h2 class="reader-title">${esc(e.titulo)}</h2>
+        <p class="reader-subtitle">${esc(e.fecha)}</p>
+        <!-- Lectura serena con voz neuronal sincronizada párrafo a párrafo -->
+        <div class="reader-action-bar">
+          <button class="listen-btn has-recorded ${playingHere ? 'is-playing' : ''}" id="reader-listen-btn">
+            <span id="reader-listen-icon">${playingHere ? '❚❚' : '▶'}</span>
+            <span id="reader-listen-text">${playingHere ? 'Pausar lectura' : activeHere ? 'Continuar lectura' : 'Escuchar jornada'}</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="stanza diario-quote-callout">${esc(e.fraseDestacada)}</div>
+
+      <article class="prayer-block diario-reading-card">
+        <div class="block-kicker">${esc(data.autor)} · Retiro en San Carlos de Castellazzo</div>
+        ${e.parrafos.map((p, pIdx) => `<p class="prayer-text diario-paragraph" id="diario-p-${pIdx}">${esc(p)}</p>`).join('')}
+      </article>
+
+      <div class="diario-read-action">
+        <button class="diario-mark-btn ${isRead ? 'is-read' : ''}" id="diario-toggle-read">
+          ${isRead ? '✓ Jornada marcada como leída' : '○ Marcar esta jornada como leída'}
+        </button>
+      </div>
+
+      <div class="vc-nav-bar">
+        <button class="tour-btn-sec" id="diario-prev" ${prevEntry ? '' : 'disabled'}>← Anterior</button>
+        <button class="reset-btn" id="diario-index">Índice (40 días)</button>
+        <button class="tour-btn-pri" id="diario-next" ${nextEntry ? '' : 'disabled'}>Siguiente →</button>
+      </div>
+
+      <footer class="source-footer">
+        <strong>Fuente:</strong> ${esc(data.fuente)}
+      </footer>
+    `;
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    document.getElementById('reader-listen-btn')?.addEventListener('click', () => {
+      vibrate(12);
+      stopQuoteAudio();
+      if (audioCtrl.isActive() && audioCtrl.getDevocionId() === diarioAudioId) {
+        audioCtrl.togglePlayPause();
+      } else {
+        audioCtrl.start(
+          {
+            id: diarioAudioId,
+            tipo: 'diario',
+            entryId: e.id,
+            titulo: `Diario Espiritual · ${e.fechaCorta}`,
+            diasRetiro: e.diasRetiro,
+            fechaCorta: e.fechaCorta,
+            parrafos: e.parrafos,
+          },
+          {}
+        );
+      }
+    });
+
+    document.getElementById('diario-toggle-read')?.addEventListener('click', () => {
+      vibrate(14);
+      toggleDiarioLeida(e.id);
+      const nowRead = state.diarioLeidas.has(e.id);
+      const btn = document.getElementById('diario-toggle-read');
+      if (btn) {
+        btn.classList.toggle('is-read', nowRead);
+        btn.textContent = nowRead
+          ? '✓ Jornada marcada como leída'
+          : '○ Marcar esta jornada como leída';
+      }
+    });
+    document.getElementById('diario-prev')?.addEventListener('click', () => {
+      if (!prevEntry) return;
+      vibrate(10);
+      navegar(`#diario/${prevEntry.id}`);
+    });
+    document.getElementById('diario-next')?.addEventListener('click', () => {
+      if (!nextEntry) return;
+      vibrate(10);
+      navegar(`#diario/${nextEntry.id}`);
+    });
+    document.getElementById('diario-index')?.addEventListener('click', () => {
+      vibrate(10);
+      navegar('#diario');
+    });
+    return;
+  }
+
+  setTopbar({
+    kicker: 'Conocimiento del Carisma',
+    title: data.titulo,
+    showBack: true,
+  });
+  updateBottomNav('');
+
+  const filtro = state.diarioFiltro || 'todos';
+  const filtered = entradas.filter((e) => (filtro === 'todos' ? true : e.mes === filtro));
+
+  const lastEntry = state.diarioLastId ? entradas.find((e) => e.id === state.diarioLastId) : null;
+  const nextUnread = entradas.find((e) => !state.diarioLeidas.has(e.id)) || entradas[0];
+  const featured = todayEntry || lastEntry || nextUnread;
+  const featuredKicker = todayEntry
+    ? `✝ Hoy en el retiro de 1720 · ${todayEntry.diasRetiro} (${todayEntry.fechaCorta})`
+    : lastEntry
+    ? `❦ Continuar lectura · ${lastEntry.diasRetiro} (${lastEntry.fechaCorta})`
+    : `❦ Comenzar el retiro · ${featured.diasRetiro} (${featured.fechaCorta})`;
+
+  const demoReadExtra = state.tourDemoDiarioId && !state.diarioLeidas.has(state.tourDemoDiarioId) ? 1 : 0;
+  const readCount = state.diarioLeidas.size + demoReadExtra;
+  const pct = entradas.length ? Math.round((readCount / entradas.length) * 100) : 0;
+
+  $root.innerHTML = `
+    <header class="reader-header">
+      <div class="diario-epigraph">${esc(data.epigrafe)}</div>
+      <h2 class="reader-title">${esc(data.titulo)}</h2>
+      <p class="reader-subtitle">${esc(data.subtitulo)}</p>
+    </header>
+
+    <div style="display:flex;justify-content:flex-end;margin:-6px 0 12px;">
+      <button class="mini-guide-btn" id="diario-guide-btn">✦ Cómo usar el Diario</button>
+    </div>
+
+    ${
+      featured
+        ? `
+      <section class="diario-featured-card ${todayEntry ? 'is-today' : ''}" data-open-diario="${esc(featured.id)}" role="button" tabindex="0">
+        <div class="diario-featured-kicker">${esc(featuredKicker)}</div>
+        <h3 class="diario-featured-title">${esc(featured.titulo)}</h3>
+        <p class="diario-featured-quote">${esc(featured.fraseDestacada)}</p>
+        <span class="feast-cta">Leer esta jornada →</span>
+      </section>
+    `
+        : ''
+    }
+
+    <details class="encyclical-item diario-intro-box" id="diario-intro-details">
+      <summary>
+        <span class="encyclical-num">1720</span>
+        <span class="encyclical-title">Historia del retiro en San Carlos de Castellazzo</span>
+      </summary>
+      <p class="prayer-text" style="font-size:0.9rem;margin-top:8px;">${esc(data.introduccion)}</p>
+      <p class="rubric-line" style="font-style:normal;color:var(--text-muted);margin-top:8px;">${esc(data.notaEditorial)}</p>
+    </details>
+
+    <div class="diario-progress-card" id="diario-progress-card">
+      <div class="diario-progress-top">
+        <span>Progreso de lectura · <strong>${readCount} de ${entradas.length}</strong> jornadas${demoReadExtra ? ' <span class="intention-sample-badge" style="margin-left:4px;">Ejemplo</span>' : ''}</span>
+        ${state.diarioLeidas.size > 0 ? '<button class="reset-btn" id="diario-reset-progress">Reiniciar</button>' : ''}
+      </div>
+      <div class="diario-progress-bar" aria-hidden="true">
+        <div class="diario-progress-fill" style="width:${pct}%"></div>
+      </div>
+    </div>
+
+    <div class="saints-filter-row" id="diario-filter-row">
+      <button class="day-pill ${filtro === 'todos' ? 'active' : ''}" data-diario-filter="todos">Todos (${entradas.length})</button>
+      <button class="day-pill ${filtro === 'noviembre' ? 'active' : ''}" data-diario-filter="noviembre">Noviembre</button>
+      <button class="day-pill ${filtro === 'diciembre' ? 'active' : ''}" data-diario-filter="diciembre">Diciembre</button>
+      <button class="day-pill ${filtro === 'enero' ? 'active' : ''}" data-diario-filter="enero">1 de enero</button>
+    </div>
+
+    <div class="diario-list">
+      ${filtered
+        .map((e) => {
+          const isDemoRead = !state.diarioLeidas.has(e.id) && state.tourDemoDiarioId === e.id;
+          const isRead = state.diarioLeidas.has(e.id) || isDemoRead;
+          const isToday = todayEntry?.id === e.id;
+          return `
+            <button class="diario-row ${isRead ? 'is-read' : ''} ${isDemoRead ? 'is-sample' : ''} ${isToday ? 'is-today' : ''}" data-open-diario="${esc(e.id)}">
+              <div class="diario-row-date">
+                <span class="diario-row-day">${esc(e.fechaCorta)}</span>
+                <span class="diario-row-num">${esc(e.diasRetiro)}</span>
+              </div>
+              <div class="diario-row-body">
+                <span class="diario-row-title">${esc(e.titulo)}${isDemoRead ? ' <span class="intention-sample-badge">Ejemplo</span>' : ''}</span>
+                <span class="diario-row-sub">${isToday ? '✝ Hoy en el retiro · ' : ''}${esc(e.tema)}</span>
+              </div>
+              <span class="diario-row-mark" aria-hidden="true">${isRead ? '✓' : '›'}</span>
+            </button>
+          `;
+        })
+        .join('')}
+    </div>
+
+    <footer class="source-footer">
+      <strong>Fuente:</strong> ${esc(data.fuente)}
+    </footer>
+  `;
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  document.getElementById('diario-guide-btn')?.addEventListener('click', () => {
+    vibrate(12);
+    startSectionTour('diario');
+  });
+
+  if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'diario')) {
+    setTimeout(() => {
+      if (
+        !tourState.active &&
+        state.vista === 'diario' &&
+        !state.diarioActivoId &&
+        !localStorage.getItem(STORAGE.tourPrefix + 'diario')
+      ) {
+        startSectionTour('diario');
+      }
+    }, 380);
+  }
+
+  $root.querySelectorAll('[data-diario-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.diarioFiltro = btn.dataset.diarioFilter;
+      vibrate(10);
+      renderDiarioView();
+    });
+  });
+
+  document.getElementById('diario-reset-progress')?.addEventListener('click', () => {
+    vibrate(12);
+    state.diarioLeidas.clear();
+    saveDiarioLeidas();
+    renderDiarioView();
+  });
+
+  $root.querySelectorAll('[data-open-diario]').forEach((el) => {
+    const open = () => {
+      vibrate(12);
+      navegar(`#diario/${el.dataset.openDiario}`);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        open();
+      }
+    });
+  });
+}
+
+// ---------------- Vista: Santos y Beatos Pasionistas ----------------
+
+async function renderSantosView() {
+  state.vista = 'santos';
+  if (!state.santosData) {
+    state.santosData = await fetchJSON('./contenido/santos-pasionistas.json');
+  }
+  const data = state.santosData;
+  const list = data.santos || [];
+  const todaySaint = getTodaySaint();
+
+  if (state.santoActivoId) {
+    const idx = list.findIndex((s) => s.id === state.santoActivoId);
+    const s = idx >= 0 ? list[idx] : list[0];
+    if (!s) {
+      navegar('#santos');
+      return;
+    }
+
+    setTopbar({
+      kicker: 'Santos y Beatos Pasionistas',
+      title: s.nombre,
+      showBack: true,
+    });
+    updateBottomNav('');
+
+    const prevSaint = list[(idx - 1 + list.length) % list.length];
+    const nextSaint = list[(idx + 1) % list.length];
+
+    $root.innerHTML = `
+      <header class="reader-header" style="text-align:center;">
+        <h2 class="reader-title">${esc(s.nombre)}</h2>
+        <p class="reader-subtitle">${esc(s.apelativo)}</p>
+      </header>
+
+      <figure class="saint-hero-frame" id="saint-open-lightbox" title="Toca para ampliar">
+        <img class="saint-hero-img" src="${esc(s.imagen)}" alt="${esc(s.nombre)}" />
+        <span class="vc-mosaic-zoom">Ampliar ⤢</span>
+      </figure>
+
+      <div class="saint-meta-pills">
+        <span class="daily-day-pill">${esc(s.categoria)}</span>
+        <span class="daily-day-pill">${esc(s.fechaEtiqueta)}</span>
+        <span class="daily-day-pill">${esc(s.fechasVida)}</span>
+      </div>
+
+      <article class="prayer-block">
+        <div class="block-kicker">Testimonio pasionista</div>
+        <p class="prayer-text">${esc(s.semblanza)}</p>
+        <div class="stanza" style="margin-top:12px;">${esc(s.frase)}</div>
+      </article>
+
+      <article class="prayer-block">
+        <div class="block-kicker">Oración</div>
+        <p class="prayer-text">${esc(s.oracion)}</p>
+      </article>
+
+      <div class="vc-nav-bar">
+        <button class="tour-btn-sec" id="saint-prev">← Anterior</button>
+        <button class="reset-btn" id="saint-all">Ver los ${list.length}</button>
+        <button class="tour-btn-pri" id="saint-next">Siguiente →</button>
+      </div>
+
+      <footer class="source-footer">
+        <strong>Referencia:</strong> ${esc(data.fuente)}
+      </footer>
+    `;
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    document.getElementById('saint-open-lightbox')?.addEventListener('click', () => {
+      openMosaicLightbox(s.imagen, `${s.nombre} · ${s.fechaEtiqueta}`, 'Familia Pasionista');
+    });
+    document.getElementById('saint-prev')?.addEventListener('click', () => {
+      vibrate(10);
+      navegar(`#santos/${prevSaint.id}`);
+    });
+    document.getElementById('saint-next')?.addEventListener('click', () => {
+      vibrate(10);
+      navegar(`#santos/${nextSaint.id}`);
+    });
+    document.getElementById('saint-all')?.addEventListener('click', () => {
+      vibrate(10);
+      navegar('#santos');
+    });
+    return;
+  }
+
+  setTopbar({
+    kicker: 'Conocimiento del Carisma',
+    title: data.titulo,
+    showBack: true,
+  });
+  updateBottomNav('');
+
+  const featured = todaySaint || getNextUpcomingSaint();
+  const filtro = state.santosFiltro || 'todos';
+  const filtered = list.filter((s) => {
+    if (filtro === 'santos') return s.categoria === 'Santo' || s.categoria === 'Patrona';
+    if (filtro === 'beatos') return s.categoria === 'Beato';
+    return true;
+  });
+
+  $root.innerHTML = `
+    <header class="reader-header">
+      <h2 class="reader-title">${esc(data.titulo)}</h2>
+      <p class="reader-subtitle">${esc(data.subtitulo)}</p>
+    </header>
+
+    ${
+      featured
+        ? `
+      <section class="feast-card" data-open-saint="${esc(featured.id)}" role="button" tabindex="0">
+        <img class="feast-thumb" src="${esc(featured.imagen)}" alt="${esc(featured.nombre)}" />
+        <div class="feast-info">
+          <div class="feast-kicker">${todaySaint ? '✝ Fiesta de hoy' : '◷ Próxima fiesta en el calendario'} · ${esc(featured.fechaEtiqueta.split('(')[0].trim())}</div>
+          <h3 class="feast-title">${esc(featured.nombre)}</h3>
+          <p class="feast-sub">${esc(featured.resumenCorto)}</p>
+          <span class="feast-cta">Leer ficha y oración →</span>
+        </div>
+      </section>
+    `
+        : ''
+    }
+
+    <div class="saints-filter-row">
+      <button class="day-pill ${filtro === 'todos' ? 'active' : ''}" data-saint-filter="todos">Todos (${list.length})</button>
+      <button class="day-pill ${filtro === 'santos' ? 'active' : ''}" data-saint-filter="santos">Santos y Patrona</button>
+      <button class="day-pill ${filtro === 'beatos' ? 'active' : ''}" data-saint-filter="beatos">Beatos</button>
+    </div>
+
+    <div class="saints-grid">
+      ${filtered
+        .map(
+          (s) => `
+        <button class="saint-card ${todaySaint?.id === s.id ? 'is-today' : ''}" data-open-saint="${esc(s.id)}">
+          <img class="saint-card-img" src="${esc(s.imagen)}" alt="${esc(s.nombre)}" loading="lazy" />
+          <span class="saint-card-date">${esc(s.fechaEtiqueta.split('(')[0].trim())}</span>
+          <span class="saint-card-name">${esc(s.nombre)}</span>
+        </button>
+      `
+        )
+        .join('')}
+    </div>
+
+    <footer class="source-footer">
+      <strong>Referencia:</strong> ${esc(data.fuente)}
+    </footer>
+  `;
+
+  window.scrollTo({ top: 0, behavior: 'instant' });
+
+  $root.querySelectorAll('[data-saint-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.santosFiltro = btn.dataset.saintFilter;
+      vibrate(10);
+      renderSantosView();
+    });
+  });
+
+  $root.querySelectorAll('[data-open-saint]').forEach((el) => {
+    const open = () => {
+      vibrate(12);
+      navegar(`#santos/${el.dataset.openSaint}`);
+    };
+    el.addEventListener('click', open);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
 }
 
 // ---------------- Vista: Conocimiento del Carisma (El Signo Pasionista) ----------------
 
-async function renderSignoView() {
+async function renderSignoView({ skipAutoTour = false } = {}) {
   state.vista = 'signo';
   if (!state.signoData) {
     state.signoData = await fetchJSON('./contenido/signo-pasionista.json');
@@ -877,6 +2556,10 @@ async function renderSignoView() {
       <h2 class="reader-title">${esc(data.titulo)}</h2>
       <p class="reader-subtitle">${esc(data.subtitulo)}</p>
     </header>
+
+    <div style="display:flex;justify-content:flex-end;margin:-6px 0 10px;">
+      <button class="mini-guide-btn" id="signo-guide-btn">✦ Cómo explorar el Signo</button>
+    </div>
 
     <section class="signum-stage" id="signum-stage">
       <div class="signum-stage-hint">Toca directamente cualquier parte del escudo o elige abajo</div>
@@ -1025,8 +2708,21 @@ async function renderSignoView() {
     const next = (activeIdx + 1) % elems.length;
     state.signoActivoId = elems[next].id;
     vibrate(12);
-    renderSignoView();
+    renderSignoView({ skipAutoTour: true });
   });
+
+  document.getElementById('signo-guide-btn')?.addEventListener('click', () => {
+    vibrate(12);
+    startSectionTour('signo');
+  });
+
+  if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'signo')) {
+    setTimeout(() => {
+      if (!tourState.active && state.vista === 'signo' && !localStorage.getItem(STORAGE.tourPrefix + 'signo')) {
+        startSectionTour('signo');
+      }
+    }, 380);
+  }
 }
 
 // ---------------- Vista: Lectura de Devoción ----------------
@@ -1034,6 +2730,7 @@ async function renderSignoView() {
 async function renderDevocion(id, opts = {}) {
   state.vista = 'devocion';
   state.devocionActual = id;
+  state.readerIntentionsOpen = false;
 
   const data = await cargarDevocion(id);
   if (!data) {
@@ -1065,10 +2762,19 @@ async function renderDevocion(id, opts = {}) {
   }
 
   window.scrollTo({ top: 0, behavior: 'instant' });
+
+  if (state.autoPlayDevocion === id) {
+    state.autoPlayDevocion = null;
+    audioCtrl.start(data, getAudioContextFor(data));
+  }
 }
 
-function renderReaderHeader(data) {
+function renderReaderHeader(data, { varianteId = null } = {}) {
   const isFav = state.favoritos.has(data.id);
+  const activeHere = audioCtrl.isActive() && audioCtrl.getDevocionId() === data.id;
+  const playingHere = activeHere && audioCtrl.isPlaying();
+  const recorded = hasRecordedAudio(data, varianteId);
+
   return `
     <header class="reader-header">
       <div class="reader-header-top">
@@ -1081,22 +2787,372 @@ function renderReaderHeader(data) {
           <span>${isFav ? 'Guardada' : 'Guardar'}</span>
         </button>
       </div>
+      <!-- Reproducción guiada: diálogo en dos voces en letanías/viacrucis/grados/palabras; avanza cuentas, estaciones y texto automáticamente -->
+      <div class="reader-action-bar">
+        <button class="listen-btn ${recorded ? 'has-recorded' : ''} ${playingHere ? 'is-playing' : ''}" id="reader-listen-btn">
+          <span id="reader-listen-icon">${playingHere ? '❚❚' : '▶'}</span>
+          <span id="reader-listen-text">${
+            playingHere
+              ? data.tipo === 'reloj'
+                ? 'Pausar'
+                : 'Pausar oración'
+              : activeHere
+              ? data.tipo === 'reloj'
+                ? 'Continuar'
+                : 'Continuar oración'
+              : data.tipo === 'reloj'
+              ? 'Escuchar esta hora'
+              : 'Escuchar oración'
+          }</span>
+        </button>
+      </div>
+      ${renderReaderIntentionsBar()}
     </header>
   `;
 }
 
+function getAudioContextFor(data) {
+  if (!data) return {};
+  if (data.tipo === 'corona') {
+    const varianteId = state.showVariants
+      ? state.varianteActiva[data.id] || data.variantes[0].id
+      : data.variantes[0].id;
+    const beadKey = `${data.id}_${varianteId}`;
+    return { varianteId, diaActivo: state.diaActivo, beadMap: getBeadMap(beadKey) };
+  }
+  if (data.tipo === 'grados') {
+    const varianteId = state.showVariants
+      ? state.varianteActiva[data.id] || data.variantes[0].id
+      : data.variantes[0].id;
+    return { varianteId };
+  }
+  if (data.tipo === 'viacrucis') {
+    return { vcPaso: state.vcPaso, beadMap: getBeadMap(data.id) };
+  }
+  if (data.tipo === 'palabras') {
+    return { beadMap: getBeadMap(data.id) };
+  }
+  if (data.tipo === 'reloj') {
+    return { relojHour: state.relojPreviewHour !== null ? state.relojPreviewHour : new Date().getHours() };
+  }
+  return {};
+}
+
 function bindReaderFav(id) {
   const btn = document.getElementById('reader-fav-btn');
-  if (!btn) return;
-  btn.addEventListener('click', () => {
-    toggleFavorito(id);
-    const isFav = state.favoritos.has(id);
-    btn.classList.toggle('is-fav', isFav);
-    btn.innerHTML = `<span>${isFav ? '★' : '☆'}</span><span>${isFav ? 'Guardada' : 'Guardar'}</span>`;
+  if (btn) {
+    btn.addEventListener('click', () => {
+      toggleFavorito(id);
+      const isFav = state.favoritos.has(id);
+      btn.classList.toggle('is-fav', isFav);
+      btn.innerHTML = `<span>${isFav ? '★' : '☆'}</span><span>${isFav ? 'Guardada' : 'Guardar'}</span>`;
+    });
+  }
+
+  const listenBtn = document.getElementById('reader-listen-btn');
+  if (listenBtn) {
+    listenBtn.addEventListener('click', () => {
+      vibrate(14);
+      const data = state.cacheDevociones.get(id) || (id === 'reloj-pasion' ? state.relojData : null);
+      if (!data) return;
+      if (audioCtrl.isActive() && audioCtrl.getDevocionId() === id) {
+        audioCtrl.togglePlayPause();
+      } else {
+        audioCtrl.start(data, getAudioContextFor(data));
+      }
+    });
+  }
+
+  bindReaderIntentionsEvents();
+}
+
+function bindReaderIntentionsEvents() {
+  const bar = document.getElementById('reader-intentions-bar');
+  if (!bar) return;
+
+  const rerenderBar = () => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = renderReaderIntentionsBar().trim();
+    const nextBar = tmp.firstElementChild;
+    if (nextBar) {
+      bar.replaceWith(nextBar);
+      bindReaderIntentionsEvents();
+    }
+  };
+
+  bar.querySelector('#reader-intentions-toggle')?.addEventListener('click', () => {
+    state.readerIntentionsOpen = !state.readerIntentionsOpen;
+    vibrate(10);
+    rerenderBar();
+  });
+
+  bar.querySelector('#reader-offer-all-btn')?.addEventListener('click', () => {
+    offerAllActiveIntentionsToday();
+    vibrate([16, 60, 22]);
+    rerenderBar();
+  });
+
+  bar.querySelector('#reader-open-notebook-btn')?.addEventListener('click', () => {
+    state.favoritosTab = 'intenciones';
+    vibrate(10);
+    navegar('#intenciones');
   });
 }
 
+// ---------------- Controlador de reproducción sonora dinámica ----------------
+
+function updateAudioDockUI(st) {
+  const dock = document.getElementById('audio-dock');
+  if (!dock) return;
+
+  dock.hidden = !st.active;
+  dock.setAttribute('aria-hidden', String(!st.active));
+  document.body.classList.toggle('has-audio-dock', Boolean(st.active));
+  document.body.classList.toggle('audio-guided-lock', Boolean(st.active && st.locked));
+
+  if (st.active) {
+    const pct = st.totalSteps ? Math.round(((st.stepIdx + 1) / st.totalSteps) * 100) : 0;
+    document.getElementById('audio-dock-fill').style.width = `${pct}%`;
+    document.getElementById('audio-dock-mode').textContent =
+      st.devocionTitle || 'Escuchando';
+    document.getElementById('audio-dock-count').textContent = `${st.stepIdx + 1} / ${st.totalSteps}`;
+    document.getElementById('audio-dock-label').textContent = st.completed
+      ? st.devocionTipo === 'diario'
+        ? 'Lectura concluida · cerrando en un momento…'
+        : 'Oración concluida · Amén'
+      : st.currentStep?.label || st.devocionTitle || 'Oración guiada';
+    document.getElementById('audio-btn-toggle').textContent = st.playing ? '❚❚' : '▶';
+  }
+
+  // Sincronizar opciones de audio dentro del menú de Ajustes (A)
+  document.querySelectorAll('[data-set-audio-rate]').forEach((btn) => {
+    btn.classList.toggle('active', Math.abs(Number(btn.dataset.setAudioRate) - st.rate) < 0.05);
+  });
+  document.querySelectorAll('[data-set-audio-ambient]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.setAudioAmbient === st.ambient);
+  });
+  const chimeSetting = document.getElementById('toggle-audio-chime');
+  if (chimeSetting) chimeSetting.checked = Boolean(st.chime);
+  const lockSetting = document.getElementById('toggle-audio-lock');
+  if (lockSetting) lockSetting.checked = Boolean(st.locked);
+
+  const listenBtn = document.getElementById('reader-listen-btn');
+  const currentTargetId =
+    state.vista === 'diario' && state.diarioActivoId
+      ? `diario-${state.diarioActivoId}`
+      : state.devocionActual;
+  if (listenBtn && st.devocionId === currentTargetId) {
+    const isDiario = state.vista === 'diario';
+    const isReloj = state.vista === 'devocion' && state.devocionActual === 'reloj-pasion';
+    const icon = document.getElementById('reader-listen-icon');
+    const txt = document.getElementById('reader-listen-text');
+    listenBtn.classList.toggle('is-playing', Boolean(st.active && st.playing));
+    if (icon) icon.textContent = st.active && st.playing ? '❚❚' : '▶';
+    if (txt) {
+      txt.textContent = st.active
+        ? st.playing
+          ? isDiario
+            ? 'Pausar lectura'
+            : isReloj
+            ? 'Pausar'
+            : 'Pausar oración'
+          : isDiario
+          ? 'Continuar lectura'
+          : isReloj
+          ? 'Continuar'
+          : 'Continuar oración'
+        : isDiario
+        ? 'Escuchar jornada'
+        : isReloj
+        ? 'Escuchar esta hora'
+        : 'Escuchar oración';
+    }
+  }
+}
+
+const audioCtrl = createAudioController({
+  onStateChange: updateAudioDockUI,
+
+  onBeadSet(step, done, { silent = false } = {}) {
+    const data = state.cacheDevociones.get(state.devocionActual);
+    if (!data || data.tipo !== 'corona') return;
+    const varId = state.showVariants
+      ? state.varianteActiva[data.id] || data.variantes[0].id
+      : data.variantes[0].id;
+    const variante = data.variantes.find((v) => v.id === varId) || data.variantes[0];
+    const beadKey = `${data.id}_${variante.id}`;
+    const beadMap = getBeadMap(beadKey);
+
+    if (done) {
+      beadMap[step.beadId] = true;
+    } else {
+      delete beadMap[step.beadId];
+    }
+
+    const allBeadIds = [];
+    variante.misterios.forEach((_, idx) => {
+      buildBeadListForMystery(data.cuentasPorMisterio, idx).forEach((b) => allBeadIds.push(b.id));
+    });
+    const cierreAm = data.cuentasPorMisterio.cierreAvemarias || 0;
+    for (let i = 1; i <= cierreAm; i++) allBeadIds.push(`cierre_am${i}`);
+
+    const coronaComplete = allBeadIds.length > 0 && allBeadIds.every((id) => beadMap[id]);
+    saveBeadMap(beadKey, beadMap, { complete: coronaComplete });
+
+    if (done) {
+      if (step.revealStanzaAfter) {
+        state.stanzaRevealIdx = step.mysteryIdx;
+        if (!silent) vibrate([18, 70, 28]);
+      } else if (step.isCierreBead && cierreAm > 0) {
+        const cierreDone = Array.from({ length: cierreAm }, (_, i) => `cierre_am${i + 1}`).every((k) => beadMap[k]);
+        if (cierreDone) {
+          state.cierreDoneReveal = true;
+          if (!silent) vibrate([20, 70, 32]);
+        } else if (!silent) {
+          vibrate(14);
+        }
+      } else if (!silent) {
+        vibrate(14);
+      }
+    } else {
+      if (step.revealStanzaAfter && state.stanzaRevealIdx === step.mysteryIdx) {
+        state.stanzaRevealIdx = null;
+      }
+      if (step.isCierreBead) {
+        state.cierreDoneReveal = false;
+      }
+    }
+    renderCoronaView(data);
+    audioCtrl.reapplyHighlight();
+  },
+
+  onEnsureViacrucisPaso(paso) {
+    const data = state.cacheDevociones.get('viacrucis');
+    if (!data) return;
+    if (state.vcVistaGrid || state.vcPaso !== paso) {
+      state.vcVistaGrid = false;
+      state.vcPaso = paso;
+      renderViacrucisView(data);
+    }
+  },
+
+  onVcBeadSet(step, done, { silent = false } = {}) {
+    const data = state.cacheDevociones.get('viacrucis');
+    if (!data) return;
+    const beadMap = getBeadMap(data.id);
+    if (done) beadMap[step.vcBeadId] = true;
+    else delete beadMap[step.vcBeadId];
+
+    const vcComplete = data.estaciones.every((e) =>
+      Boolean(beadMap[`e${e.numero}_pn`] && beadMap[`e${e.numero}_am`] && beadMap[`e${e.numero}_gl`])
+    );
+    saveBeadMap(data.id, beadMap, { complete: vcComplete });
+    if (done && !silent) vibrate(14);
+    renderViacrucisView(data);
+    audioCtrl.reapplyHighlight();
+  },
+
+  onPalabraSet(idx, done, { silent = false } = {}) {
+    const data = state.cacheDevociones.get('siete-palabras');
+    if (!data) return;
+    const beadMap = getBeadMap(data.id);
+    if (done) beadMap[`p${idx}`] = true;
+    else delete beadMap[`p${idx}`];
+
+    const wordsComplete = data.palabras.every((_, i) => Boolean(beadMap[`p${i}`]));
+    saveBeadMap(data.id, beadMap, { complete: wordsComplete });
+    state.stanzaRevealIdx = done ? idx : state.stanzaRevealIdx === idx ? null : state.stanzaRevealIdx;
+    if (done && !silent) vibrate([16, 60, 24]);
+    renderPalabrasView(data);
+    audioCtrl.reapplyHighlight();
+  },
+
+  onEnsureReveal({ mysteryIdx, palabraIdx, cierre } = {}) {
+    const data = state.cacheDevociones.get(state.devocionActual);
+    if (!data) return;
+    if (typeof mysteryIdx === 'number' && data.tipo === 'corona') {
+      if (state.stanzaRevealIdx !== mysteryIdx) {
+        state.stanzaRevealIdx = mysteryIdx;
+        renderCoronaView(data);
+      }
+    } else if (cierre && data.tipo === 'corona') {
+      if (!state.cierreDoneReveal) {
+        state.cierreDoneReveal = true;
+        renderCoronaView(data);
+      }
+    } else if (typeof palabraIdx === 'number' && data.tipo === 'palabras') {
+      if (state.stanzaRevealIdx !== palabraIdx) {
+        state.stanzaRevealIdx = palabraIdx;
+        renderPalabrasView(data);
+      }
+    }
+  },
+
+  onClearReveal() {
+    state.stanzaRevealIdx = null;
+    const data = state.cacheDevociones.get(state.devocionActual);
+    if (!data) return;
+    if (data.tipo === 'corona') renderCoronaView(data);
+    else if (data.tipo === 'palabras') renderPalabrasView(data);
+    audioCtrl.reapplyHighlight();
+  },
+
+  onDiarioComplete(entryId) {
+    if (!entryId) return;
+    if (!state.diarioLeidas.has(entryId)) {
+      state.diarioLeidas.add(entryId);
+      saveDiarioLeidas();
+    }
+    const btn = document.getElementById('diario-toggle-read');
+    if (btn) {
+      btn.classList.add('is-read');
+      btn.textContent = '✓ Jornada marcada como leída';
+    }
+  },
+
+  onPlaybackComplete({ tipo } = {}) {
+    if (state.vista === 'devocion' && state.devocionActual) {
+      const data = state.cacheDevociones.get(state.devocionActual);
+      if (data) {
+        if (tipo === 'corona' || data.tipo === 'corona') {
+          const varId = state.showVariants
+            ? state.varianteActiva[data.id] || data.variantes[0].id
+            : data.variantes[0].id;
+          const variante = data.variantes.find((v) => v.id === varId) || data.variantes[0];
+          const beadKey = `${data.id}_${variante.id}`;
+          saveBeadMap(beadKey, {}, { complete: false });
+          state.stanzaRevealIdx = null;
+          state.cierreDoneReveal = false;
+          renderCoronaView(data);
+        } else if (tipo === 'viacrucis' || data.tipo === 'viacrucis') {
+          saveBeadMap(data.id, {}, { complete: false });
+          state.vcPaso = 0;
+          state.vcVistaGrid = false;
+          renderViacrucisView(data);
+        } else if (tipo === 'palabras' || data.tipo === 'palabras') {
+          saveBeadMap(data.id, {}, { complete: false });
+          state.stanzaRevealIdx = null;
+          renderPalabrasView(data);
+        } else if (tipo === 'reloj' || data.tipo === 'reloj') {
+          state.relojPreviewHour = null;
+          renderRelojView(data);
+        }
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+});
+
 // ---------------- Renderizador: Reloj de la Pasión ----------------
+
+function getRelojBgForHour(hora) {
+  if (hora === 19 || hora === 20) return './imagenes/reloj/reloj-cena.webp';
+  if (hora >= 21 && hora <= 23) return './imagenes/reloj/reloj-getsemani.webp';
+  if (hora >= 0 && hora <= 5) return './imagenes/reloj/reloj-prision.webp';
+  if (hora >= 6 && hora <= 10) return './imagenes/reloj/reloj-pretorio.webp';
+  if (hora >= 11 && hora <= 16) return './imagenes/reloj/reloj-calvario.webp';
+  return './imagenes/reloj/reloj-sepulcro.webp';
+}
 
 function renderRelojView(data) {
   checkHourlyExpiration();
@@ -1105,8 +3161,13 @@ function renderRelojView(data) {
   const isNona = lit === 'hora-nona';
   const isViernes = lit === 'viernes';
   const h = now.getHours();
-  const current = data.horas.find((x) => x.hora === h) || data.horas[0];
-  const relojTexto = `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const shownHour = state.relojPreviewHour !== null ? state.relojPreviewHour : h;
+  const isPreview = state.relojPreviewHour !== null && state.relojPreviewHour !== h;
+  const shown = data.horas.find((x) => x.hora === shownHour) || data.horas[0];
+  const relojTexto = isPreview
+    ? shown.etiqueta
+    : `${String(h).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const heroBg = getRelojBgForHour(shown.hora);
 
   const noche = data.horas.filter((x) => x.periodo === 'noche');
   const dia = data.horas.filter((x) => x.periodo === 'dia');
@@ -1115,7 +3176,7 @@ function renderRelojView(data) {
     list
       .map(
         (x) => `
-      <div class="hour-row ${x.hora === h ? 'is-now' : ''}" ${x.hora === h ? 'id="current-hour-row"' : ''}>
+      <div class="hour-row ${x.hora === h ? 'is-now' : ''} ${isPreview && x.hora === shown.hora ? 'is-previewing' : ''}" data-hour-row="${x.hora}" ${x.hora === h ? 'id="current-hour-row"' : ''} role="button" tabindex="0" title="Toca para contemplar esta hora arriba">
         <span class="hour-time">${esc(x.etiqueta)}</span>
         <p class="hour-desc">
           ${esc(x.texto)}
@@ -1129,13 +3190,21 @@ function renderRelojView(data) {
   $root.innerHTML = `
     ${renderReaderHeader(data)}
 
-    <section class="clock-hero">
-      <div class="clock-now-pill">
-        <span class="live-dot"></span>
-        <span>${isNona ? '✝ Hora Nona · Viernes ' : isViernes ? 'Viernes de la Pasión · ' : 'Hora actual · '}${esc(relojTexto)}</span>
+    <section class="clock-hero" id="clock-hero">
+      <img class="clock-hero-bg" src="${esc(heroBg)}" alt="" aria-hidden="true" />
+      <div class="clock-hero-scrim" aria-hidden="true"></div>
+      <div class="clock-hero-content">
+        <div class="clock-now-pill">
+          <span>${
+            isPreview
+              ? `Hora ${esc(relojTexto)}`
+              : `${isNona ? '✝ Hora Nona · Viernes ' : isViernes ? 'Viernes de la Pasión · ' : 'Hora actual · '}${esc(relojTexto)}`
+          }</span>
+        </div>
+        <p class="clock-now-mystery">${esc(shown.texto)}</p>
+        <p class="clock-jaculatoria">${esc(data.jaculatoriaSugerida)}</p>
+        ${isPreview ? '<button class="clock-back-now-btn" id="clock-back-now">↺ Volver a la hora actual</button>' : ''}
       </div>
-      <p class="clock-now-mystery">${esc(current.texto)}</p>
-      <p class="clock-jaculatoria">${esc(data.jaculatoriaSugerida)}</p>
     </section>
 
     <div style="display:flex;justify-content:flex-end;margin:-6px 0 12px;">
@@ -1190,7 +3259,7 @@ function renderRelojView(data) {
       }
 
       <p class="hourly-notify-note">
-        <strong>Nota:</strong> al activarse dura por defecto <strong>24 horas</strong> para evitar molestias si se toca por error. En navegador avisa mientras la app esté abierta; con la pantalla apagada funcionará al empaquetar la versión Android (APK).
+        Al activarse dura por defecto <strong>24 horas</strong> para evitar molestias si se tocó por error.
       </p>
     </div>
 
@@ -1272,6 +3341,29 @@ function renderRelojView(data) {
       renderRelojView(data);
     });
   }
+
+  document.getElementById('clock-back-now')?.addEventListener('click', () => {
+    state.relojPreviewHour = null;
+    vibrate(10);
+    renderRelojView(data);
+  });
+
+  $root.querySelectorAll('[data-hour-row]').forEach((row) => {
+    const selectHour = () => {
+      const hr = Number(row.dataset.hourRow);
+      state.relojPreviewHour = hr === new Date().getHours() ? null : hr;
+      vibrate(10);
+      renderRelojView(data);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    row.addEventListener('click', selectHour);
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectHour();
+      }
+    });
+  });
 
   document.getElementById('reloj-guide-btn')?.addEventListener('click', () => startSectionTour('reloj'));
   maybeAutoSectionTour('reloj');
@@ -1505,7 +3597,7 @@ function renderCoronaView(data) {
     : '';
 
   $root.innerHTML = `
-    ${renderReaderHeader(data)}
+    ${renderReaderHeader(data, { varianteId: variante.id })}
     ${variantTabs}
     ${dayTabs}
     ${variante.nota ? `<div class="note-box">${esc(variante.nota)}</div>` : ''}
@@ -1539,6 +3631,7 @@ function renderCoronaView(data) {
 
   $root.querySelectorAll('[data-select-var]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (audioCtrl.isActive()) audioCtrl.stop();
       state.varianteActiva[data.id] = btn.dataset.selectVar;
       renderCoronaView(data);
     });
@@ -1546,6 +3639,7 @@ function renderCoronaView(data) {
 
   $root.querySelectorAll('[data-select-day]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (audioCtrl.isActive()) audioCtrl.stop();
       state.diaActivo = btn.dataset.selectDay;
       renderCoronaView(data);
     });
@@ -1714,7 +3808,7 @@ function renderViacrucisView(data) {
     `;
   } else if (state.vcPaso === 0) {
     bodyHtml = `
-      <article class="prayer-block">
+      <article class="prayer-block" id="vc-intro-block">
         <div class="block-kicker">Preparación</div>
         <h3 class="block-title">${esc(data.oracionInicial.titulo)}</h3>
         <p class="prayer-text">${esc(data.oracionInicial.texto)}</p>
@@ -1726,7 +3820,7 @@ function renderViacrucisView(data) {
     `;
   } else if (state.vcPaso === 15) {
     bodyHtml = `
-      <article class="prayer-block">
+      <article class="prayer-block" id="vc-final-block">
         <div class="block-kicker">Conclusión</div>
         <h3 class="block-title">${esc(data.oracionFinal.titulo)}</h3>
         <p class="prayer-text">${esc(data.oracionFinal.texto)}</p>
@@ -1758,7 +3852,7 @@ function renderViacrucisView(data) {
         <span class="vc-mosaic-zoom">Ampliar ⤢</span>
       </figure>
 
-      <article class="prayer-block ${allDone ? 'is-complete' : ''}">
+      <article class="prayer-block ${allDone ? 'is-complete' : ''}" id="vc-station-block">
         <div class="block-kicker">${esc(est.romano)} Estación</div>
         <h3 class="block-title">${esc(est.titulo)}</h3>
 
@@ -1766,15 +3860,17 @@ function renderViacrucisView(data) {
           .map((l) => `<div class="vr-row"><span class="vr-rol">${esc(l.rol)}</span><span>${esc(l.texto)}</span></div>`)
           .join('')}
 
-        ${
-          est.lectura
-            ? `<div class="scripture-box" style="margin-top:11px;">${esc(est.lectura)} ${est.cita ? `<span class="scripture-ref">(${esc(est.cita)})</span>` : ''}</div>`
-            : ''
-        }
+        <div id="vc-med-wrap">
+          ${
+            est.lectura
+              ? `<div class="scripture-box" style="margin-top:11px;">${esc(est.lectura)} ${est.cita ? `<span class="scripture-ref">(${esc(est.cita)})</span>` : ''}</div>`
+              : ''
+          }
 
-        ${est.silencio ? `<span class="silence-tag">Breve silencio de adoración</span>` : ''}
-        ${est.meditacion ? `<p class="prayer-text">${esc(est.meditacion)}</p>` : ''}
-        ${est.oracion ? `<p class="prayer-text" style="margin-top:10px;"><em>${esc(est.oracion)}</em></p>` : ''}
+          ${est.silencio ? `<span class="silence-tag">Breve silencio de adoración</span>` : ''}
+          ${est.meditacion ? `<p class="prayer-text">${esc(est.meditacion)}</p>` : ''}
+          ${est.oracion ? `<p class="prayer-text" style="margin-top:10px;"><em>${esc(est.oracion)}</em></p>` : ''}
+        </div>
 
         <p class="rubric-line">${esc(data.rubricaEstacion)}</p>
 
@@ -1811,8 +3907,9 @@ function renderViacrucisView(data) {
 
     <div class="vc-top-controls">
       <span class="progress-label">Estaciones rezadas: ${completedStations}/${totalEst}</span>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
         <button class="mini-guide-btn" id="vc-toggle-grid">${state.vcVistaGrid ? 'Paso a paso' : 'Ver las 14'}</button>
+        <button class="mini-guide-btn" id="vc-guide-btn" title="Ver guía interactiva">? Guía</button>
         <button class="reset-btn" id="vc-reset">Reiniciar</button>
       </div>
     </div>
@@ -1907,6 +4004,12 @@ function renderViacrucisView(data) {
       }
     });
   }
+
+  document.getElementById('vc-guide-btn')?.addEventListener('click', () => {
+    vibrate(12);
+    startSectionTour('viacrucis');
+  });
+  maybeAutoSectionTour('viacrucis');
 }
 
 // ---------------- Renderizador: Grados de la Pasión ----------------
@@ -1930,15 +4033,15 @@ function renderGradosView(data) {
       : '';
 
   $root.innerHTML = `
-    ${renderReaderHeader(data)}
+    ${renderReaderHeader(data, { varianteId: variante.id })}
     ${variantTabs}
 
     ${variante.nota ? `<div class="note-box">${esc(variante.nota)}</div>` : ''}
 
     ${variante.items
       .map(
-        (item) => `
-      <article class="grado-item">
+        (item, idx) => `
+      <article class="grado-item" id="grado-${idx}">
         <div class="grado-num">${esc(item.num)}</div>
         ${
           item.versos
@@ -1953,7 +4056,7 @@ function renderGradosView(data) {
 
     ${
       variante.oracionFinal
-        ? `<article class="prayer-block">
+        ? `<article class="prayer-block" id="grados-cierre">
             <div class="block-kicker">Conclusión</div>
             <h3 class="block-title">${esc(variante.oracionFinal.titulo)}</h3>
             <p class="prayer-text">${esc(variante.oracionFinal.texto)}</p>
@@ -1978,6 +4081,7 @@ function renderGradosView(data) {
 
   $root.querySelectorAll('[data-select-var]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      if (audioCtrl.isActive()) audioCtrl.stop();
       state.varianteActiva[data.id] = btn.dataset.selectVar;
       renderGradosView(data);
     });
@@ -1999,7 +4103,7 @@ function renderPalabrasView(data) {
       <button class="mini-guide-btn" id="palabras-guide-btn">✦ Cómo rezar las 7 Palabras</button>
     </div>
 
-    <article class="prayer-block">
+    <article class="prayer-block" id="palabras-inicio">
       <div class="block-kicker">Oración inicial</div>
       <p class="prayer-text">${esc(data.oracionInicial)}</p>
       <div class="stanza">
@@ -2011,14 +4115,15 @@ function renderPalabrasView(data) {
     ${data.palabras
       .map((p, idx) => {
         const isDone = Boolean(beadMap[`p${idx}`]);
-        const showInvoc = isDone && state.stanzaRevealIdx === idx;
+        const isDemoReveal = idx === 0 && !isDone && state.tourDemoWordReveal;
+        const showInvoc = (isDone && state.stanzaRevealIdx === idx) || isDemoReveal;
         const nextLabel =
           idx < data.palabras.length - 1
             ? `Continuar · ${data.palabras[idx + 1].numero} ↓`
             : 'Ir a la Oración conclusiva ↓';
         return `
-        <article class="prayer-block ${isDone ? 'is-complete' : ''}" id="palabra-${idx}">
-          <div class="block-kicker">${esc(p.numero)} · ${esc(p.cita)}</div>
+        <article class="prayer-block ${isDone ? 'is-complete' : ''} ${isDemoReveal ? 'is-sample' : ''}" id="palabra-${idx}">
+          <div class="block-kicker">${esc(p.numero)} · ${esc(p.cita)}${isDemoReveal ? ' <span class="intention-sample-badge" style="margin-left:6px;">Ejemplo</span>' : ''}</div>
           <div class="scripture-box">${esc(p.texto)}</div>
           <p class="rubric-line">${esc(data.rubricaPalabra)}</p>
           <div class="bead-tray">
@@ -2101,7 +4206,7 @@ function renderPalabrasView(data) {
 
 function renderLetaniaView(data) {
   const aperturaHtml = data.apertura
-    ? `<article class="prayer-block">
+    ? `<article class="prayer-block" id="litany-apertura">
         <div class="block-kicker">Invocación inicial</div>
         ${data.apertura.map((l) => `<p class="prayer-text" style="margin:3px 0;">${esc(l)}</p>`).join('')}
       </article>`
@@ -2109,14 +4214,14 @@ function renderLetaniaView(data) {
 
   const bloquesHtml = data.bloques
     .map(
-      (b) => `
+      (b, bIdx) => `
       <article class="prayer-block">
         <div class="block-kicker">Respuesta: ${esc(b.respuesta)}</div>
         <div class="litany-table">
           ${b.lineas
             .map(
-              (linea) => `
-            <div class="litany-row">
+              (linea, lIdx) => `
+            <div class="litany-row" id="litany-row-${bIdx}-${lIdx}">
               <span>${esc(linea)},</span>
               <span class="litany-resp">${esc(b.respuesta)}</span>
             </div>
@@ -2130,7 +4235,7 @@ function renderLetaniaView(data) {
     .join('');
 
   const corderoHtml = data.cordero
-    ? `<article class="prayer-block">
+    ? `<article class="prayer-block" id="litany-cordero">
         <div class="litany-table">
           ${data.cordero
             .map(
@@ -2147,7 +4252,7 @@ function renderLetaniaView(data) {
     : '';
 
   const antifonaHtml = data.antifona
-    ? `<article class="prayer-block">
+    ? `<article class="prayer-block" id="litany-antifona">
         ${data.antifona
           .map((line) => `<div class="vr-row"><span class="vr-rol">${esc(line.rol)}</span><span>${esc(line.texto)}</span></div>`)
           .join('')}
@@ -2155,7 +4260,7 @@ function renderLetaniaView(data) {
     : '';
 
   const oracionHtml = data.oracionFinal
-    ? `<article class="prayer-block">
+    ? `<article class="prayer-block" id="litany-cierre">
         <div class="block-kicker">${esc(data.oracionFinal.titulo)}</div>
         ${data.oracionFinal.parrafos.map((p) => `<p class="prayer-text">${esc(p)}</p>`).join('')}
         ${data.despedida ? `<p class="rubric-line" style="margin-top:12px;"><strong>Despedida:</strong> ${esc(data.despedida)}</p>` : ''}
@@ -2186,7 +4291,7 @@ function renderPoemaView(data) {
     <article class="poem-card">
       ${data.estrofas
         .map(
-          (est) => `<p class="poem-stanza">${est.map((v) => esc(v)).join('<br/>')}</p>`
+          (est, idx) => `<p class="poem-stanza" id="poem-stanza-${idx}">${est.map((v) => esc(v)).join('<br/>')}</p>`
         )
         .join('')}
     </article>
@@ -2210,6 +4315,7 @@ function openSheet(id) {
 }
 
 function closeSheet(id) {
+  if (id === 'quote-sheet') stopQuoteAudio();
   const el = document.getElementById(id);
   if (!el) return;
   el.hidden = true;
@@ -2223,8 +4329,14 @@ const TOUR_CATALOG = {
     {
       view: 'inicio',
       selector: '#cover-quote-card',
-      title: 'El Signo Pasionista y San Pablo de la Cruz',
-      body: 'Toca el Emblema Pasionista de la izquierda para descubrir el significado de cada parte de nuestro escudo, toca la frase para leer el contexto de la carta, o pulsa ↻ para cambiar rápido.',
+      title: 'El Signo Pasionista y el día de hoy',
+      body: 'Toca el Emblema de la izquierda para descubrir el Signo Pasionista, o toca la tarjeta para leer y escuchar la carta de San Pablo de la Cruz. En fiestas de santos o durante el Diario Espiritual la portada cambia automáticamente para celebrar el día.',
+    },
+    {
+      view: 'inicio',
+      selector: '#daily-prayer-card',
+      title: 'Tu oración de hoy',
+      body: 'Cada día de la semana te sugiere una devoción pasionista distinta para empezar a rezar o escuchar al instante. Debajo puedes desplegar «Todas las devociones» cuando gustes.',
     },
     {
       view: 'inicio',
@@ -2241,20 +4353,14 @@ const TOUR_CATALOG = {
     {
       view: 'inicio',
       selector: '#btn-settings',
-      title: 'Papel, letra y ajustes de rezo',
-      body: 'Elige entre Marfil, Breviario (sepia) o Vigilia (oscuro), ajusta el tamaño de letra, mantén la pantalla encendida o activa otras modalidades de rezo además de las tradicionales.',
-    },
-    {
-      view: 'inicio',
-      selector: '[data-open-devocion="cinco-llagas"]',
-      title: 'Coronas con cuentas del rosario pasionista',
-      body: 'Dentro de las Cinco Llagas y los Siete Dolores encontrarás las cuentas de madera negra y medallas de nuestro hábito, con vibración suave y paso automático al siguiente misterio.',
+      title: 'Lectura, audio y oración diaria',
+      body: 'Elige papel y tamaño de letra, ajusta la velocidad de la voz, el fondo sonoro o la campanilla, fija tu devoción diaria preferida o activa un recordatorio diario.',
     },
     {
       view: 'inicio',
       selector: '.bottom-nav [data-nav="inicio"]',
       title: 'Barra inferior · Inicio',
-      body: 'Desde esta barra te mueves por todo el devocionario. «Inicio» te regresa siempre a la portada con el buscador y la lista completa de devociones.',
+      body: 'Desde esta barra te mueves por todo el devocionario. «Inicio» te regresa siempre a tu oración de hoy, el acceso a tu cuaderno de intenciones y la lista completa de devociones.',
     },
     {
       view: 'reloj',
@@ -2265,17 +4371,22 @@ const TOUR_CATALOG = {
     {
       view: 'favoritos',
       selector: '.bottom-nav [data-nav="favoritos"]',
-      title: 'Barra inferior · Guardadas',
-      body: 'Toca la estrella ☆ en tus devociones favoritas para tenerlas reunidas aquí y abrirlas en un toque.',
+      title: 'Barra inferior · Guardadas e Intenciones',
+      body: 'Aquí tienes tus devociones favoritas con estrella ☆ y tu cuaderno privado de intenciones (solo en tu teléfono, nunca se comparte con nadie).',
     },
     {
-      view: 'fuentes',
-      selector: '.bottom-nav [data-nav="fuentes"]',
-      title: 'Barra inferior · Fuentes y créditos',
-      body: 'Consulta las fuentes impresas, nuestra comunidad, el Signo Pasionista y vuelve a ver esta guía cuando gustes. Al cerrar, regresarás al Inicio.',
+      view: 'comunidad',
+      selector: '.bottom-nav [data-nav="comunidad"]',
+      title: 'Barra inferior · Comunidad e Iglesia',
+      body: 'Explora nuestro Carisma (Diario Espiritual, Santos Pasionistas y el Signo), la Provincia de Cristo Rey, vocaciones, la comunión con la Santa Sede y las fuentes. Al cerrar, regresarás al Inicio.',
     },
   ],
   corona: [
+    {
+      selector: '#reader-listen-btn',
+      title: 'Reza leyendo o escuchando',
+      body: 'Toca «Escuchar oración» si deseas seguir la corona guiada en audio: las cuentas y misterios avanzan solos al ritmo de la oración.',
+    },
     {
       selector: '.segmented',
       title: 'Modalidades de rezo activadas',
@@ -2288,21 +4399,50 @@ const TOUR_CATALOG = {
     },
     {
       selector: '.progress-strip',
-      title: 'Avance guardado sin conexión',
-      body: 'Tus cuentas quedan guardadas en tu dispositivo aunque cierres la app. Toca «Reiniciar» para volver a empezar o «? Guía» para ver estos consejos cuando gustes.',
+      title: 'Tu avance se guarda automáticamente',
+      body: 'Tus cuentas se guardan en este teléfono y se reinician automáticamente al empezar un nuevo día. En Ajustes (A) puedes activar el reinicio inteligente si prefieres conservar una oración a medias hasta mañana.',
     },
     {
       selector: '.bead-tray[data-tray="0"]',
       title: 'Cuentas de nuestro rosario pasionista',
-      body: 'Las cuentas de madera negra y las medallas ovaladas evocan el rosario de nuestro hábito. Toca cada cuenta o pulsa «+ Cuenta» con el pulgar: vibrará suavemente en cada cuenta —y un poco más en las medallas— y al terminar un misterio avanzará solo al siguiente.',
+      body: 'Así se iluminan las cuentas al avanzar (si llevas cero, te mostramos dos de ejemplo). Toca cada cuenta o pulsa «+ Cuenta» con el pulgar: vibrará suavemente y al terminar un misterio revelará la estrofa final.',
       tryVibration: true,
     },
   ],
   reloj: [
     {
-      selector: '.clock-hero',
+      selector: '#clock-hero',
       title: 'Acompañar a Jesús en esta hora',
-      body: 'Esta tarjeta sigue la hora real de tu teléfono para recordarte qué vivía Jesús en este mismo momento de su Pasión.',
+      body: 'Esta tarjeta sigue la hora real de tu teléfono con el mosaico y el misterio que Jesús vivía en este mismo momento de su Pasión.',
+      onEnter: () => {
+        if (!state.relojData) return;
+        const orig = tourState.meta?.origRelojPreview ?? null;
+        if (state.relojPreviewHour !== orig) {
+          state.relojPreviewHour = orig;
+          renderRelojView(state.relojData);
+        }
+      },
+    },
+    {
+      selector: '#clock-hero',
+      title: 'Explora cualquier hora (ejemplo)',
+      body: 'Al tocar cualquier otra hora de la lista inferior, la tarjeta cambia para contemplarla con su mosaico —como este ejemplo temporal— y aparece «Volver a la hora actual» para regresar en un toque.',
+      onEnter: () => {
+        if (!state.relojData) return;
+        const nowH = new Date().getHours();
+        state.relojPreviewHour = nowH === 15 ? 21 : 15;
+        renderRelojView(state.relojData);
+      },
+    },
+    {
+      selector: '#reader-listen-btn',
+      title: 'Escucha el misterio de esta hora',
+      body: 'Pulsa «Escuchar esta hora» para oír únicamente el misterio de la hora mostrada junto con la jaculatoria y quedarte un instante en silencio.',
+      onEnter: () => {
+        if (!state.relojData) return;
+        state.relojPreviewHour = tourState.meta?.origRelojPreview ?? null;
+        renderRelojView(state.relojData);
+      },
     },
     {
       selector: '.hourly-notify-card',
@@ -2312,15 +4452,131 @@ const TOUR_CATALOG = {
     {
       selector: '#current-hour-row',
       title: 'Las 24 horas de noche y día',
-      body: 'Tu hora actual aparece marcada en rojo pasionista dentro de las Horas de la noche (19:00–06:00) y del día (07:00–18:00). Los viernes a las 15:00 (Hora Nona) se recuerda de manera especial la muerte del Señor.',
+      body: 'Tu hora actual aparece marcada en rojo dentro de las Horas de la noche (19:00–06:00) y del día (07:00–18:00). Los viernes a las 15:00 (Hora Nona) se recuerda de manera especial la muerte del Señor.',
+    },
+  ],
+  viacrucis: [
+    {
+      selector: '#vc-stepper',
+      title: 'Recorre las 14 Estaciones a tu ritmo',
+      body: 'Esta cinta superior te permite saltar a cualquier estación (I a XIV) o usar «Ver las 14» para ver el panorama completo. Si estabas en el Inicio, abrimos la I Estación como ejemplo temporal.',
+    },
+    {
+      selector: '#vc-open-lightbox',
+      title: 'Contempla y amplía cada mosaico',
+      body: 'Toca la imagen de cualquier estación para abrir el mosaico en pantalla grande y meditar con calma.',
+    },
+    {
+      selector: '#reader-listen-btn',
+      title: 'Escucha el Viacrucis completo',
+      body: 'Toca «Escuchar oración» para rezar el Viacrucis guiado: la aplicación pasa de una estación a otra, enfoca cada mosaico y marca tus cuentas automáticamente.',
+    },
+    {
+      selector: '.bead-tray',
+      title: 'Cuentas y jaculatoria en cada estación',
+      body: 'Marca el Padrenuestro, Avemaría y Gloria tocando las cuentas o «+ Cuenta» (te mostramos una cuenta iluminada como ejemplo). Al completar las tres, aparecerá la jaculatoria para pasar a la siguiente estación.',
+      tryVibration: true,
     },
   ],
   palabras: [
     {
-      selector: '[data-mark-word="0"]',
-      title: 'Avanza a tu ritmo en cada Palabra',
-      body: 'Al terminar de meditar cada Palabra de Jesús en la Cruz, toca este botón para marcarla: sentirás una vibración suave y la pantalla avanzará automáticamente a la siguiente.',
+      selector: '#reader-listen-btn',
+      title: 'Escucha o lee a tu propio ritmo',
+      body: 'Puedes pulsar «Escuchar oración» para meditar las Siete Palabras de Jesús en la Cruz guiado por voz, o avanzar manualmente una por una.',
+    },
+    {
+      selector: '#palabra-0',
+      title: 'Revela la invocación tras cada Palabra',
+      body: 'Al terminar las oraciones de cada Palabra, toca «Rezar invocación». Así se despliega la invocación y el botón «Continuar ↓» para avanzar suavemente (este ejemplo en la Primera Palabra se quitará al cerrar la guía).',
       tryVibration: true,
+    },
+    {
+      selector: '#palabras-cierre',
+      title: 'Oración conclusiva',
+      body: 'Al completar las Siete Palabras, concluyes aquí ante Jesús Crucificado. Tu avance queda solo en tu teléfono y se reinicia al nuevo día.',
+    },
+  ],
+  diario: [
+    {
+      selector: '#diario-progress-card',
+      title: 'Tu camino por los 40 días del retiro',
+      body: 'Aquí ves cuántas jornadas del Diario Espiritual de San Pablo de la Cruz llevas leídas. Tu avance se guarda automáticamente para que retomes justo donde quedaste.',
+    },
+    {
+      selector: '#diario-filter-row',
+      title: 'Filtra por mes o sigue el calendario',
+      body: 'Puedes filtrar por Noviembre, Diciembre o 1 de enero. Entre el 23 de noviembre y el 1 de enero, la jornada que coincide con la fecha de hoy se destaca automáticamente.',
+    },
+    {
+      selector: '.diario-row',
+      title: 'Lee o escucha cada jornada',
+      body: 'Toca cualquier jornada para leer el texto completo o escucharla en audio. Cuando termines, queda marcada con ✓ como en este ejemplo temporal.',
+    },
+    {
+      selector: '#diario-intro-details',
+      title: 'Contexto histórico del retiro',
+      body: 'Si deseas conocer cómo nació este manuscrito en 1720 en San Carlos de Castellazzo, toca esta tarjeta para desplegar la introducción.',
+    },
+  ],
+  signo: [
+    {
+      selector: '#signum-stage',
+      title: 'Toca directamente cualquier parte del escudo',
+      body: 'La Cruz, el Corazón, los Tres Clavos, las Palmas de olivo y laurel y la inscripción son interactivos: toca cualquiera en la imagen o en los botones inferiores.',
+    },
+    {
+      selector: '#signum-detail-card',
+      title: 'Descubre el sentido de cada símbolo',
+      body: 'Al tocar un elemento, la pantalla baja suavemente hasta aquí para mostrarte su significado espiritual y una cita de San Pablo de la Cruz.',
+    },
+  ],
+  guardadas: [
+    {
+      selector: '.favoritos-tabs',
+      title: 'Tus dos espacios personales',
+      body: 'Aquí tienes dos pestañas privadas solo en tu teléfono: «Devociones» para tus oraciones favoritas, e «Intenciones» para tu cuaderno personal.',
+    },
+    {
+      selector: '.devotion-card',
+      title: 'Tus devociones favoritas en un toque',
+      body: 'Cada vez que tocas la estrella ☆ en Inicio o dentro de una oración, aparece aquí para abrirla al instante. Si aún no guardas ninguna, este es un ejemplo que se quitará al terminar.',
+    },
+    {
+      selector: '.devotion-card [data-toggle-fav]',
+      title: 'Guarda o quita cuando gustes',
+      body: 'Toca la estrella ★ para quitar una devoción de esta lista, o marca otras desde Inicio. Tu lista se guarda solo en tu teléfono y no se comparte con nadie.',
+    },
+    {
+      selector: '#fav-go-intenciones',
+      title: 'Y tu cuaderno de intenciones',
+      body: 'Desde aquí o en la pestaña superior «Intenciones» puedes entrar a tu cuaderno privado para anotar por quién ofreces tu oración cada día.',
+    },
+  ],
+  intenciones: [
+    {
+      selector: '#intentions-intro',
+      title: 'Tu cuaderno es 100 % privado',
+      body: 'Todo lo que escribas aquí se queda guardado únicamente dentro de tu teléfono. No se sube a internet, no pide cuentas y no se comparte absolutamente con nadie.',
+    },
+    {
+      selector: '#intention-form',
+      title: 'Anota por quién ofreces tu oración',
+      body: 'Escribe aquí a una persona, familia o necesidad, añade una nota breve si gustas, elige una categoría y pulsa «Guardar en mi cuaderno».',
+    },
+    {
+      selector: '.intention-card',
+      title: 'Así se guarda cada intención',
+      body: 'Con los botones de cada tarjeta puedes marcarla como «Ofrecida hoy», fijarla arriba con ★, editarla, o pasarla a «Agradecidas» cuando Dios conceda la gracia.',
+    },
+    {
+      selector: '.intention-toolbar',
+      title: 'En oración y memoria de gratitud',
+      body: 'Alterna entre tus intenciones activas y tu memoria de «Agradecidas». Con «Ofrecer todas hoy» puedes poner todas juntas en el Corazón de Jesús en un solo toque.',
+    },
+    {
+      selector: '.favoritos-tabs',
+      title: 'Te acompañan al rezar',
+      body: 'Cuando guardes tus propias intenciones, aparecerá una franja discreta «En tu oración hoy» al inicio de cada devoción para tenerlas presentes mientras rezas. Si usamos un ejemplo para esta guía, se quitará automáticamente al cerrar.',
     },
   ],
 };
@@ -2330,6 +4586,8 @@ const tourState = {
   key: 'general',
   steps: [],
   step: 0,
+  cleanup: null,
+  meta: {},
 };
 
 function positionTourSpotlight() {
@@ -2377,13 +4635,14 @@ function showTourView(viewName) {
   } else if (viewName === 'favoritos') {
     if (state.vista !== 'favoritos') {
       state.vista = 'favoritos';
-      renderFavoritos();
+      renderFavoritos({ skipAutoTour: true });
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  } else if (viewName === 'fuentes') {
-    if (state.vista !== 'fuentes') {
-      state.vista = 'fuentes';
-      renderFuentes();
+  } else if (viewName === 'comunidad' || viewName === 'fuentes') {
+    if (state.vista !== 'comunidad') {
+      state.vista = 'comunidad';
+      state.comunidadTab = 'carisma';
+      renderComunidad();
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
   }
@@ -2397,6 +4656,9 @@ function renderTourStep() {
   }
   if (stepCfg.view) {
     showTourView(stepCfg.view);
+  }
+  if (typeof stepCfg.onEnter === 'function') {
+    stepCfg.onEnter();
   }
   const target = document.querySelector(stepCfg.selector);
 
@@ -2451,8 +4713,8 @@ function renderTourStep() {
 }
 
 function launchTourWithSteps(key, rawSteps) {
-  // Filtrar solo pasos cuyo elemento exista en la vista actual (o pasos que cambian a otra pestaña)
-  const validSteps = rawSteps.filter((s) => (s.view && s.view !== 'inicio') || document.querySelector(s.selector));
+  // Filtrar solo pasos cuyo elemento exista en la vista actual (o pasos que cambian de vista / ejecutan onEnter)
+  const validSteps = rawSteps.filter((s) => (s.view && s.view !== 'inicio') || s.onEnter || document.querySelector(s.selector));
   if (!validSteps.length) return;
 
   tourState.active = true;
@@ -2470,6 +4732,7 @@ function launchTourWithSteps(key, rawSteps) {
 async function startTour() {
   closeSheet('settings-sheet');
   closeSheet('prayers-sheet');
+  if (audioCtrl.isActive()) audioCtrl.stop();
 
   state.busqueda = '';
   if (state.vista !== 'inicio') {
@@ -2485,6 +4748,107 @@ async function startTour() {
 function startSectionTour(sectionKey) {
   const steps = TOUR_CATALOG[sectionKey];
   if (!steps) return;
+  tourState.cleanup = null;
+  tourState.meta = {};
+
+  if (sectionKey === 'guardadas') {
+    state.favoritosTab = 'devociones';
+    state.tourSampleFavId = state.favoritos.size === 0 ? 'cinco-llagas' : null;
+    renderFavoritos({ skipAutoTour: true });
+    tourState.cleanup = (fromRoute) => {
+      const hadSample = Boolean(state.tourSampleFavId);
+      state.tourSampleFavId = null;
+      if (!fromRoute && hadSample && state.vista === 'favoritos') {
+        renderFavoritos({ skipAutoTour: true });
+      }
+    };
+  } else if (sectionKey === 'intenciones') {
+    state.favoritosTab = 'intenciones';
+    state.intencionesFiltro = 'activas';
+    state.intencionEditingId = null;
+    state.intencionConfirmDeleteId = null;
+    ensureTourSampleIntention();
+    renderFavoritos({ skipAutoTour: true });
+    tourState.cleanup = (fromRoute) => {
+      const removed = clearTourSampleIntentions();
+      if (!fromRoute && removed && state.vista === 'favoritos') {
+        renderFavoritos({ skipAutoTour: true });
+      }
+    };
+  } else if (sectionKey === 'corona') {
+    const firstTray = document.querySelector('.bead-tray[data-tray="0"]');
+    if (firstTray && firstTray.querySelectorAll('.bead-btn.is-done').length === 0) {
+      const demoBeads = [...firstTray.querySelectorAll('.bead-btn')].slice(0, 2);
+      demoBeads.forEach((b) => b.classList.add('is-done', 'is-tour-demo'));
+      tourState.cleanup = () => {
+        document.querySelectorAll('.bead-btn.is-tour-demo').forEach((b) => {
+          b.classList.remove('is-done', 'is-tour-demo');
+        });
+      };
+    }
+  } else if (sectionKey === 'reloj') {
+    const origPreview = state.relojPreviewHour;
+    tourState.meta.origRelojPreview = origPreview;
+    tourState.cleanup = (fromRoute) => {
+      state.relojPreviewHour = origPreview;
+      if (!fromRoute && state.vista === 'devocion' && state.devocionActual === 'reloj-pasion' && state.relojData) {
+        renderRelojView(state.relojData);
+      }
+    };
+  } else if (sectionKey === 'viacrucis') {
+    const vcData = state.cacheDevociones.get('viacrucis');
+    const origPaso = state.vcPaso;
+    const origGrid = state.vcVistaGrid;
+    let changedView = false;
+    if (vcData && (state.vcPaso === 0 || state.vcVistaGrid)) {
+      state.vcPaso = 1;
+      state.vcVistaGrid = false;
+      changedView = true;
+      renderViacrucisView(vcData);
+    }
+    const vcTray = document.querySelector('.bead-tray');
+    if (vcTray && vcTray.querySelectorAll('.bead-btn.is-done').length === 0) {
+      const firstBead = vcTray.querySelector('.bead-btn');
+      if (firstBead) firstBead.classList.add('is-done', 'is-tour-demo');
+    }
+    tourState.cleanup = (fromRoute) => {
+      document.querySelectorAll('.bead-btn.is-tour-demo').forEach((b) => {
+        b.classList.remove('is-done', 'is-tour-demo');
+      });
+      if (changedView) {
+        state.vcPaso = origPaso;
+        state.vcVistaGrid = origGrid;
+        if (!fromRoute && state.vista === 'devocion' && state.devocionActual === 'viacrucis' && vcData) {
+          renderViacrucisView(vcData);
+        }
+      }
+    };
+  } else if (sectionKey === 'palabras') {
+    const palData = state.cacheDevociones.get('siete-palabras');
+    const origReveal = state.stanzaRevealIdx;
+    state.tourDemoWordReveal = true;
+    if (palData) renderPalabrasView(palData);
+    tourState.cleanup = (fromRoute) => {
+      state.tourDemoWordReveal = false;
+      state.stanzaRevealIdx = origReveal;
+      if (!fromRoute && state.vista === 'devocion' && state.devocionActual === 'siete-palabras' && palData) {
+        renderPalabrasView(palData);
+      }
+    };
+  } else if (sectionKey === 'diario') {
+    const origFiltro = state.diarioFiltro;
+    state.diarioFiltro = 'todos';
+    state.tourDemoDiarioId = state.diarioLeidas.size === 0 ? state.diarioData?.entradas?.[0]?.id || null : null;
+    renderDiarioView({ skipAutoTour: true });
+    tourState.cleanup = (fromRoute) => {
+      state.tourDemoDiarioId = null;
+      state.diarioFiltro = origFiltro;
+      if (!fromRoute && state.vista === 'diario' && !state.diarioActivoId) {
+        renderDiarioView({ skipAutoTour: true });
+      }
+    };
+  }
+
   launchTourWithSteps(sectionKey, steps);
 }
 
@@ -2506,13 +4870,26 @@ function maybeAutoSectionTour(sectionKey) {
 
 function endTour({ fromRoute = false } = {}) {
   const finishedKey = tourState.key || 'general';
+  const cleanupFn = tourState.cleanup;
   tourState.active = false;
+  tourState.cleanup = null;
+  tourState.meta = {};
   localStorage.setItem(STORAGE.tourPrefix + finishedKey, '1');
   const layer = document.getElementById('tour-layer');
   if (layer) {
     layer.hidden = true;
     layer.setAttribute('aria-hidden', 'true');
   }
+
+  if (typeof cleanupFn === 'function') {
+    cleanupFn(fromRoute);
+  }
+
+  // Salvaguarda final: nunca dejar presets temporales en memoria
+  clearTourSampleIntentions();
+  state.tourSampleFavId = null;
+  state.tourDemoWordReveal = false;
+  state.tourDemoDiarioId = null;
 
   if (!fromRoute) {
     if (finishedKey === 'general') {
@@ -2529,21 +4906,11 @@ function endTour({ fromRoute = false } = {}) {
 // ---------------- Registro de Service Worker (Offline) ----------------
 
 async function registerOfflineSW() {
-  if (!('serviceWorker' in navigator)) {
-    if ($offlineStatus) {
-      $offlineStatus.innerHTML = '<span class="status-dot" style="background:#B88322;"></span><span>Modo local activo</span>';
-    }
-    return;
-  }
+  if (!('serviceWorker' in navigator)) return;
   try {
     await navigator.serviceWorker.register('./sw.js');
-    if ($offlineStatus) {
-      $offlineStatus.innerHTML = '<span class="status-dot"></span><span>Listo para usarse 100% sin conexión</span>';
-    }
   } catch {
-    if ($offlineStatus) {
-      $offlineStatus.innerHTML = '<span class="status-dot" style="background:#B88322;"></span><span>Caché offline disponible al servir por HTTP/HTTPS</span>';
-    }
+    // Registro silencioso en segundo plano
   }
 }
 
@@ -2745,7 +5112,18 @@ async function init() {
   });
 
   // Botones de barra superior
-  $btnBack.addEventListener('click', () => navegar('#inicio'));
+  $btnBack.addEventListener('click', () => {
+    if (state.vista === 'diario' && state.diarioActivoId) {
+      navegar('#diario');
+    } else if (state.vista === 'santos' && state.santoActivoId) {
+      navegar('#santos');
+    } else if (state.vista === 'diario' || state.vista === 'santos' || state.vista === 'signo') {
+      state.comunidadTab = 'carisma';
+      navegar('#comunidad');
+    } else {
+      navegar('#inicio');
+    }
+  });
   document.getElementById('btn-settings').addEventListener('click', () => openSheet('settings-sheet'));
   document.getElementById('btn-prayers').addEventListener('click', () => openSheet('prayers-sheet'));
 
@@ -2756,12 +5134,21 @@ async function init() {
   document.getElementById('quote-prev')?.addEventListener('click', () => {
     state.exploreCitaIdx -= 1;
     vibrate(10);
-    renderQuoteSheet();
+    renderQuoteSheet({ autoplay: true });
   });
   document.getElementById('quote-next')?.addEventListener('click', () => {
     state.exploreCitaIdx += 1;
     vibrate(10);
-    renderQuoteSheet();
+    renderQuoteSheet({ autoplay: true });
+  });
+  document.getElementById('quote-play-btn')?.addEventListener('click', () => {
+    vibrate(10);
+    if (quoteAudioPlaying) {
+      stopQuoteAudio();
+    } else {
+      const c = state.citasData?.citas?.[state.exploreCitaIdx];
+      if (c) playQuoteAudio(c);
+    }
   });
 
   document.querySelectorAll('[data-set-theme]').forEach((btn) => {
@@ -2774,6 +5161,130 @@ async function init() {
 
   document.querySelectorAll('.bottom-nav .nav-item').forEach((btn) => {
     btn.addEventListener('click', () => navegar(`#${btn.dataset.nav}`));
+  });
+
+  // Controles de la barra flotante de audio dinámico (reproducir, anterior, siguiente y cerrar)
+  document.getElementById('audio-btn-toggle')?.addEventListener('click', () => {
+    vibrate(12);
+    audioCtrl.togglePlayPause();
+  });
+  document.getElementById('audio-btn-prev')?.addEventListener('click', () => {
+    vibrate(10);
+    audioCtrl.prev();
+  });
+  document.getElementById('audio-btn-next')?.addEventListener('click', () => {
+    vibrate(10);
+    audioCtrl.next();
+  });
+  document.getElementById('audio-btn-close')?.addEventListener('click', () => {
+    vibrate(10);
+    audioCtrl.stop();
+  });
+
+  // Ajustes de audio dentro del menú de configuración (A)
+  const audioCfg = audioCtrl.getSettings();
+  document.querySelectorAll('[data-set-audio-rate]').forEach((btn) => {
+    btn.classList.toggle('active', Math.abs(Number(btn.dataset.setAudioRate) - audioCfg.rate) < 0.05);
+    btn.addEventListener('click', () => {
+      vibrate(10);
+      audioCtrl.setRate(Number(btn.dataset.setAudioRate));
+    });
+  });
+
+  document.querySelectorAll('[data-set-audio-ambient]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.setAudioAmbient === audioCfg.ambient);
+    btn.addEventListener('click', () => {
+      vibrate(10);
+      audioCtrl.setAmbient(btn.dataset.setAudioAmbient, { preview: true });
+    });
+  });
+
+  const audioChimeToggle = document.getElementById('toggle-audio-chime');
+  if (audioChimeToggle) {
+    audioChimeToggle.checked = audioCfg.chime;
+    audioChimeToggle.addEventListener('change', (e) => {
+      vibrate(10);
+      audioCtrl.setChime(e.target.checked);
+    });
+  }
+
+  const audioLockToggle = document.getElementById('toggle-audio-lock');
+  if (audioLockToggle) {
+    audioLockToggle.checked = audioCfg.locked;
+    audioLockToggle.addEventListener('change', (e) => {
+      vibrate(10);
+      audioCtrl.setLock(e.target.checked);
+    });
+  }
+
+  // Ajustes de Oración diaria y recordatorio
+  const dailySelect = document.getElementById('select-daily-devotion');
+  if (dailySelect) {
+    dailySelect.value = state.dailyDevotion;
+    dailySelect.addEventListener('change', (e) => {
+      state.dailyDevotion = e.target.value;
+      localStorage.setItem(STORAGE.dailyDevotion, state.dailyDevotion);
+      vibrate(10);
+      if (state.vista === 'inicio') renderInicio();
+    });
+  }
+
+  const dailyRemToggle = document.getElementById('toggle-daily-reminder');
+  const dailyRemRow = document.getElementById('daily-reminder-time-row');
+  const dailyRemTime = document.getElementById('input-daily-reminder-time');
+  const dailyRemHint = document.getElementById('daily-reminder-hint');
+
+  const syncDailyReminderUI = () => {
+    if (dailyRemToggle) dailyRemToggle.checked = state.dailyReminder;
+    if (dailyRemRow) dailyRemRow.hidden = !state.dailyReminder;
+    if (dailyRemTime) dailyRemTime.value = state.dailyReminderTime;
+    if (dailyRemHint) {
+      dailyRemHint.textContent = state.dailyReminder
+        ? `Activo · recordatorio diario a las ${state.dailyReminderTime}`
+        : 'Apagado por defecto · te invita a rezar tu oración de hoy';
+    }
+  };
+  syncDailyReminderUI();
+
+  if (dailyRemToggle) {
+    dailyRemToggle.addEventListener('change', async (e) => {
+      state.dailyReminder = e.target.checked;
+      localStorage.setItem(STORAGE.dailyReminder, String(state.dailyReminder));
+      vibrate(12);
+      if (state.dailyReminder && 'Notification' in window && Notification.permission === 'default') {
+        try {
+          await Notification.requestPermission();
+        } catch {
+          // continuar sin bloquear
+        }
+      }
+      syncDailyReminderUI();
+    });
+  }
+
+  if (dailyRemTime) {
+    dailyRemTime.addEventListener('change', (e) => {
+      state.dailyReminderTime = e.target.value || '08:00';
+      localStorage.setItem(STORAGE.dailyReminderTime, state.dailyReminderTime);
+      localStorage.removeItem(STORAGE.dailyReminderLast);
+      syncDailyReminderUI();
+    });
+  }
+
+  // Bloquear desplazamiento manual por defecto durante la voz guiada (sin impedir scrollIntoView automático)
+  const blockManualScroll = (e) => {
+    if (!audioCtrl.isLocked()) return;
+    if (e.target?.closest?.('.sheet-card, #audio-dock')) return;
+    e.preventDefault();
+  };
+  window.addEventListener('wheel', blockManualScroll, { passive: false });
+  window.addEventListener('touchmove', blockManualScroll, { passive: false });
+  window.addEventListener('keydown', (e) => {
+    if (!audioCtrl.isLocked()) return;
+    if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space', 'Home', 'End'].includes(e.code)) {
+      if (e.target?.closest?.('input, textarea')) return;
+      e.preventDefault();
+    }
   });
 
   // Controles de la guía interactiva
@@ -2799,16 +5310,22 @@ async function init() {
   window.addEventListener('resize', positionTourSpotlight);
   window.addEventListener('scroll', positionTourSpotlight, { passive: true });
 
-  // Cargar catálogo, citas de San Pablo de la Cruz y Reloj de la Pasión de inicio
+  // Cargar catálogo, citas de San Pablo de la Cruz, Reloj de la Pasión, Comunidad, Santos y Diario
   try {
-    const [catalogo, reloj, citas] = await Promise.all([
+    const [catalogo, reloj, citas, comunidad, santos, diario] = await Promise.all([
       fetchJSON('./contenido/catalogo.json'),
       fetchJSON('./contenido/reloj-pasion.json'),
       fetchJSON('./contenido/citas-san-pablo.json'),
+      fetchJSON('./contenido/comunidad.json'),
+      fetchJSON('./contenido/santos-pasionistas.json'),
+      fetchJSON('./contenido/diario-espiritual.json'),
     ]);
     state.catalogo = catalogo;
     state.relojData = reloj;
     state.citasData = citas;
+    state.comunidadData = comunidad;
+    state.santosData = santos;
+    state.diarioData = diario;
     state.cacheDevociones.set('reloj-pasion', reloj);
   } catch (err) {
     $root.innerHTML = `<div class="empty-state">Error al abrir el devocionario: ${esc(err.message)}</div>`;
@@ -2838,6 +5355,7 @@ async function init() {
   setInterval(() => {
     checkHourlyExpiration();
     applyLiturgyStyle();
+    checkDailyReminderNow();
     const todayKey = getLocalDateKey();
     const dayChanged = todayKey !== state.currentDateKey;
     if (dayChanged) {
@@ -2858,7 +5376,9 @@ async function init() {
     if (state.vista === 'inicio') renderInicio();
     else if (state.vista === 'devocion' && state.devocionActual === 'reloj-pasion') {
       renderRelojView(state.relojData);
+      if (audioCtrl.isActive()) audioCtrl.reapplyHighlight();
     } else if (dayChanged && state.vista === 'devocion' && state.devocionActual) {
+      if (audioCtrl.isActive()) audioCtrl.stop();
       renderDevocion(state.devocionActual);
     }
   }, 60000);

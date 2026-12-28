@@ -1,0 +1,566 @@
+{
+  "titulo": "Diario Espiritual",
+  "subtitulo": "Cuarenta días de retiro en San Carlos de Castellazzo (23 de noviembre de 1720 – 1 de enero de 1721)",
+  "autor": "San Pablo de la Cruz",
+  "epigrafe": "DEO GRATIAS ET MARIAE SEMPER VIRGINI · 1720",
+  "introduccion": "El 22 de noviembre de 1720, el joven Pablo Francisco Danei (de veintiséis años) recibió en Alessandria el hábito negro de los Pobres de Jesús de manos del obispo Mons. Francesco Maria Arborio di Gattinara. Al día siguiente se retiró durante cuarenta días a una pequeña celda contigua a la sacristía de la iglesia de San Carlos, en Castellazzo Bormida (Piamonte, Italia). Allí, en medio del frío invernal, la soledad y profundas pruebas interiores, redactó por santa obediencia este Diario Espiritual —una de las páginas más luminosas de la mística cristiana— al mismo tiempo que escribía la primera Regla de la Congregación de la Pasión.",
+  "notaEditorial": "Los 40 días del retiro abarcan 34 entradas, respetando fielmente la agrupación original del manuscrito de San Pablo de la Cruz (quien reunió en una sola crónica los días 10–13 y 15–18 de diciembre).",
+  "fuente": "Traducción propia y fiel al español a partir del texto original italiano de dominio público (1720–1721), conservado en el Archivo General de los Pasionistas (Roma) y difundido en ediciones históricas abiertas (Biblia Clerus · Congregación para el Clero; Parroquia San Gabriele de Bari).",
+  "entradas": [
+    {
+      "id": "11-23",
+      "orden": 1,
+      "diasRetiro": "Día 1",
+      "fechasMatch": ["11-23"],
+      "fecha": "23 de noviembre de 1720 · Sábado",
+      "fechaCorta": "23 nov",
+      "mes": "noviembre",
+      "titulo": "Primer día de retiro: solo crucificado con Jesús",
+      "tema": "Purificación y Cruz",
+      "fraseDestacada": "«No deseo saber otra cosa ni gustar consuelo alguno; solo deseo estar crucificado con Jesús.»",
+      "parrafos": [
+        "23 de noviembre, sábado, que fue el primer día de mi retiro en San Carlos. Recibí indignamente la santa Comunión; no estuve ni particularmente recogido ni distraído.",
+        "El resto del día estuve afligido interiormente con un modo particular de melancolía, la cual no es como la que se encuentra en las penas del mundo, sino que es una cierta pasión interior que está en el espíritu y en el corazón, mezclada con tentaciones secretas que apenas se reconocen y afligen tan grandemente al alma que uno no sabe, por así decirlo, si está de aquí o de allá; tanto más cuanto que en ese tiempo no hay señal sensible alguna de oración.",
+        "Bien sé que Dios me hace entender que estas penas purifican el alma; yo sé que, por misericordia de nuestro caro Dios, no deseo saber otra cosa ni gustar consuelo alguno: solo deseo estar crucificado con Jesús."
+      ]
+    },
+    {
+      "id": "11-24",
+      "orden": 2,
+      "diasRetiro": "Día 2",
+      "fechasMatch": ["11-24"],
+      "fecha": "24 de noviembre de 1720 · Domingo",
+      "fechaCorta": "24 nov",
+      "mes": "noviembre",
+      "titulo": "Pura advertencia amorosa de Dios",
+      "tema": "Paz interior",
+      "fraseDestacada": "«Permanecí en la habitual paz interior, es decir, en la pura advertencia amorosa de Dios en general, infundida en el espíritu.»",
+      "parrafos": [
+        "24, domingo. Hice indignamente la santa oración; no tuve particular elevación, sino que permanecí con la habitual paz interior, es decir, con la pura advertencia amorosa de Dios en general, infundida en el espíritu.",
+        "Hice luego indignamente la santísima Comunión, estuve recogido durante algún tiempo, y después todo terminó así."
+      ]
+    },
+    {
+      "id": "11-25",
+      "orden": 3,
+      "diasRetiro": "Día 3",
+      "fechasMatch": ["11-25"],
+      "fecha": "25 de noviembre de 1720 · Lunes",
+      "fechaCorta": "25 nov",
+      "mes": "noviembre",
+      "titulo": "El gozo sepultado bajo las cenizas",
+      "tema": "Voluntad de Dios",
+      "fraseDestacada": "«Es un cierto contento de que se haga la santísima voluntad de nuestro caro Dios, y este permanece sepultado como bajo las cenizas, en lo más secreto del espíritu.»",
+      "parrafos": [
+        "25 de dicho mes, lunes. Estuve en la oración insensible y también distraído; en la santa Comunión al principio estuve recogido y luego cesó. El mayor fervor que sentí, incluso con algunas lágrimas, fue de noche, rogando al Señor por la santa Iglesia, por los pecadores, para que se aplaque este inminente flagelo que merezco por mis pecados, y otras súplicas que aquí no escribo.",
+        "El resto del día estuve lleno de aflicción y melancolía, y también tentado de compasión hacia mi casa; me causaba fastidio ver a la gente, oírla caminar, el ruido, las campanas; en suma, me parecía tener el corazón sepultado sin sentimiento alguno de oración, y sin embargo ni siquiera se me ocurrió desear alivio.",
+        "Mentalmente estoy contento de padecer estas penas, aunque este contento no se siente porque en este tiempo hay trabajo y aflicción; particularmente es un cierto contento de que se haga la santísima voluntad de nuestro caro Dios, y este permanece sepultado como bajo las cenizas, en lo más secreto del espíritu. Sé que me es difícil explicarme, porque a quien no lo experimenta le resulta difícil comprenderlo."
+      ]
+    },
+    {
+      "id": "11-26",
+      "orden": 4,
+      "diasRetiro": "Día 4",
+      "fechasMatch": ["11-26"],
+      "fecha": "26 de noviembre de 1720 · Martes",
+      "fechaCorta": "26 nov",
+      "mes": "noviembre",
+      "titulo": "Coloquios sobre la Pasión: tus cruces son mis alegrías",
+      "tema": "Memoria de la Pasión",
+      "fraseDestacada": "«Sé que le digo a mi Jesús que sus cruces son las alegrías de mi corazón.»",
+      "parrafos": [
+        "26, martes. Hice indignamente la oración de noche, y estuve seco salvo al principio, cuando experimenté una suavidad interior muy sutil y delicada. Hice luego la santísima Comunión y fui particularmente elevado en Dios con una altísima suavidad y cierto calor en el corazón, que abarcaba también el pecho, el cual sentía yo ser sobrenatural y me hacía permanecer en gran consolación.",
+        "Sé que tuve también coloquios sobre la dolorosísima Pasión de mi caro Jesús. Cuando le hablo de sus tormentos, por ejemplo, le digo: «¡Ah, Bien mío!, cuando fuisteis flagelado, ¿cómo estaba vuestro santísimo Corazón? Caro Esposo mío, ¡cuánto os afligía la vista de mis grandes pecados y de mis ingratitudes! ¡Ah, Amor mío!, ¿por qué no muero por Vos? ¿Por qué no me deshago todo en dolores?». Y luego siento que a veces el espíritu ya no puede hablar, y permanece así en Dios con sus tormentos infundidos en el alma, y en ocasiones parece que el corazón se derrite.",
+        "El resto del día, y sobre todo por la tarde, estuve particularmente afligido y melancólico de la manera antes dicha; pero esta melancolía no quita la paz del corazón. Se siente una gran aflicción tal que ya no recuerda uno consolaciones espirituales ni nada, y parece no haberlas tenido jamás; sé que le digo a mi Jesús que sus cruces son las alegrías de mi corazón."
+      ]
+    },
+    {
+      "id": "11-27",
+      "orden": 5,
+      "diasRetiro": "Día 5",
+      "fechasMatch": ["11-27"],
+      "fecha": "27 de noviembre de 1720 · Miércoles",
+      "fechaCorta": "27 nov",
+      "mes": "noviembre",
+      "titulo": "Impulso de escribir la Regla de los Pobres de Jesús",
+      "tema": "Vocación fundacional",
+      "fraseDestacada": "«Tus penas, caro Dios, son las prendas de tu amor.»",
+      "parrafos": [
+        "27 de dicho mes, miércoles. Estuve en oración de noche; al principio me hallé muy recogido y duró un poco, luego experimenté cierta inquietud de pensamientos y alguna tentación que duró poco.",
+        "La santísima Comunión fue con altísima suavidad y elevación en Dios, mezclada con lágrimas. Luego me vino a la memoria haber oído decir que no soportaría esta desnudez, y en ese instante fue tanto el júbilo y el deseo de padecimientos, que el frío, la nieve y el hielo me parecían suavidad, y los deseaba con gran fervor diciendo a mi caro Jesús: «Tus penas, caro Dios, son las prendas de tu amor». Y luego quedaba así, gozando de mi amado Jesús en altísima suavidad y paz, sin movimiento de las potencias, sino así, en silencio.",
+        "No cesa en mí el fervor para orar por las necesidades antes mencionadas. Sé haber tenido también un impulso particular de ir a Roma por esta gran maravilla de Dios (la Congregación). Le preguntaba también a mi sumo Bien si quiere que escriba la Regla para los Pobres de Jesús, y sentí una gran moción con grande suavidad. Me alegraba de que nuestro gran Dios quiera servirse de este gran pecador y, por otra parte, no sabía dónde esconderme viéndome tan vil; en fin, sé que le digo a mi caro Jesús que todas las criaturas cantarán sus misericordias."
+      ]
+    },
+    {
+      "id": "11-28",
+      "orden": 6,
+      "diasRetiro": "Día 6",
+      "fechasMatch": ["11-28"],
+      "fecha": "28 de noviembre de 1720 · Jueves",
+      "fechaCorta": "28 nov",
+      "mes": "noviembre",
+      "titulo": "La Virgen y los santos fundadores postrados ante Dios",
+      "tema": "Comunión de los santos",
+      "fraseDestacada": "«De pronto me pareció en espíritu ver a la Santísima Virgen con todos los ángeles y santos postrados ante la altísima majestad de Dios rogando por esto.»",
+      "parrafos": [
+        "28, jueves. En la oración estuve árido y un poco distraído; en la santísima Comunión estuve recogido. Después de esto, en la acción de gracias y en la súplica, tuve mucha ternura de lágrimas, sobre todo rogando al sumo Bien por el feliz cumplimiento de la santísima inspiración que por su infinita bondad me ha dado y continuamente me da.",
+        "Recuerdo que rogaba a la Santísima Virgen con todos los ángeles y santos, y especialmente a los santos fundadores, y de pronto me pareció en espíritu verlos postrados ante la altísima majestad de Dios rogando por esto. Tal cosa me sucedió en un instante, como un relámpago, en suavidad mezclada con lágrimas; el modo en que los vi no fue bajo forma corpórea, sino así en espíritu, con una inteligencia del alma que no sé explicar, y casi al instante desapareció."
+      ]
+    },
+    {
+      "id": "11-29",
+      "orden": 7,
+      "diasRetiro": "Día 7",
+      "fechasMatch": ["11-29"],
+      "fecha": "29 de noviembre de 1720 · Viernes",
+      "fechaCorta": "29 nov",
+      "mes": "noviembre",
+      "titulo": "Las distracciones y el niño en el pecho de su madre",
+      "tema": "Oración y distracciones",
+      "fraseDestacada": "«A veces digo a mi entendimiento que huye de aquí para allá: “Ve adonde quieras, que siempre irás a Dios”.»",
+      "parrafos": [
+        "29, viernes. Hice indignamente la oración y la santísima Comunión árido, y en la oración distraído. Quiero explicarme como pueda acerca de las distracciones. Cuando estoy distraído, el alma ni más ni menos permanece en paz con Dios, a pesar de verse turbada por pensamientos que me molestan; a veces digo a mi entendimiento que se escapa de aquí para allá: «Ve adonde quieras, que siempre irás a Dios».",
+        "En estas distracciones no sabría decir qué clase de pensamientos han pasado por mi mente durante la oración —salvo cuando son tentaciones evidentes—; solo sé que son cosas indiferentes, y a veces recuerdo que me vienen incluso pensamientos espirituales. Sin embargo, por la inteligencia que Dios me da (y me doy cuenta de ello), sé que el alma permanece siempre fija en Dios con su paz, aunque quede más insensible y secreta. De esto se da cuenta la voluntad, que es la boca por donde entra el alimento santísimo del divino amor; la cual, aunque quede alimentada secretamente por el estorbo que le causan las otras dos potencias —memoria y entendimiento— que huyen en las distracciones, no deja sin embargo de estar toda atenta a su alimento, que es el santísimo amor de Dios. Lo único es que no lo siente tanto como cuando permanecen unidas a ella las otras dos potencias.",
+        "A mi parecer, sucede como cuando un niño tiene la boca pegada al pecho de su madre: traga la leche mientras con las manos y los pies patalea, se retuerce, sacude la cabeza y hace otras cosas semejantes, pero sigue mamando porque nunca aparta la boca del pecho de su madre. Cierto es que le aprovecharía más si se estuviera quieto que haciendo todo aquello, pero de todos modos la leche le baja por la garganta porque jamás aparta la boca del pecho materno.",
+        "Así es el alma: la voluntad, que es la boca, no deja de sorber la leche del santísimo amor aunque las potencias de la memoria y el entendimiento se escapen; es cierto que siente mayor provecho cuando permanecen quietas y unidas. Yo no sabría explicarme mejor, porque el Señor no me hace entender otra cosa."
+      ]
+    },
+    {
+      "id": "11-30",
+      "orden": 8,
+      "diasRetiro": "Día 8",
+      "fechasMatch": ["11-30"],
+      "fecha": "30 de noviembre de 1720 · Sábado · San Andrés apóstol",
+      "fechaCorta": "30 nov",
+      "mes": "noviembre",
+      "titulo": "El grado de humildad que más agrada a Jesús",
+      "tema": "Humildad",
+      "fraseDestacada": "«Cuando te arrojas en espíritu bajo los pies de todas las criaturas, eso es lo que más me agrada.»",
+      "parrafos": [
+        "30 de dicho mes, sábado, día de san Andrés apóstol. Estuve en la oración árido y distraído; en la santísima Comunión estuve recogido, y después con muchas lágrimas. Recuerdo que rogaba a mi Jesús que me hiciese humilde en sumo grado; deseaba ser el último de los hombres, la escoria de la tierra, y pedía a la Santísima Virgen con muchas lágrimas que me alcanzase esta gracia.",
+        "Recuerdo que le dije a mi Jesús que me enseñara qué grado de humildad le agrada más, y sentí decirme al corazón: «Cuando te arrojas en espíritu bajo los pies de todas las criaturas, hasta debajo de los demonios, eso es lo que más me agrada». Ya he comprendido que cuando nos abajamos hasta debajo del infierno, bajo los pies de los demonios, entonces Dios nos levanta al paraíso; porque así como el demonio quiso encumbrarse a lo más alto del cielo y por su soberbia fue arrojado a lo más profundo del infierno, así, al contrario, el alma que se humilla hasta debajo del infierno hace temblar al demonio, lo confunde, y el sumo Bien la exalta al paraíso. Sé que todo es de mi Dios; a Él sea honor y gloria por los siglos eternos. Amén."
+      ]
+    },
+    {
+      "id": "12-01",
+      "orden": 9,
+      "diasRetiro": "Día 9",
+      "fechasMatch": ["12-01"],
+      "fecha": "1 de diciembre de 1720 · Domingo",
+      "fechaCorta": "1 dic",
+      "mes": "diciembre",
+      "titulo": "Aridez y melancolía interior",
+      "tema": "Aridez",
+      "fraseDestacada": "«Tanto en la oración como en la santísima Comunión he estado árido y distraído.»",
+      "parrafos": [
+        "1 de diciembre, domingo. Tanto en la oración como en la santísima Comunión he estado árido y distraído, y también con algo de la melancolía antes mencionada."
+      ]
+    },
+    {
+      "id": "12-02",
+      "orden": 10,
+      "diasRetiro": "Día 10",
+      "fechasMatch": ["12-02"],
+      "fecha": "2 de diciembre de 1720 · Lunes",
+      "fechaCorta": "2 dic",
+      "mes": "diciembre",
+      "titulo": "Como un tronco, bendiciendo al Dador de todo bien",
+      "tema": "Fidelidad en la sequedad",
+      "fraseDestacada": "«En todo sea bendito el Dador dulcísimo de todo bien.»",
+      "parrafos": [
+        "2, lunes. He estado insensible y distraído tanto en la santa oración como en la santísima Comunión, con la diferencia de que en la santa Comunión no estuve distraído, ni sucede casi nunca que quede distraído en ella; seco y árido, eso sí, pero o poco o mucho, o antes o después, siento siempre por lo general alguna moción del corazón que viene y desaparece de repente —apenas la percibes— para quedar luego como un tronco, o bien dura algo más. En todo sea bendito el Dador dulcísimo de todo bien."
+      ]
+    },
+    {
+      "id": "12-03",
+      "orden": 11,
+      "diasRetiro": "Día 11",
+      "fechasMatch": ["12-03"],
+      "fecha": "3 de diciembre de 1720 · Martes",
+      "fechaCorta": "3 dic",
+      "mes": "diciembre",
+      "titulo": "Abrazar la aflicción: o padecer o morir",
+      "tema": "Cruz y abandono",
+      "fraseDestacada": "«El alma las abraza porque sabe que es voluntad de Dios y que son las alegrías de Jesús; me sale decir con santa Teresa: o padecer o morir.»",
+      "parrafos": [
+        "3, martes. Estuve todo el día afligido con grandes aflicciones; las había probado ya cuando era seglar, pero no tan sensibles y vehementes. Por mi parte, aun estando en este estado, siento un gran deseo de que duren, y puedo decirle que cuando me sobrevienen esta clase de angustias o aflicciones —que no sé cómo llamarlas— me parece estar sepultado en un abismo de miserias, me parezco el hombre más miserable y desolado que pueda hallarse.",
+        "Y sin embargo el alma las abraza, porque sabe que es voluntad de Dios y que son las alegrías de Jesús; me sale decir con santa Teresa: «O padecer, o morir»."
+      ]
+    },
+    {
+      "id": "12-04",
+      "orden": 12,
+      "diasRetiro": "Día 12",
+      "fechasMatch": ["12-04"],
+      "fecha": "4 de diciembre de 1720 · Miércoles",
+      "fechaCorta": "4 dic",
+      "mes": "diciembre",
+      "titulo": "Deseo de ver a Dios cara a cara y celo por las almas",
+      "tema": "Amor a Dios y salvación",
+      "fraseDestacada": "«¡Ay de mí!, me parecía desfallecer viendo la pérdida de tantas almas que no sienten el fruto de la Pasión de mi Jesús.»",
+      "parrafos": [
+        "4, miércoles. Estuve recogido en la oración y experimenté también dulces inquietudes de pensamientos. En la santa Comunión estuve con mucha suavidad; mi caro Dios me daba inteligencia infusa del gozo que tendrá el alma cuando lo veamos cara a cara y estemos unidos con Él en santísimo amor. Después me venía dolor de verlo ofendido, y le decía que desearía ser descarnado por salvar una sola alma; ¡ay de mí!, me parecía desfallecer viendo la pérdida de tantas almas que no sienten el fruto de la Pasión de mi Jesús.",
+        "Cuando Dios me da esta inteligencia altísima del gozo que se experimentará al verlo cara a cara, es decir, unidos a Él, el alma no puede, por así decirlo, soportar permanecer más en el cuerpo, porque con altísima luz de fe se ve sumergida en el amor infinito de su Dios y le nace el deseo de desatarse del cuerpo. Sé que ya se me ha ocurrido decir que el cuerpo es una cadena del alma que la tiene atada, y hasta que Dios no la rompa con la muerte corporal, no puede volar a la unión y visión perfecta de su amado Bien."
+      ]
+    },
+    {
+      "id": "12-05",
+      "orden": 13,
+      "diasRetiro": "Día 13",
+      "fechasMatch": ["12-05"],
+      "fecha": "5 de diciembre de 1720 · Jueves",
+      "fechaCorta": "5 dic",
+      "mes": "diciembre",
+      "titulo": "Confianza inmensa con el Esposo Sacramentado",
+      "tema": "Eucaristía y misericordia",
+      "fraseDestacada": "«Le decía que se acuerde de lo que me ha dejado en el santo Evangelio: que no ha venido a llamar a los justos, sino a los pecadores.»",
+      "parrafos": [
+        "5 de dicho mes. Estuve en paz en la oración y en la Comunión. Al principio, antes de comulgar, tuve mucha ternura y gran conocimiento de mí mismo; decía a los ángeles que asisten al adorabilísimo Misterio que me arrojaran fuera de la iglesia por ser peor que un demonio.",
+        "Sin embargo, nunca se apartó la particular confianza con mi Esposo Sacramentado; le decía que se acuerde de lo que me ha dejado escrito en el santo Evangelio: que no ha venido a llamar a los justos, sino a los pecadores."
+      ]
+    },
+    {
+      "id": "12-06",
+      "orden": 14,
+      "diasRetiro": "Día 14",
+      "fechasMatch": ["12-06"],
+      "fecha": "6 de diciembre de 1720 · Viernes",
+      "fechaCorta": "6 dic",
+      "mes": "diciembre",
+      "titulo": "Inteligencia infusa de los dolores de Jesús",
+      "tema": "Unión con el Crucificado",
+      "fraseDestacada": "«Tenía tanta ansia de estar unido perfectamente con Él, que deseaba sentir actualmente sus dolores y estar en la Cruz con Él.»",
+      "parrafos": [
+        "6, viernes. Estuve particularmente recogido, sobre todo en la santísima Comunión, después de la cual permanecí en gran paz y suavidad con dulcísimos afectos. Tenía particular fervor en pedir a Dios que fundase pronto esta santa Congregación de la santa Iglesia, y por los pecadores.",
+        "Tuve mucha inteligencia infusa de los dolores de mi Jesús, y sentía tanta ansia de estar perfectamente unido con Él, que deseaba sentir actualmente sus dolores y estar en la Cruz con Él. Estas maravillas no pueden explicarse con comparaciones corpóreas, porque Dios las hace entender altísimamente al alma con mociones tan espirituales que no se pueden explicar, y las comprende en un instante. Todo el resto del día estuve árido y también molestado por pensamientos, pero en paz."
+      ]
+    },
+    {
+      "id": "12-07",
+      "orden": 15,
+      "diasRetiro": "Día 15",
+      "fechasMatch": ["12-07"],
+      "fecha": "7 de diciembre de 1720 · Sábado",
+      "fechaCorta": "7 dic",
+      "mes": "diciembre",
+      "titulo": "Vigor del pan eucarístico y último servidor de los pobres",
+      "tema": "Eucaristía y humildad",
+      "fraseDestacada": "«Le decía que me aceptase por mínimo siervo de sus pobres, y me parecía ser indignísimo de servirles de pinche de cocina.»",
+      "parrafos": [
+        "7, sábado. En la oración de la mañana estuve en paz, y después también molestado por pensamientos. En la santa Comunión estuve particularmente recogido y elevado, con lágrimas hasta que me dolían los huesos del pecho porque temblaba un poco de frío, pero después todo desapareció; esto me ocurre a menudo. Sé que en ocasiones me he sentido débil de cuerpo —¡oh infinita misericordia de nuestro sumo Bien!— y después de la santísima Comunión me he sentido mejor y fuerte; esto, según la inteligencia que Dios me da, proviene del gran vigor que recibe el espíritu de aquel alimento angélico, el cual redunda también en fortalecer el cuerpo.",
+        "Tuve igualmente gran fervor mezclado con lágrimas para rogar por la conversión de los pobres pecadores; decía a mi Dios que ya no puedo soportarlo ofendido. Tuve también particular ternura al rogar que Dios, por su piedad, funde pronto la santa Congregación y envíe compañeros para su mayor gloria y provecho del prójimo, y esto con gran deseo y fervor; y yo le decía que me aceptase por mínimo siervo de sus pobres, pareciéndome ser indignísimo —como en verdad lo soy— hasta de servirles de pinche de cocina.",
+        "Tuve un gran conocimiento de mí mismo: cuando Dios me concede este altísimo conocimiento, me parece ser peor que un demonio y una sucísima cloaca (como en verdad así es), pero nunca se aparta de mí la grandísima y tiernísima confianza en mi Esposo Sacramentado. Le digo que al hacerme tantas gracias y tan innumerables favores resplandecerán más sus infinitas misericordias, porque las concede al mayor pecador. En todo sea alabado su santísimo Nombre."
+      ]
+    },
+    {
+      "id": "12-08",
+      "orden": 16,
+      "diasRetiro": "Día 16",
+      "fechasMatch": ["12-08"],
+      "fecha": "8 de diciembre de 1720 · Domingo",
+      "fechaCorta": "8 dic",
+      "mes": "diciembre",
+      "titulo": "Inmerso en el corazón y dolor de Jesús",
+      "tema": "Contemplación de la Pasión",
+      "fraseDestacada": "«Al narrar sus penas a mi Jesús, a veces apenas he dicho una o dos y tengo que detenerme, porque el alma ya no puede hablar y se siente derretir.»",
+      "parrafos": [
+        "8, domingo. Estuve en la oración en paz, como de costumbre; al hacer la ofrenda de los dolores que ha padecido mi Jesús me sentí movido a lágrimas, e igualmente al rogar por todos mis prójimos. En la santísima Comunión estuve particularmente recogido, y sobre todo al hacer a mi Jesús el relato doloroso y amoroso de sus tormentos.",
+        "Esta gracia tan soberana que mi caro Dios me hace en este tiempo no la sé explicar porque no puedo. Sepa que, al narrar sus penas a mi Jesús, a veces apenas he referido una o dos tengo que detenerme así, porque el alma ya no puede hablar y se siente licuar; permanece así desfalleciendo con altísima suavidad mezclada con lágrimas, con las penas de su Esposo infundidas en sí, o bien —para explicarme mejor— sumergida en el corazón y el dolor santísimo de su dulcísimo Esposo Jesús. A veces tiene inteligencia de todas ellas juntas y permanece así en Dios con aquella mirada amorosa y dolorosa; esto es dificilísimo de explicar y siempre me parece cosa nueva."
+      ]
+    },
+    {
+      "id": "12-09",
+      "orden": 17,
+      "diasRetiro": "Día 17",
+      "fechasMatch": ["12-09"],
+      "fecha": "9 de diciembre de 1720 · Lunes",
+      "fechaCorta": "9 dic",
+      "mes": "diciembre",
+      "titulo": "Fervor nocturno por la conversión de los pecadores",
+      "tema": "Intercesión",
+      "fraseDestacada": "«En las súplicas hechas a mi Dios en la oración de la noche estuve muy fervoroso, sobre todo rogando por la conversión de los pecadores.»",
+      "parrafos": [
+        "9, lunes. He estado muy inquieto y molestado por pensamientos; en la santísima Comunión estuve recogido, luego árido y nuevamente molestado por pensamientos. En las súplicas dirigidas a mi Dios durante la oración de la noche estuve muy fervoroso, sobre todo rogando por la conversión de los pecadores."
+      ]
+    },
+    {
+      "id": "12-10-13",
+      "orden": 18,
+      "diasRetiro": "Días 18–21",
+      "fechasMatch": ["12-10", "12-11", "12-12", "12-13"],
+      "fecha": "10, 11, 12 y 13 de diciembre de 1720",
+      "fechaCorta": "10–13 dic",
+      "mes": "diciembre",
+      "titulo": "La oración del padecer, el armiño y el maná escondido",
+      "tema": "Perseverancia en la prueba",
+      "fraseDestacada": "«Esta suerte de oración de padecer es un gran regalo que Dios hace al alma para volverla un armiño de pureza y una roca en los padecimientos.»",
+      "parrafos": [
+        "10, 11, 12 y 13 de diciembre. He estado árido, distraído, tentado; permanecía a la fuerza en la oración. Me sentía tentado de gula y me venía hambre; sentía el frío más de lo habitual y la carne deseaba alivio, por lo que quería escapar de la oración. El espíritu, con la gracia de nuestro caro Dios, resistía; y por las violencias y asaltos que venían tanto de la carne como del demonio —pues tengo por cierto que intervenía también el demonio, sabiendo la gran envidia que tiene a quien hace oración—, a causa de esta resistencia me palpitaba el corazón, temblaba de pies a cabeza y me dolían hasta los huesos de los riñones y del pecho.",
+        "Pero por misericordia de Dios decía yo que quería permanecer así aun a costa de que me sacaran en pedazos, porque todo ello venía de que la carne quería tomar descanso antes de cumplirse el tiempo que me había fijado para estar en oración. Llegada la hora señalada para retirarme, quedaba en paz y tranquilidad, deseoso de padecer cada vez más; antes bien, decía a mi Dios que nunca me quite los padecimientos. Esto ya me ha sucedido otras veces y con frecuencia; sea por ello bendito nuestro caro Dios.",
+        "Sé haber comprendido que esta suerte de oración de padecer es un gran regalo que Dios hace al alma para hacerla un armiño de pureza y una roca en los padecimientos, hasta el punto de que ya no haga caso de ellos; y cuando haya llegado con el favor de Dios a este estado, el sumo Bien la abrasará de amor. Conviene estar advertido de no retirarse de la oración en este tiempo tan doloroso, pues no disminuiría el padecer; antes bien, el alma se afligiría más sin provecho al verse caer en tibieza.",
+        "Por tanto, sé que Dios me da esta inteligencia: que el alma a quien Dios quiere atraer a la altísima unión consigo mediante la santa oración ha de pasar también por este camino de padecer en la oración —y digo padecer sin consuelo sensible alguno, tanto que el alma ya no sabe, por así decirlo, dónde está—, pero tiene la altísima inteligencia infusa que Dios le concede de estar siempre en brazos de su Esposo, alimentada por su infinita caridad.",
+        "Sé que también entendí en secreto, mientras me hallaba en un padecimiento particular, que al que venciere le dará el maná escondido, que es lo que dice la Sagrada Escritura. El maná escondido he entendido que será el dulcísimo alimento del santo amor, es decir, el alma en altísimo reposo con su dulcísimo Esposo en la santa oración. Deo Gratias."
+      ]
+    },
+    {
+      "id": "12-14",
+      "orden": 19,
+      "diasRetiro": "Día 22",
+      "fechasMatch": ["12-14"],
+      "fecha": "14 de diciembre de 1720 · Sábado",
+      "fechaCorta": "14 dic",
+      "mes": "diciembre",
+      "titulo": "Ternuras ante Jesús Sacramentado",
+      "tema": "Eucaristía",
+      "fraseDestacada": "«En la santísima Comunión estuve recogido y con ternuras al dirigir afectos amorosos a mi Jesús Sacramentado.»",
+      "parrafos": [
+        "14, sábado. He estado recogido, y he experimentado también aridez, distracción de pensamientos y algunos de los padecimientos antes dichos, aunque no tan violentos. En la santísima Comunión estuve recogido y con ternuras al dirigir afectos amorosos a mi Jesús Sacramentado, el cual sea por todos alabado y amado. Amén."
+      ]
+    },
+    {
+      "id": "12-15-18",
+      "orden": 20,
+      "diasRetiro": "Días 23–26",
+      "fechasMatch": ["12-15", "12-16", "12-17", "12-18"],
+      "fecha": "15, 16, 17 y 18 de diciembre de 1720",
+      "fechaCorta": "15–18 dic",
+      "mes": "diciembre",
+      "titulo": "Combates sin perder la paz del corazón",
+      "tema": "Paz en la desolación",
+      "fraseDestacada": "«Por misericordia del sumo Bien no se aparta la paz del corazón; me parece que no hago nada bueno, pero confío en la bondad del sumo Bien.»",
+      "parrafos": [
+        "15, 16, 17 y 18 de diciembre. En estos días he estado árido y distraído, con inquietudes y combates entre la carne y el espíritu en la forma explicada más arriba —unas veces más, otras menos—, asaltos de impaciencia y ganas de abandonar la oración, y tentaciones de comer sintiéndome movido por un apetito particular de hambre, lo cual me sucedía incluso en la oración. Y yo decía a mi Jesús que no me librase de ello, sino que me hiciese pasar por padecimientos; de modo que, por gracia especial de mi Dios, aunque esté en particulares desolaciones, tentaciones y aflicciones interiores, ni se me ocurre desear alivio.",
+        "He tenido en estos días alguna súbita moción del corazón hasta las lágrimas, pero enseguida desaparece, o al menos duraba poco, y volvía al estado antes dicho. Sin embargo, por misericordia del sumo Bien, no se aparta la paz del corazón; quiero decir que no siento el corazón perturbado por escrúpulos, sino en paz con Dios. Bien me parece que no hago nada bueno —como así es—, pero confío en la bondad del sumo Bien: ¡que sea amado por todos! Amén.",
+        "No se aparta de mí el deseo continuo de la conversión de todos los pecadores, y me siento movido de manera particular a rogar a Dios, pues no quisiera que fuese ofendido jamás."
+      ]
+    },
+    {
+      "id": "12-19",
+      "orden": 21,
+      "diasRetiro": "Día 27",
+      "fechasMatch": ["12-19"],
+      "fecha": "19 de diciembre de 1720 · Jueves",
+      "fechaCorta": "19 dic",
+      "mes": "diciembre",
+      "titulo": "Lágrimas de contrición en la confesión",
+      "tema": "Penitencia",
+      "fraseDestacada": "«Tuve suavidad mezclada con lágrimas de particular contrición por mis pecados.»",
+      "parrafos": [
+        "19, jueves. Tuve suavidad mezclada con lágrimas de particular contrición por mis pecados, tanto antes de confesarme como después, y luego desapareció."
+      ]
+    },
+    {
+      "id": "12-20",
+      "orden": 22,
+      "diasRetiro": "Día 28",
+      "fechasMatch": ["12-20"],
+      "fecha": "20 de diciembre de 1720 · Viernes",
+      "fechaCorta": "20 dic",
+      "mes": "diciembre",
+      "titulo": "El día fúnebre y doloroso del viernes",
+      "tema": "Viernes de la Pasión",
+      "fraseDestacada": "«El solo recordar el día fúnebre y doloroso del viernes es cosa como para desfallecer de dolor.»",
+      "parrafos": [
+        "20, viernes. Tuve aridez y también recogimiento, sobre todo por los dolores de mi Jesús. Recuerdo que la tarde anterior, el jueves, decía que el solo recordar el día fúnebre y doloroso del viernes es cosa como para desfallecer y que le sobrevengan a uno desmayos; le pedía a mi Jesús que me hiciese desfallecer por el dolor."
+      ]
+    },
+    {
+      "id": "12-21",
+      "orden": 23,
+      "diasRetiro": "Día 29",
+      "fechasMatch": ["12-21"],
+      "fecha": "21 de diciembre de 1720 · Sábado · Santo Tomás apóstol",
+      "fechaCorta": "21 dic",
+      "mes": "diciembre",
+      "titulo": "La gran prueba y la purificación como el oro en el fuego",
+      "tema": "Noche oscura y transformación",
+      "fraseDestacada": "«Cuando el padecer es sin consuelo, el alma queda purificada como el oro en el fuego, y se vuelve hermosa y ligera para volar a su Bien.»",
+      "parrafos": [
+        "21, sábado, día de santo Tomás apóstol. He estado muy atribulado por asaltos y combates de la forma antes dicha. Y como el espíritu, con la gracia de Dios, quiere someter la carne y mantenerla sujeta y obediente uniéndola a la razón, a la carne en cambio esto le parece duro; por eso, cuando siente hambre quisiera comer, cuando está cansada del esfuerzo o de la oración por lo largo de estar de rodillas quisiera descansar, si tiene frío quisiera calentarse, etcétera.",
+        "Por eso digo que en este día me sentía molestado con gran vehemencia por la mayor parte de estas cosas; el espíritu resistía y quería permanecer con Dios en la santa oración aunque se sintiese afligido y desolado, mientras la carne no quería. Por ello se agitaban las pasiones con vehementes aflicciones del corazón, que me saltaba y me hacía temblar de pies a cabeza hasta dolerme los huesos, llegando a parecerme que ya no podía más. Entonces acudía también el enemigo con tentaciones de impaciencia; me incitaba a enfadarme hasta con los sacerdotes que venían a decir la santa Misa, haciéndome creer que llegaban demasiado tarde, y parecía como si me empujaran a decirles disparates inicuos. Yo entonces alzaba la voz a Dios y a María santísima pidiéndoles auxilio, y decía que quería quedarme así hasta que se hubieran celebrado todas las Misas, para obrar contra la tentación que parecía forzarme a marcharme.",
+        "Terminado esto, sentí venir tentaciones de horribilísimas blasfemias contra Dios, pareciéndome oír dentro de mí execrables maldades; entonces clamaba a María santísima que me ayudase. Sepa que en este estado el alma queda como en un gran abandono: ya no siente mociones del corazón hacia su Dios, no recuerda nada de las gracias particulares del Espíritu y se ve reducida a un abismo de miserias. Sin embargo, aunque se halle en gran desolación, las mencionadas tentaciones contra Dios desaparecen como un relámpago: no permite el sumo Bien que la pobre alma persevere en estas horribles tentaciones.",
+        "En lo secreto del corazón permanece un cierto deseo oculto y casi insensible de estar siempre en padecimientos, sean estos o sean otros; es verdad, con todo, que de aquellas tentaciones contra Dios le suplico que me libre, porque esos parlamentos diabólicos despedazan el corazón y el alma: el padecer no importa, pero el alma no puede soportar sentirse tentada contra su Dios. Sin embargo, sé que allí resplandece la gloria de Dios y el demonio queda confundido, porque en aquellas resistencias y padecimientos del alma —según la inteligencia que Dios me da— el sumo Bien se complace, y el demonio queda confundido y luego huye. Entiendo también que Dios la sostiene en brazos aunque ella no se dé cuenta, y de ahí procede que le parezca hallarse en un gran abandono y gran miseria, al estar todo ello mezclado con los asaltos antes dichos; y si Dios por su infinita piedad no diese una ayuda particular, serían cosas como para aterrar.",
+        "He de decir algo para mayor gloria de Dios: cuando me encuentro en este estado —en el cual ya he estado raras veces y con duración, aunque no con tanta vehemencia—, ruego a mi Jesús Crucificado que no me libre de él; antes bien, deseo estos males para padecer, y siento un cierto temor secreto de que se vayan, salvo aquellas tentaciones contra Dios, aunque si Dios quisiera permitirlas para mi mayor mortificación las acepto también. El temor mencionado nace del deseo que tiene el alma de seguir a Jesús en los padecimientos. Del provecho que saca no se puede hablar lo bastante, aunque no busca eso, porque el amor no busca provecho, sino únicamente la gloria de su sumo Bien.",
+        "Conversaba con un hermano mío muy espiritual —no siendo yo digno de ser llamado suyo—, y la conversación versaba sobre los padecimientos espirituales que se experimentan; yo le decía que no me atrevo a hablar de mis padecimientos porque tengo miedo de que se vayan al sentir algún alivio, aunque no es así. Decía entonces que temo más perder los padecimientos que el que teme perder sus riquezas; es cierto que cuando este temor me aflige siento miedo de perder los padecimientos, pero no me aflige hasta quitarme la paz del corazón, y por eso voy con cuidado de no contarlos sino a quien tengo obligación por santa obediencia: daré buen ánimo diciendo cuán dulces son los padecimientos si hablo con quien padece, pero contarle todos los míos que el Señor me da, eso no.",
+        "Quisiera poder decir de modo que todo el mundo lo oyera la gran gracia que Dios por su piedad concede cuando envía padecimientos, y sobre todo cuando el padecer es sin consuelo; porque entonces el alma queda purificada como el oro en el fuego, y se vuelve hermosa y ligera para volar hacia su Bien, esto es, hacia la dichosa transformación, sin darse cuenta siquiera: lleva la Cruz con Jesús y no lo sabe, y esto procede de la multitud y variedad de los padecimientos, que la sumen en un gran olvido de sí hasta no acordarse ya de que padece.",
+        "Tengo inteligencia de que este es un gran padecer, fecundo y de mucho agrado a Dios, porque el alma llega a ser tan indiferente que ya no sufre ni por padecer ni por gozar, sino que permanece fija en la santísima voluntad de su amado Esposo Jesús, prefiriendo más bien estar crucificada con Él, porque esto es más conforme a su amado Dios, quien en toda su santísima vida no hizo otra cosa sino padecer. En todo esto sea alabado el sumo Bien, que por su infinita bondad se digna dar e infundir esta inteligencia a este gran pecador."
+      ]
+    },
+    {
+      "id": "12-22",
+      "orden": 24,
+      "diasRetiro": "Día 30",
+      "fechasMatch": ["12-22"],
+      "fecha": "22 de diciembre de 1720 · Domingo",
+      "fechaCorta": "22 dic",
+      "mes": "diciembre",
+      "titulo": "Recogimiento y fervor sensible",
+      "tema": "Consuelo espiritual",
+      "fraseDestacada": "«He estado recogido con mucho fervor sensible.»",
+      "parrafos": [
+        "22, domingo. He estado recogido con mucho fervor sensible."
+      ]
+    },
+    {
+      "id": "12-23",
+      "orden": 25,
+      "diasRetiro": "Día 31",
+      "fechasMatch": ["12-23"],
+      "fecha": "23 de diciembre de 1720 · Lunes",
+      "fechaCorta": "23 dic",
+      "mes": "diciembre",
+      "titulo": "La roca firme en medio de las olas tempestuosas",
+      "tema": "Firmeza en la oración",
+      "fraseDestacada": "«En medio de estas olas tempestuosas, el alma permanece como una roca, porque está siempre fija en su amado Bien.»",
+      "parrafos": [
+        "23, lunes. En la oración de la noche estuve con gran paz, suavidad y lágrimas, con alta inteligencia de las infinitas perfecciones de Dios, especialmente de su infinita bondad; luego el resto del día estuve sepultado en desolación e inquietado exteriormente por pensamientos sobre cosas futuras causados por el demonio.",
+        "Con esto de «exteriormente» quiero decir que estos pensamientos llegan como cuando el agua del mar está en borrasca: hinchada por los vientos levanta grandes olas que, al acercarse a las rocas, las golpean como si quisieran destrozarlas y deshacerlas, pero no es así; las golpean, sí, mas no las penetran ni las destruyen. Puede ser que les desgasten un poco la superficie, pero por la dureza de la roca no hay peligro de que las olas, por grandes que sean, la rompan.",
+        "Así sucede con el alma cuando está en oración: en ese caso es una roca, porque Dios la sostiene en su infinita caridad, y por eso puede llamarse roca de firmeza, pues el sumo Bien se la concede. Ahora bien, el demonio, envidioso de este altísimo estado del alma en oración, viendo que no puede arrebatarla de las manos infinitas del Inmenso, intenta al menos perturbarla un poco asaltándola ya con tentaciones, ya con imaginaciones, ya con variedad de pensamientos y, a veces, para engañarla mejor, con sus infames fingimientos, todo para apartarla de la altísima atención a Dios.",
+        "Pero en medio de estas olas tempestuosas de los demonios, el alma permanece como una roca, por estar siempre fija en su amado Bien. Estas olas de pensamientos no sirven sino para rozarla un poco, es decir, para dejarla por un momento sin aquella singularísima y altísima mirada continua a su Amado —aunque entiendo que ni en ese instante está menos en Él; lo digo así para explicarme mejor, porque ni más ni menos sigue allí, y solo le parece al alma haberlo perdido—. Al volverse contra estos asaltos y rechazarlos, le parece a la pobrecita, por perder un poco de atención amorosa, que ya no está en brazos de su caro Esposo; antes bien, Dios me hace entender que sí está y que se complace en verla combatir, y esto le sirve de mayor provecho, porque en virtud de ese padecer del combate se purifica a semejanza de la roca: si antes de la tormenta tenía algo de herrumbre o moho, después de la tormenta queda más limpia porque el embate de las olas la lava.",
+        "Es verdad, sin embargo, que conviene estar prevenidos: cuando vienen estas borrascas de inquietudes y pensamientos, hay que permanecer siempre fijos en Dios sin hacerles caso, porque viendo el enemigo que no se le da importancia, huye burlado al comprobar que con la ayuda de Dios no se le teme. Cuando me hallo en estas borrascas de pensamientos y otras inquietudes, me vuelvo a mi Dios diciéndole: «Bien mío, mirad un poco cómo se encuentra esta pobre alma mía», y luego le pido que, si tal es su santísima voluntad, me libre de ello, y después sigo así. No dejo de confesar que me causan mucho fastidio, pero sea todo por amor del sumo Bien, a quien sea honor y gloria por los siglos eternos. Amén."
+      ]
+    },
+    {
+      "id": "12-24",
+      "orden": 26,
+      "diasRetiro": "Día 32",
+      "fechasMatch": ["12-24"],
+      "fecha": "24 de diciembre de 1720 · Martes · Nochebuena",
+      "fechaCorta": "24 dic",
+      "mes": "diciembre",
+      "titulo": "Nochebuena: ternura ante el Dios hecho hombre",
+      "tema": "Encarnación y Navidad",
+      "fraseDestacada": "«Sentía mucha ternura al recordar el infinito amor de nuestro caro Dios al hacerse hombre y nacer con tanta incomodidad y tanta pobreza.»",
+      "parrafos": [
+        "24, martes. He estado con particular recogimiento y lágrimas, sobre todo en la santa Comunión. En la noche santísima estuve también recogido, aunque no de manera tan particular; sentí igualmente muchas ternuras, especialmente al recordar el infinito amor de nuestro caro Dios al hacerse hombre y nacer con tanta incomodidad y tanta pobreza, y después reposaba así en mi Dios."
+      ]
+    },
+    {
+      "id": "12-25",
+      "orden": 27,
+      "diasRetiro": "Día 33",
+      "fechasMatch": ["12-25"],
+      "fecha": "25 de diciembre de 1720 · Miércoles · Navidad",
+      "fechaCorta": "25 dic",
+      "mes": "diciembre",
+      "titulo": "Navidad: contrición al alba y aridez todo el día",
+      "tema": "Navidad en pobreza interior",
+      "fraseDestacada": "«Hice al alba la santa Confesión con particular ternura de contrición; luego en la Comunión estuve seco como un tronco.»",
+      "parrafos": [
+        "25, día de la santísima Navidad. Hice al alba la santa Confesión con particular ternura de contrición y gran conocimiento de mí mismo; a continuación, en la santísima Comunión, estuve seco como un tronco y permanecí así casi todo el día."
+      ]
+    },
+    {
+      "id": "12-26",
+      "orden": 28,
+      "diasRetiro": "Día 34",
+      "fechasMatch": ["12-26"],
+      "fecha": "26 de diciembre de 1720 · Jueves · San Esteban mártir",
+      "fechaCorta": "26 dic",
+      "mes": "diciembre",
+      "titulo": "Deseo de martirio y oración por Inglaterra",
+      "tema": "Celo apostólico y misericordia",
+      "fraseDestacada": "«Deseaba ir a morir mártir donde se niega el adorabilísimo misterio del Santísimo Sacramento; tuve particular oración por la conversión de Inglaterra.»",
+      "parrafos": [
+        "26, jueves, día de san Esteban mártir. Estuve con particular elevación de espíritu, sobre todo en la santísima Comunión. Deseaba ir a morir mártir allí donde se niega el adorabilísimo misterio del Santísimo Sacramento; hace algún tiempo que la infinita bondad me concede este deseo, pero hoy lo he tenido de modo particular. Sentía gran deseo de la conversión de los herejes, especialmente de Inglaterra y de aquellos reinos vecinos, y por ello hice particular oración en la santísima Comunión.",
+        "Tuve también particular inteligencia de la infinita misericordia, haciéndome conocer nuestro sumo Bien con cuánto infinito amor corrige aquí para que se evite la eternidad de los tormentos: pues sabiendo su infinita majestad el lugar que su infinita justicia tiene preparado para el justísimo y merecidísimo castigo del pecado, su infinita misericordia se mueve a compasión con castigos amorosos, avisando con ellos a sus criaturas pecadoras para que se enmienden, huyan de aquel castigo eterno y, ante todo, le sirvan. Todo esto lo entiendo en un instante, con muchas lágrimas mezcladas con altísima suavidad."
+      ]
+    },
+    {
+      "id": "12-27",
+      "orden": 29,
+      "diasRetiro": "Día 35",
+      "fechasMatch": ["12-27"],
+      "fecha": "27 de diciembre de 1720 · Viernes · San Juan apóstol y evangelista",
+      "fechaCorta": "27 dic",
+      "mes": "diciembre",
+      "titulo": "Beber en la fuente infinita del Corazón de Jesús",
+      "tema": "Amor y dolor unidos",
+      "fraseDestacada": "«Se mezclan amor y dolor; le decía que me dejase saciar la sed del santo amor, dejándome beber de la infinita fuente de su santísimo Corazón.»",
+      "parrafos": [
+        "27, día de san Juan apóstol y evangelista. He sido movido por la infinita Bondad a un gran reposo y suavidad, sobre todo en la santísima Comunión, sintiendo con inteligencia infusa y altísimas consolaciones del Espíritu un cierto reposo del alma entremezclado con las penas del Redentor, en las cuales el alma se complace: se mezclan amor y dolor, cosa que no sé dar a entender porque no se puede explicar.",
+        "Mientras ayudaba a la santa Misa y veía con los ojos corporales a mi Jesús Sacramentado, le pedía que me enviase los serafines para asaetarme de amor; esto nace de los ímpetus amorosos que la infinita piedad concede al corazón. Le decía aún que me dejase saciar la sed del santísimo amor, dejándome beber de la infinita fuente de su santísimo Corazón; pero esto último me ocurrió en la santísima Comunión."
+      ]
+    },
+    {
+      "id": "12-28",
+      "orden": 30,
+      "diasRetiro": "Día 36",
+      "fechasMatch": ["12-28"],
+      "fecha": "28 de diciembre de 1720 · Sábado · Santos Inocentes",
+      "fechaCorta": "28 dic",
+      "mes": "diciembre",
+      "titulo": "La huida a Egipto y un milagro de misericordia",
+      "tema": "María Dolorosa y misericordia",
+      "fraseDestacada": "«Le digo a mi divino Salvador que no me puedo llamar sino un milagro de sus infinitas misericordias.»",
+      "parrafos": [
+        "28, día de los santos Inocentes. Por la mañana estaba árido y tenía pesadez de cabeza; permanecí así un buen rato hasta que llegó la hora deseada de la santísima Comunión, después de la cual fui movido por la infinita bondad a un grandísimo y altísimo recogimiento y a grandes afectos amorosos en coloquios con nuestro caro Esposo.",
+        "Me vino entonces un recuerdo de la huida a Egipto, con tanta incomodidad y padecimiento suyo, y también el dolor de María santísima y de san José, pero en particular de María santísima. Se mezclaban en mi pobrísima alma el dolor y el amor con grandes lágrimas y suavidad. De todo esto tiene el alma inteligencia infusa y altísima —a veces de todo en conjunto, a veces de un solo misterio—, pero lo entiende en un momento, sin formas corpóreas ni imaginarias, pues Dios se lo infunde por obra de su infinita caridad y misericordia; al mismo tiempo que el alma lo entiende altísimamente, o se complace o se conduele según los misterios, mezclándose por lo común siempre la santa complacencia.",
+        "Por la tarde tuve particular contrición de mis grandes pecados, defectos y faltas innumerables, conociendo ser un abismo de ingratitud; también durante el día tuve particular conocimiento de mí mismo. Sé que digo a mi divino Salvador que no me puedo llamar otra cosa sino un milagro de sus infinitas misericordias; sea por todos alabado y engrandecido su santísimo Nombre. Amén."
+      ]
+    },
+    {
+      "id": "12-29",
+      "orden": 31,
+      "diasRetiro": "Día 37",
+      "fechasMatch": ["12-29"],
+      "fecha": "29 de diciembre de 1720 · Domingo",
+      "fechaCorta": "29 dic",
+      "mes": "diciembre",
+      "titulo": "Reparación y reverencia al Santísimo Sacramento",
+      "tema": "Adoración eucarística",
+      "fraseDestacada": "«Quisiera que se alzase el estandarte de la santa Fe para que se extendiese la devoción, reverencia, amor y frecuentes adoraciones al Santísimo Sacramento.»",
+      "parrafos": [
+        "29, domingo. En la oración de la noche estuve en paz y también un poco distraído; tuve particular recogimiento en la ofrenda de su santísima vida, muerte y pasión, así como en las súplicas especialmente por los herejes, y sentí una moción particular de orar por la conversión de Inglaterra, sobre todo porque quisiera que se alzase el estandarte de la santa Fe para que se extendiese la devoción, reverencia, obsequio, amor y frecuentes adoraciones al Santísimo Sacramento allí donde no se cree.",
+        "En la santísima Comunión estuve casi insensible y luego me sobrevinieron también distracciones. Por la tarde estuve recogido y me sentí movido a reparar las irreverencias, sobre todo en la iglesia, sintiéndome impulsado a remediarlas mediante las correcciones, como con la gracia de Dios voy haciendo. Me nace decir: «¡Ah, caro Jesús mío!, huyamos ahora mismo de la iglesia, y que los ángeles puedan llevarse el Santísimo Sacramento a un lugar donde no sea tan profanado con irreverencias y ofensas graves». Le pido que me dé gracia de llorar lágrimas de sangre, como tanto deseo."
+      ]
+    },
+    {
+      "id": "12-30",
+      "orden": 32,
+      "diasRetiro": "Día 38",
+      "fechasMatch": ["12-30"],
+      "fecha": "30 de diciembre de 1720 · Lunes",
+      "fechaCorta": "30 dic",
+      "mes": "diciembre",
+      "titulo": "En toda tribulación, hágase la voluntad de Dios",
+      "tema": "Abandono en Dios",
+      "fraseDestacada": "«En todo hágase la voluntad de nuestro caro Dios. Amén.»",
+      "parrafos": [
+        "30, lunes. Estuve recogido antes, y luego en la santísima Comunión estuve también particularmente recogido y movido a lágrimas. El resto del día estuve en distracciones grandísimas, sobre todo con pensamientos de cosas futuras: el enemigo me ponía delante que habrían de venirme grandes tribulaciones respecto a mi familia, y tuve también particular desolación. En todo hágase la voluntad de nuestro caro Dios. Amén."
+      ]
+    },
+    {
+      "id": "12-31",
+      "orden": 33,
+      "diasRetiro": "Día 39",
+      "fechasMatch": ["12-31"],
+      "fecha": "31 de diciembre de 1720 · Martes · San Silvestre",
+      "fechaCorta": "31 dic",
+      "mes": "diciembre",
+      "titulo": "Paz interior al cerrar el año",
+      "tema": "Serenidad y constancia",
+      "fraseDestacada": "«He estado árido y distraído, pero con paz interna; hacia la tarde estuve particularmente recogido.»",
+      "parrafos": [
+        "31, día de san Silvestre. He estado árido y distraído, pero con paz interna, molestado por los pensamientos antes dichos; en la santísima Comunión estuve en paz, sí, pero casi insensible y duro en los afectos. Hacia la tarde estuve particularmente recogido."
+      ]
+    },
+    {
+      "id": "01-01",
+      "orden": 34,
+      "diasRetiro": "Día 40",
+      "fechasMatch": ["01-01"],
+      "fecha": "1 de enero de 1721 · Miércoles · Circuncisión del Señor",
+      "fechaCorta": "1 ene",
+      "mes": "enero",
+      "titulo": "Unión con la santísima Humanidad y Divinidad de Jesús",
+      "tema": "Cumbre mística del retiro",
+      "fraseDestacada": "«Si durasen bien mil años, no le parecería a mi entender sino un momento, porque el alma está en su Bien infinito.»",
+      "parrafos": [
+        "Primer miércoles, primero de enero de 1721. Fui altísimamente elevado por la infinita caridad de nuestro dulcísimo Dios a gran recogimiento y lágrimas en abundancia, sobre todo después de la santísima Comunión, en la cual sentí afectos muy sensibles de santo amor, pareciéndome licuado en Dios. Le contaba a mi Jesús mis miserias con gran confianza, sin fatiga y con gran dulzura; le exponía los escrúpulos que puedo sentir por un voto que tengo de privar al cuerpo de todos los gustos superfluos, y le decía que Él sabe que cuando tengo hambre siento gusto incluso al comer pan seco. Entonces sentí decir suavemente en mi interior: «Pero esto es necesario». Al oírlo se me deshacía el corazón y prorrumpía en tiernísimas lágrimas mezcladas con afectos de amor.",
+        "Tuve también conocimiento del alma unida en vínculo de amor a la santísima Humanidad y, juntamente, licuada y elevada al altísimo y sensible conocimiento de la Divinidad; porque siendo Jesús Dios y Hombre, no puede estar el alma unida con santísimo amor a la santísima Humanidad sin quedar al mismo tiempo licuada y elevada al alto y sensible conocimiento de la Divinidad. Esta estupenda y altísima maravilla no puede ni decirse ni explicarse siquiera por quien la experimenta, y es imposible porque el alma entiende porque Dios quiere, prueba dulcísimas y altísimas maravillas porque el Inmenso se lo hace comprender, mas luego decirlo es imposibilísimo: son cosas que se prueban y entienden en un instante —al menos así le parece al alma—, porque aunque durasen bien mil años, no le parecería a mi entender sino un momento, ya que el alma está en su Bien infinito y no desea otra cosa sino su gloria, su amor, y que sea reverenciado y amado por todos.",
+        "He tenido otras gracias muy particulares, sobre todo al meditar el misterio santísimo de la Circuncisión y también al ayudar a la santa Misa: sentía una luz tan altísima de la gran caridad que Dios usa conmigo y de mi miseria, ingratitud y vida, que ni siquiera me atrevía a alzar los ojos para mirar la imagen de María santísima, y siempre con grandes lágrimas mezcladas con suavidad, especialmente al contemplar a mi Esposo Jesús Sacramentado."
+      ]
+    }
+  ]
+}
