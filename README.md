@@ -7,8 +7,8 @@
 Aplicación web progresiva (**PWA**) y aplicación nativa para **Android (APK)** de bolsillo, **100 % offline-first**, con **audio neuronal Opus offline**, sin rastreadores y sin dependencias externas, concebida para la oración personal y comunitaria en la espiritualidad de la **Congregación de la Pasión de Jesucristo (Misioneros Pasionistas)**.
 
 - **Aplicación web (instalable en móvil y escritorio):** https://gmhh801.github.io/devocionario-pasionista/
-- **Aplicación Android (APK firmada, `15.7 MB`, Android 6.0+):** [Descargar `Devocionario-Pasionista-v0.3.2.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.3.2/Devocionario-Pasionista-v0.3.2.apk) · [Ver todos los lanzamientos](https://github.com/gmhh801/devocionario-pasionista/releases)
-- **Versión actual:** `v0.3.2`
+- **Aplicación Android (APK firmada, `15.7 MB`, Android 6.0+):** [Descargar `Devocionario-Pasionista-v0.3.3.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.3.3/Devocionario-Pasionista-v0.3.3.apk) · [Ver todos los lanzamientos](https://github.com/gmhh801/devocionario-pasionista/releases)
+- **Versión actual:** `v0.3.3`
 - **Edición digital, recopilación y diseño:** Geovani Misael Hernández ([ORCID `0009-0005-8161-5166`](https://orcid.org/0009-0005-8161-5166) · [Portafolio](https://gmhh801.github.io/))
 - **Desarrollo técnico:** asistido por IA (Antigravity)
 
@@ -16,7 +16,7 @@ Aplicación web progresiva (**PWA**) y aplicación nativa para **Android (APK)**
 
 ## Descarga e instalación en Android (APK)
 
-1. Descarga el archivo firmado **[`Devocionario-Pasionista-v0.3.2.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.3.2/Devocionario-Pasionista-v0.3.2.apk)** desde la sección de [Releases de GitHub](https://github.com/gmhh801/devocionario-pasionista/releases/tag/v0.3.2).
+1. Descarga el archivo firmado **[`Devocionario-Pasionista-v0.3.3.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.3.3/Devocionario-Pasionista-v0.3.3.apk)** desde la sección de [Releases de GitHub](https://github.com/gmhh801/devocionario-pasionista/releases/tag/v0.3.3).
 2. Ábrelo desde tu gestor de descargas en Android (si es la primera vez, autoriza *Instalar aplicaciones desconocidas* para tu navegador o gestor de archivos).
 3. Una vez instalada (`com.pasionistasreg.devocionario`, `minSdk 23`, `targetSdk 35`), la app funciona **100 % sin conexión** e incluye:
    - **Audio continuo con pantalla bloqueada (`MediaPlayer` + `MediaSession`):** servicio nativo en primer plano con controles en la pantalla de bloqueo (*Anterior*, *Pausar/Continuar*, *Siguiente*, *Detener*) y sincronización automática de cuentas y estaciones al volver a la app.

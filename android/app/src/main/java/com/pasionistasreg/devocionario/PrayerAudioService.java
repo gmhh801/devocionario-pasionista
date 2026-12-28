@@ -106,6 +106,7 @@ public class PrayerAudioService extends Service {
                 obj.put("playing", false);
                 obj.put("completed", false);
                 obj.put("stepIdx", 0);
+                obj.put("fileIdx", 0);
                 obj.put("totalSteps", 0);
                 obj.put("label", "");
                 obj.put("title", "");
@@ -117,6 +118,7 @@ public class PrayerAudioService extends Service {
             obj.put("playing", s.playing);
             obj.put("completed", s.completed);
             obj.put("stepIdx", s.stepIdx);
+            obj.put("fileIdx", s.fileIdx);
             obj.put("totalSteps", s.steps.size());
             obj.put("title", s.sessionTitle);
             String lbl = (s.stepIdx >= 0 && s.stepIdx < s.steps.size()) ? s.steps.get(s.stepIdx).label : s.sessionTitle;
