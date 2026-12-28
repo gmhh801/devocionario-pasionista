@@ -5,6 +5,17 @@
 // - Sincroniza resaltado visual, desplazamiento suave, campanilla y cuentas del rosario
 // ==========================================================================
 
+import {
+  hasNativeAudioPlayer,
+  onNativeAudioState,
+  nativeAudioPlayQueue,
+  nativeAudioToggle,
+  nativeAudioNext,
+  nativeAudioPrev,
+  nativeAudioStop,
+  nativeAudioSetOptions,
+} from './native-bridge.js';
+
 export const COMMON_PRAYER_TEXT = {
   gloria:
     'Gloria al Padre, y al Hijo, y al Espíritu Santo. Como era en el principio, ahora y siempre, por los siglos de los siglos. Amén.',
@@ -362,7 +373,7 @@ export function buildDevotionScript(data, ctx = {}) {
     const recorded = hasRecordedAudio(data, variante.id);
     const audioDir = data.id === 'siete-dolores' ? 'siete-dolores' : 'cinco-llagas';
     const mysteryPrefix = data.id === 'siete-dolores' ? 'dolor' : 'llaga';
-    const estrofaFile = data.id === 'siete-dolores' ? 'jaculatoria.mp3' : 'estrofa.mp3';
+    const estrofaFile = data.id === 'siete-dolores' ? 'jaculatoria.ogg' : 'estrofa.ogg';
     const estrofaTexto = variante.estrofa
       ? variante.estrofa.versos.join(' ')
       : '¡Oh María, Madre de los Dolores, ruega por nosotros!';
@@ -375,7 +386,7 @@ export function buildDevotionScript(data, ctx = {}) {
     steps.push({
       label: 'Inicio de la Corona',
       text: `${data.titulo}. ${inicioSpoken}`,
-      audioSrc: recorded ? `./audio/${audioDir}/inicio.mp3` : null,
+      audioSrc: recorded ? `./audio/${audioDir}/inicio.ogg` : null,
       targetSelector: '#corona-inicio',
       pauseMs: 500,
     });
@@ -384,7 +395,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: 'Inicio · Gloria al Padre',
         text: COMMON_PRAYER_TEXT.gloria,
-        audioSrc: recorded ? './audio/comunes/gloria.mp3' : null,
+        audioSrc: recorded ? './audio/comunes/gloria.ogg' : null,
         targetSelector: '#corona-inicio',
         pauseMs: variante.estrofa ? 450 : 850,
         chimeAfter: !variante.estrofa,
@@ -415,7 +426,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${m.numero} · ${m.titulo}`,
         text: `${m.numero}. ${m.titulo}. ${bodyText}`.trim(),
-        audioSrc: recorded ? `./audio/${audioDir}/${mysteryPrefix}-${mIdx + 1}.mp3` : null,
+        audioSrc: recorded ? `./audio/${audioDir}/${mysteryPrefix}-${mIdx + 1}.ogg` : null,
         targetSelector: `#mystery-${mIdx}`,
         pauseMs: m.silencio ? 1600 : 750,
       });
@@ -427,7 +438,7 @@ export function buildDevotionScript(data, ctx = {}) {
           steps.push({
             label: `${m.numero} · Gloria ${i} de ${cfg.glorias}`,
             text: COMMON_PRAYER_TEXT.gloria,
-            audioSrc: recorded ? './audio/comunes/gloria.mp3' : null,
+            audioSrc: recorded ? './audio/comunes/gloria.ogg' : null,
             targetSelector: `#mystery-${mIdx}`,
             beadId,
             mysteryIdx: mIdx,
@@ -437,7 +448,7 @@ export function buildDevotionScript(data, ctx = {}) {
         steps.push({
           label: `${m.numero} · Avemaría`,
           text: COMMON_PRAYER_TEXT.avemaria,
-          audioSrc: recorded ? './audio/comunes/avemaria.mp3' : null,
+          audioSrc: recorded ? './audio/comunes/avemaria.ogg' : null,
           targetSelector: `#mystery-${mIdx}`,
           beadId: `m${mIdx}_am`,
           mysteryIdx: mIdx,
@@ -448,7 +459,7 @@ export function buildDevotionScript(data, ctx = {}) {
         steps.push({
           label: `${m.numero} · Padrenuestro`,
           text: COMMON_PRAYER_TEXT.padrenuestro,
-          audioSrc: recorded ? './audio/comunes/padrenuestro.mp3' : null,
+          audioSrc: recorded ? './audio/comunes/padrenuestro.ogg' : null,
           targetSelector: `#mystery-${mIdx}`,
           beadId: `m${mIdx}_pn`,
           mysteryIdx: mIdx,
@@ -458,7 +469,7 @@ export function buildDevotionScript(data, ctx = {}) {
           steps.push({
             label: `${m.numero} · Avemaría ${i} de ${cfg.avemarias}`,
             text: COMMON_PRAYER_TEXT.avemaria,
-            audioSrc: recorded ? './audio/comunes/avemaria.mp3' : null,
+            audioSrc: recorded ? './audio/comunes/avemaria.ogg' : null,
             targetSelector: `#mystery-${mIdx}`,
             beadId: `m${mIdx}_am${i}`,
             mysteryIdx: mIdx,
@@ -468,7 +479,7 @@ export function buildDevotionScript(data, ctx = {}) {
         steps.push({
           label: `${m.numero} · Gloria al Padre`,
           text: COMMON_PRAYER_TEXT.gloria,
-          audioSrc: recorded ? './audio/comunes/gloria.mp3' : null,
+          audioSrc: recorded ? './audio/comunes/gloria.ogg' : null,
           targetSelector: `#mystery-${mIdx}`,
           beadId: `m${mIdx}_gl`,
           mysteryIdx: mIdx,
@@ -499,7 +510,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `Conclusión · ${variante.cierre.titulo}`,
         text: `${versiculoTxt}${variante.cierre.titulo}. ${variante.cierre.texto}`,
-        audioSrc: recorded ? `./audio/${audioDir}/cierre.mp3` : null,
+        audioSrc: recorded ? `./audio/${audioDir}/cierre.ogg` : null,
         targetSelector: '#corona-cierre',
         pauseMs: 650,
         chimeAfter: !(data.cuentasPorMisterio.cierreAvemarias > 0),
@@ -510,7 +521,7 @@ export function buildDevotionScript(data, ctx = {}) {
         steps.push({
           label: `Conclusión · Avemaría ${i} de ${cierreAm}`,
           text: COMMON_PRAYER_TEXT.avemaria,
-          audioSrc: recorded ? './audio/comunes/avemaria.mp3' : null,
+          audioSrc: recorded ? './audio/comunes/avemaria.ogg' : null,
           targetSelector: '#corona-cierre',
           beadId: `cierre_am${i}`,
           isCierreBead: true,
@@ -522,7 +533,7 @@ export function buildDevotionScript(data, ctx = {}) {
         steps.push({
           label: 'Jaculatoria Pasionista',
           text: COMMON_PRAYER_TEXT.jaculatoria,
-          audioSrc: recorded ? './audio/comunes/jaculatoria-pasionista.mp3' : null,
+          audioSrc: recorded ? './audio/comunes/jaculatoria-pasionista.ogg' : null,
           targetSelector: '#stanza-reveal-cierre',
           fallbackSelector: '#corona-cierre',
           revealCierre: true,
@@ -553,7 +564,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: 'Viacrucis · Introducción',
         text: `${data.titulo}. ${data.oracionInicial.texto}`,
-        audioSrc: './audio/viacrucis/intro.mp3',
+        audioSrc: './audio/viacrucis/intro.ogg',
         targetSelector: '#vc-intro-block',
         vcPaso: 0,
         pauseMs: 900,
@@ -573,7 +584,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${est.romano} Estación · ${est.titulo}`,
         text: `${ordNombre} Estación: ${est.titulo}. ${aclamacionTxt}`,
-        audioQueue: [`./audio/viacrucis/est-${tag}-titulo.mp3`, './audio/viacrucis/aclamacion.mp3'],
+        audioQueue: [`./audio/viacrucis/est-${tag}-titulo.ogg`, './audio/viacrucis/aclamacion.ogg'],
         targetSelector: '#vc-open-lightbox',
         fallbackSelector: '#vc-station-block',
         vcPaso: est.numero,
@@ -582,7 +593,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${est.romano} Estación · Meditación`,
         text: `${est.lectura || ''} ${est.meditacion || ''} ${est.oracion || ''}`.trim(),
-        audioSrc: `./audio/viacrucis/est-${tag}-med.mp3`,
+        audioSrc: `./audio/viacrucis/est-${tag}-med.ogg`,
         targetSelector: '#vc-station-block',
         scrollSelector: '#vc-med-wrap',
         vcPaso: est.numero,
@@ -591,7 +602,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${est.romano} Estación · Padrenuestro`,
         text: COMMON_PRAYER_TEXT.padrenuestro,
-        audioSrc: './audio/comunes/padrenuestro.mp3',
+        audioSrc: './audio/comunes/padrenuestro.ogg',
         targetSelector: '#vc-station-block',
         vcPaso: est.numero,
         vcBeadId: `e${est.numero}_pn`,
@@ -600,7 +611,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${est.romano} Estación · Avemaría`,
         text: COMMON_PRAYER_TEXT.avemaria,
-        audioSrc: './audio/comunes/avemaria.mp3',
+        audioSrc: './audio/comunes/avemaria.ogg',
         targetSelector: '#vc-station-block',
         vcPaso: est.numero,
         vcBeadId: `e${est.numero}_am`,
@@ -609,7 +620,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${est.romano} Estación · Gloria al Padre`,
         text: COMMON_PRAYER_TEXT.gloria,
-        audioSrc: './audio/comunes/gloria.mp3',
+        audioSrc: './audio/comunes/gloria.ogg',
         targetSelector: '#vc-station-block',
         vcPaso: est.numero,
         vcBeadId: `e${est.numero}_gl`,
@@ -618,7 +629,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${est.romano} Estación · Jaculatoria`,
         text: data.jaculatoria,
-        audioSrc: './audio/viacrucis/jaculatoria.mp3',
+        audioSrc: './audio/viacrucis/jaculatoria.ogg',
         targetSelector: '#vc-jaculatoria-reveal',
         fallbackSelector: '#vc-station-block',
         vcPaso: est.numero,
@@ -630,7 +641,7 @@ export function buildDevotionScript(data, ctx = {}) {
     steps.push({
       label: 'Viacrucis · Oración final',
       text: `${data.oracionFinal.titulo}. ${data.oracionFinal.texto} ${COMMON_PRAYER_TEXT.jaculatoria}`,
-      audioSrc: './audio/viacrucis/final.mp3',
+      audioSrc: './audio/viacrucis/final.ogg',
       targetSelector: '#vc-final-block',
       vcPaso: 15,
       pauseMs: 700,
@@ -643,7 +654,7 @@ export function buildDevotionScript(data, ctx = {}) {
     steps.push({
       label: 'Siete Palabras · Oración inicial',
       text: `${data.titulo}. ${data.oracionInicial} ${data.invocacion}`,
-      audioQueue: ['./audio/siete-palabras/inicio.mp3', './audio/siete-palabras/invocacion.mp3'],
+      audioQueue: ['./audio/siete-palabras/inicio.ogg', './audio/siete-palabras/invocacion.ogg'],
       targetSelector: '#palabras-inicio',
       pauseMs: 900,
       chimeAfter: true,
@@ -653,7 +664,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${p.numero} (${p.cita})`,
         text: `${p.numero}. ${p.texto}`,
-        audioSrc: `./audio/siete-palabras/p-${idx + 1}.mp3`,
+        audioSrc: `./audio/siete-palabras/p-${idx + 1}.ogg`,
         targetSelector: `#palabra-${idx}`,
         palabraIdx: idx,
         pauseMs: 1200,
@@ -661,7 +672,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `${p.numero} · Invocación`,
         text: data.invocacion,
-        audioSrc: './audio/siete-palabras/invocacion.mp3',
+        audioSrc: './audio/siete-palabras/invocacion.ogg',
         targetSelector: `#stanza-reveal-palabra-${idx}`,
         fallbackSelector: `#palabra-${idx}`,
         revealPalabraIdx: idx,
@@ -674,7 +685,7 @@ export function buildDevotionScript(data, ctx = {}) {
     steps.push({
       label: 'Siete Palabras · Oración conclusiva',
       text: data.oracionFinal,
-      audioSrc: './audio/siete-palabras/cierre.mp3',
+      audioSrc: './audio/siete-palabras/cierre.ogg',
       targetSelector: '#palabras-cierre',
       pauseMs: 700,
       chimeAfter: true,
@@ -693,7 +704,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `Grado ${item.num}`,
         text: yaTieneResp ? cuerpo : `${cuerpo} ${variante.respuesta}`,
-        audioQueue: recorded ? [`./audio/grados-pasion/g-${tag}.mp3`, './audio/grados-pasion/resp.mp3'] : null,
+        audioQueue: recorded ? [`./audio/grados-pasion/g-${tag}.ogg`, './audio/grados-pasion/resp.ogg'] : null,
         targetSelector: `#grado-${idx}`,
         pauseMs: 750,
       });
@@ -702,7 +713,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: variante.oracionFinal.titulo,
         text: `${variante.oracionFinal.titulo}. ${variante.oracionFinal.texto}`,
-        audioSrc: recorded ? './audio/grados-pasion/cierre.mp3' : null,
+        audioSrc: recorded ? './audio/grados-pasion/cierre.ogg' : null,
         targetSelector: '#grados-cierre',
         pauseMs: 700,
         chimeAfter: true,
@@ -716,16 +727,16 @@ export function buildDevotionScript(data, ctx = {}) {
     const dir = data.id;
     const respAudioFor = (respText = '') => {
       const low = respText.toLowerCase();
-      if (low.includes('ruega')) return './audio/comunes/resp-ruega.mp3';
-      if (low.includes('líbranos') || low.includes('libranos')) return './audio/comunes/resp-libranos.mp3';
-      return './audio/comunes/resp-piedad.mp3';
+      if (low.includes('ruega')) return './audio/comunes/resp-ruega.ogg';
+      if (low.includes('líbranos') || low.includes('libranos')) return './audio/comunes/resp-libranos.ogg';
+      return './audio/comunes/resp-piedad.ogg';
     };
 
     if (data.apertura?.length) {
       steps.push({
         label: 'Invocación inicial',
         text: data.apertura.join(' '),
-        audioSrc: recorded ? `./audio/${dir}/apertura.mp3` : null,
+        audioSrc: recorded ? `./audio/${dir}/apertura.ogg` : null,
         targetSelector: '#litany-apertura',
         pauseMs: 650,
       });
@@ -736,7 +747,7 @@ export function buildDevotionScript(data, ctx = {}) {
         steps.push({
           label: `${linea} (${lIdx + 1}/${b.lineas.length})`,
           text: `${linea}, ${b.respuesta}`,
-          audioQueue: recorded ? [`./audio/${dir}/b${bIdx}-${lIdx}.mp3`, respSrc] : null,
+          audioQueue: recorded ? [`./audio/${dir}/b${bIdx}-${lIdx}.ogg`, respSrc] : null,
           targetSelector: `#litany-row-${bIdx}-${lIdx}`,
           pauseMs: 280,
         });
@@ -746,7 +757,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: 'Cordero de Dios',
         text: data.cordero.map((c) => `${c.invocacion} ${c.respuesta}`).join(' '),
-        audioSrc: recorded ? `./audio/${dir}/cordero.mp3` : null,
+        audioSrc: recorded ? `./audio/${dir}/cordero.ogg` : null,
         targetSelector: '#litany-cordero',
         pauseMs: 650,
       });
@@ -755,7 +766,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: 'Antífona',
         text: data.antifona.map((a) => a.texto).join(' '),
-        audioSrc: recorded ? `./audio/${dir}/antifona.mp3` : null,
+        audioSrc: recorded ? `./audio/${dir}/antifona.ogg` : null,
         targetSelector: '#litany-antifona',
         pauseMs: 650,
       });
@@ -764,7 +775,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: data.oracionFinal.titulo,
         text: `${data.oracionFinal.titulo}. ${data.oracionFinal.parrafos.join(' ')} ${data.despedida || ''}`.trim(),
-        audioSrc: recorded ? `./audio/${dir}/cierre.mp3` : null,
+        audioSrc: recorded ? `./audio/${dir}/cierre.ogg` : null,
         targetSelector: '#litany-cierre',
         pauseMs: 700,
         chimeAfter: true,
@@ -780,7 +791,7 @@ export function buildDevotionScript(data, ctx = {}) {
     steps.push({
       label: `Hora · ${cur.etiqueta}`,
       text: `Reloj de la Pasión. ${cur.etiqueta}. ${cur.texto} ${data.jaculatoriaSugerida}`,
-      audioQueue: [`./audio/reloj-pasion/h-${hTag(cur.hora)}.mp3`, './audio/reloj-pasion/jaculatoria.mp3'],
+      audioQueue: [`./audio/reloj-pasion/h-${hTag(cur.hora)}.ogg`, './audio/reloj-pasion/jaculatoria.ogg'],
       targetSelector: '#clock-hero',
       pauseMs: 800,
       chimeAfter: true,
@@ -793,7 +804,7 @@ export function buildDevotionScript(data, ctx = {}) {
       steps.push({
         label: `Estrofa ${idx + 1} de ${data.estrofas.length}`,
         text: est.join(' '),
-        audioSrc: `./audio/soneto/est-${idx + 1}.mp3`,
+        audioSrc: `./audio/soneto/est-${idx + 1}.ogg`,
         targetSelector: `#poem-stanza-${idx}`,
         pauseMs: 950,
         chimeAfter: idx === data.estrofas.length - 1,
@@ -811,7 +822,7 @@ export function buildDevotionScript(data, ctx = {}) {
             ? `${data.diasRetiro} · Párrafo ${idx + 1} de ${paras.length}`
             : `${data.diasRetiro} · ${data.fechaCorta}`,
         text: p,
-        audioSrc: `./audio/diario/${data.entryId}-p${idx}.mp3`,
+        audioSrc: `./audio/diario/${data.entryId}-p${idx}.ogg`,
         targetSelector: `#diario-p-${idx}`,
         pauseMs: idx === paras.length - 1 ? 850 : 480,
         chimeAfter: idx === paras.length - 1,
@@ -849,9 +860,79 @@ export function createAudioController(hooks) {
     runToken: 0,
     currentBeadId: null,
     lastAutoScrollAt: 0,
+    nativeMode: false,
+    nativeLastAppliedIdx: -1,
   };
 
   engine.audioEl.preload = 'auto';
+
+  function handleNativeState(snap) {
+    if (!engine.active || !engine.nativeMode || !snap) return;
+
+    if (!snap.active) {
+      const wasCompleted = engine.completed;
+      const doneInfo = {
+        devocionId: engine.devocionId,
+        tipo: engine.devocionTipo,
+      };
+      engine.active = false;
+      engine.playing = false;
+      engine.paused = false;
+      engine.completed = false;
+      engine.nativeMode = false;
+      clearHighlight();
+      notifyUI();
+      if (wasCompleted) {
+        hooks.onPlaybackComplete?.(doneInfo);
+      }
+      return;
+    }
+
+    const prevIdx = engine.stepIdx;
+    const nextIdx = Math.max(0, Math.min(engine.steps.length - 1, Number(snap.stepIdx) || 0));
+
+    if (nextIdx > prevIdx) {
+      const from = Math.max(0, engine.nativeLastAppliedIdx + 1);
+      for (let k = from; k < nextIdx; k += 1) {
+        applyStepCompletion(engine.steps[k], { silent: true });
+      }
+      engine.nativeLastAppliedIdx = Math.max(engine.nativeLastAppliedIdx, nextIdx - 1);
+    } else if (nextIdx < prevIdx) {
+      for (let k = prevIdx; k >= nextIdx; k -= 1) {
+        revertStepState(engine.steps[k]);
+      }
+      engine.nativeLastAppliedIdx = nextIdx - 1;
+    }
+
+    if (snap.completed && engine.nativeLastAppliedIdx < engine.steps.length - 1) {
+      const from = Math.max(0, engine.nativeLastAppliedIdx + 1);
+      for (let k = from; k < engine.steps.length; k += 1) {
+        applyStepCompletion(engine.steps[k], { silent: true });
+      }
+      engine.nativeLastAppliedIdx = engine.steps.length - 1;
+    }
+
+    engine.stepIdx = nextIdx;
+    engine.playing = Boolean(snap.playing);
+    engine.completed = Boolean(snap.completed);
+    engine.paused = !engine.playing && !engine.completed;
+
+    if (engine.completed) {
+      clearHighlight();
+      notifyUI();
+      return;
+    }
+
+    const step = engine.steps[nextIdx];
+    ensureStepVisibleState(step);
+    requestAnimationFrame(() => {
+      if (!engine.active || !engine.nativeMode) return;
+      notifyUI();
+      applyHighlight(step);
+    });
+  }
+
+  onNativeAudioState(handleNativeState);
 
   function clearTimersAndMedia() {
     if (engine.pauseTimer) {
@@ -1291,12 +1372,49 @@ export function createAudioController(hooks) {
     engine.clipIdx = 0;
     engine.mode = recordedAvailable ? 'recorded' : 'tts';
 
+    if (recordedAvailable && hasNativeAudioPlayer()) {
+      clearTimersAndMedia();
+      stopAmbient({ fadeSec: 0.2 });
+      engine.nativeMode = true;
+      engine.nativeLastAppliedIdx = engine.stepIdx - 1;
+      engine.playing = true;
+      engine.paused = false;
+
+      const startStep = engine.steps[engine.stepIdx];
+      ensureStepVisibleState(startStep);
+      requestAnimationFrame(() => {
+        if (!engine.active || !engine.nativeMode) return;
+        notifyUI();
+        applyHighlight(startStep);
+      });
+
+      nativeAudioPlayQueue({
+        title: engine.devocionTitle || 'Devocionario Pasionista',
+        startIndex: engine.stepIdx,
+        rate: engine.rate,
+        chime: engine.chime,
+        ambient: engine.ambient,
+        steps: engine.steps.map((s) => ({
+          label: s.label || engine.devocionTitle || 'Oración',
+          files: getStepClips(s),
+          pauseMs: Math.round((s.pauseMs || 500) / Math.max(0.75, engine.rate)),
+          chimeAfter: Boolean(s.chimeAfter),
+        })),
+      });
+      return true;
+    }
+
+    engine.nativeMode = false;
     playCurrentStep();
     return true;
   }
 
   function pause() {
     if (!engine.active || !engine.playing) return;
+    if (engine.nativeMode) {
+      nativeAudioToggle();
+      return;
+    }
     engine.playing = false;
     engine.paused = true;
     engine.runToken += 1;
@@ -1316,6 +1434,10 @@ export function createAudioController(hooks) {
   function resume() {
     if (!engine.active) return;
     if (engine.playing) return;
+    if (engine.nativeMode) {
+      nativeAudioToggle();
+      return;
+    }
 
     // Si estaba al final y el usuario pulsa Play de nuevo, volver al principio
     if (!engine.paused && engine.stepIdx >= engine.steps.length - 1) {
@@ -1364,6 +1486,10 @@ export function createAudioController(hooks) {
 
   function next() {
     if (!engine.active) return;
+    if (engine.nativeMode) {
+      nativeAudioNext();
+      return;
+    }
     const currentStep = engine.steps[engine.stepIdx];
     // Al adelantar, marcar la cuenta/paso que se saltó como rezado
     applyStepCompletion(currentStep, { silent: true });
@@ -1380,6 +1506,10 @@ export function createAudioController(hooks) {
 
   function prev() {
     if (!engine.active) return;
+    if (engine.nativeMode) {
+      nativeAudioPrev();
+      return;
+    }
     const currentStep = engine.steps[engine.stepIdx];
     // Si el paso actual ya estaba marcado por algún motivo, desmarcarlo también
     revertStepState(currentStep);
@@ -1398,7 +1528,9 @@ export function createAudioController(hooks) {
     engine.rate = val;
     localStorage.setItem(AUDIO_STORAGE.rate, String(engine.rate));
     if (engine.active) {
-      if (engine.mode === 'recorded') {
+      if (engine.nativeMode) {
+        nativeAudioSetOptions({ rate: engine.rate });
+      } else if (engine.mode === 'recorded') {
         engine.audioEl.playbackRate = engine.rate;
       } else if (engine.playing) {
         playCurrentStep();
@@ -1416,6 +1548,9 @@ export function createAudioController(hooks) {
   function setChime(enabled) {
     engine.chime = Boolean(enabled);
     localStorage.setItem(AUDIO_STORAGE.chime, String(engine.chime));
+    if (engine.active && engine.nativeMode) {
+      nativeAudioSetOptions({ chime: engine.chime });
+    }
     if (engine.chime) playSoftChime();
     notifyUI();
     return engine.chime;
@@ -1440,7 +1575,9 @@ export function createAudioController(hooks) {
     const valid = ['none', 'capilla', 'lluvia', 'vigilia'].includes(mode) ? mode : 'none';
     engine.ambient = valid;
     localStorage.setItem(AUDIO_STORAGE.ambient, valid);
-    if (engine.active && engine.playing) {
+    if (engine.active && engine.nativeMode) {
+      nativeAudioSetOptions({ ambient: valid });
+    } else if (engine.active && engine.playing) {
       if (valid === 'none') stopAmbient({ fadeSec: 0.45 });
       else startAmbient(valid);
     } else if (preview) {
@@ -1461,13 +1598,18 @@ export function createAudioController(hooks) {
   }
 
   function stop() {
+    const wasNative = engine.nativeMode;
     engine.active = false;
     engine.playing = false;
     engine.paused = false;
     engine.completed = false;
+    engine.nativeMode = false;
     engine.runToken += 1;
     clearTimersAndMedia();
     stopAmbient({ fadeSec: 0.55 });
+    if (wasNative) {
+      nativeAudioStop();
+    }
     clearHighlight();
     notifyUI();
   }

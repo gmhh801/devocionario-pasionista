@@ -3,6 +3,12 @@
 // ==========================================================================
 
 import { createAudioController, hasRecordedAudio } from './audio-engine.js';
+import {
+  isNativeAndroid,
+  initNativeShell,
+  syncNativeHourlyNotifications,
+  syncNativeDailyNotification,
+} from './native-bridge.js';
 
 const STORAGE = {
   theme: 'dp_theme',
@@ -546,7 +552,7 @@ function playQuoteAudio(cita) {
   if (!cita?.id) return;
   if (audioCtrl.isActive()) audioCtrl.stop();
   quoteAudio.pause();
-  quoteAudio.src = `./audio/citas/${cita.id}.mp3`;
+  quoteAudio.src = `./audio/citas/${cita.id}.ogg`;
   quoteAudio.playbackRate = audioCtrl.getSettings().rate || 1;
   quoteAudioPlaying = true;
   updateQuotePlayBtn();
@@ -2901,6 +2907,70 @@ function bindReaderIntentionsEvents() {
 
 // ---------------- Controlador de reproducción sonora dinámica ----------------
 
+function resyncNativeHourly({ requestPermission = false } = {}) {
+  if (!isNativeAndroid()) return;
+  syncNativeHourlyNotifications({
+    enabled: state.hourlyNotify,
+    mode: state.hourlyMode,
+    untilMs: state.hourlyUntil,
+    quiet: state.hourlyQuiet,
+    relojData: state.relojData,
+    requestPermission,
+  });
+}
+
+function resyncNativeDaily({ requestPermission = false } = {}) {
+  if (!isNativeAndroid()) return;
+  syncNativeDailyNotification({
+    enabled: state.dailyReminder,
+    timeStr: state.dailyReminderTime,
+    dailyDevotion: state.dailyDevotion,
+    weeklyPlan: WEEKLY_PRAYER_PLAN,
+    devociones: state.catalogo?.devociones || [],
+    requestPermission,
+  });
+}
+
+function handleNativeBackButton() {
+  const lightbox = document.querySelector('.mosaic-lightbox');
+  if (lightbox) {
+    lightbox.remove();
+    return true;
+  }
+  const setupLayer = document.getElementById('setup-layer');
+  if (setupLayer && !setupLayer.hidden) {
+    closeInitialSetup();
+    return true;
+  }
+  if (tourState.active) {
+    endTour();
+    return true;
+  }
+  const openSheetEl = document.querySelector('.sheet-overlay:not([hidden])');
+  if (openSheetEl?.id) {
+    closeSheet(openSheetEl.id);
+    return true;
+  }
+  if (state.vista === 'diario' && state.diarioActivoId) {
+    navegar('#diario');
+    return true;
+  }
+  if (state.vista === 'santos' && state.santoActivoId) {
+    navegar('#santos');
+    return true;
+  }
+  if (state.vista === 'diario' || state.vista === 'santos' || state.vista === 'signo') {
+    state.comunidadTab = 'carisma';
+    navegar('#comunidad');
+    return true;
+  }
+  if (state.vista !== 'inicio') {
+    navegar('#inicio');
+    return true;
+  }
+  return false;
+}
+
 function updateAudioDockUI(st) {
   const dock = document.getElementById('audio-dock');
   if (!dock) return;
@@ -3291,6 +3361,7 @@ function renderRelojView(data) {
         state.hourlyUntil = 0;
         localStorage.setItem(STORAGE.hourlyNotify, 'false');
         localStorage.removeItem(STORAGE.hourlyUntil);
+        resyncNativeHourly();
         renderRelojView(data);
         return;
       }
@@ -3305,7 +3376,9 @@ function renderRelojView(data) {
       localStorage.setItem(STORAGE.hourlyUntil, String(state.hourlyUntil));
       vibrate([16, 60, 24]);
 
-      if ('Notification' in window && Notification.permission === 'default') {
+      if (isNativeAndroid()) {
+        resyncNativeHourly({ requestPermission: true });
+      } else if ('Notification' in window && Notification.permission === 'default') {
         try {
           await Notification.requestPermission();
         } catch {
@@ -3328,6 +3401,7 @@ function renderRelojView(data) {
         localStorage.removeItem(STORAGE.hourlyUntil);
       }
       vibrate(12);
+      resyncNativeHourly();
       renderRelojView(data);
     });
   });
@@ -3338,6 +3412,7 @@ function renderRelojView(data) {
       state.hourlyQuiet = e.target.checked;
       localStorage.setItem(STORAGE.hourlyQuiet, String(state.hourlyQuiet));
       vibrate(10);
+      resyncNativeHourly();
       renderRelojView(data);
     });
   }
@@ -5225,6 +5300,7 @@ async function init() {
       state.dailyDevotion = e.target.value;
       localStorage.setItem(STORAGE.dailyDevotion, state.dailyDevotion);
       vibrate(10);
+      resyncNativeDaily();
       if (state.vista === 'inicio') renderInicio();
     });
   }
@@ -5251,7 +5327,9 @@ async function init() {
       state.dailyReminder = e.target.checked;
       localStorage.setItem(STORAGE.dailyReminder, String(state.dailyReminder));
       vibrate(12);
-      if (state.dailyReminder && 'Notification' in window && Notification.permission === 'default') {
+      if (isNativeAndroid()) {
+        resyncNativeDaily({ requestPermission: state.dailyReminder });
+      } else if (state.dailyReminder && 'Notification' in window && Notification.permission === 'default') {
         try {
           await Notification.requestPermission();
         } catch {
@@ -5267,6 +5345,7 @@ async function init() {
       state.dailyReminderTime = e.target.value || '08:00';
       localStorage.setItem(STORAGE.dailyReminderTime, state.dailyReminderTime);
       localStorage.removeItem(STORAGE.dailyReminderLast);
+      resyncNativeDaily();
       syncDailyReminderUI();
     });
   }
@@ -5334,7 +5413,18 @@ async function init() {
 
   window.addEventListener('hashchange', handleRoute);
   await handleRoute();
-  registerOfflineSW();
+  if (!isNativeAndroid()) {
+    registerOfflineSW();
+  } else {
+    initNativeShell({
+      onBackButton: handleNativeBackButton,
+      onNotificationRoute: (hash) => {
+        if (hash) navegar(hash);
+      },
+    });
+    resyncNativeHourly();
+    resyncNativeDaily();
+  }
 
   // Mostrar saludo pasionista breve (1 vez por sesión) y en la 1.ª ejecución abrir la configuración inicial
   runWelcomeSplash(() => {

@@ -8,3 +8,17 @@ Thumbs.db
 *.swo
 *~
 app/vista-previa-*.html
+
+# Empaquetado Android (Capacitor / Gradle / firmas locales)
+node_modules/
+dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/keystore.properties
+*.keystore
+*.jks
+*.apk
+*.aab

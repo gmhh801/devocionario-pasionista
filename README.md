@@ -4,12 +4,24 @@
 
 > *«La Pasión de Jesús es la obra más grande y estupenda del amor de Dios.»* — San Pablo de la Cruz
 
-Aplicación web progresiva (**PWA**) de bolsillo, **100 % offline-first**, con **audio neuronal offline**, sin rastreadores y sin dependencias externas, concebida para la oración personal y comunitaria en la espiritualidad de la **Congregación de la Pasión de Jesucristo (Misioneros Pasionistas)**.
+Aplicación web progresiva (**PWA**) y aplicación nativa para **Android (APK)** de bolsillo, **100 % offline-first**, con **audio neuronal Opus offline**, sin rastreadores y sin dependencias externas, concebida para la oración personal y comunitaria en la espiritualidad de la **Congregación de la Pasión de Jesucristo (Misioneros Pasionistas)**.
 
-- **Aplicación en línea (instalable en móvil y escritorio):** https://gmhh801.github.io/devocionario-pasionista/
-- **Versión actual:** `v0.3.0`
+- **Aplicación web (instalable en móvil y escritorio):** https://gmhh801.github.io/devocionario-pasionista/
+- **Aplicación Android (APK firmada, `15.7 MB`, Android 6.0+):** [Descargar `Devocionario-Pasionista-v0.3.2.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.3.2/Devocionario-Pasionista-v0.3.2.apk) · [Ver todos los lanzamientos](https://github.com/gmhh801/devocionario-pasionista/releases)
+- **Versión actual:** `v0.3.2`
 - **Edición digital, recopilación y diseño:** Geovani Misael Hernández ([ORCID `0009-0005-8161-5166`](https://orcid.org/0009-0005-8161-5166) · [Portafolio](https://gmhh801.github.io/))
 - **Desarrollo técnico:** asistido por IA (Antigravity)
+
+---
+
+## Descarga e instalación en Android (APK)
+
+1. Descarga el archivo firmado **[`Devocionario-Pasionista-v0.3.2.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.3.2/Devocionario-Pasionista-v0.3.2.apk)** desde la sección de [Releases de GitHub](https://github.com/gmhh801/devocionario-pasionista/releases/tag/v0.3.2).
+2. Ábrelo desde tu gestor de descargas en Android (si es la primera vez, autoriza *Instalar aplicaciones desconocidas* para tu navegador o gestor de archivos).
+3. Una vez instalada (`com.pasionistasreg.devocionario`, `minSdk 23`, `targetSdk 35`), la app funciona **100 % sin conexión** e incluye:
+   - **Audio continuo con pantalla bloqueada (`MediaPlayer` + `MediaSession`):** servicio nativo en primer plano con controles en la pantalla de bloqueo (*Anterior*, *Pausar/Continuar*, *Siguiente*, *Detener*) y sincronización automática de cuentas y estaciones al volver a la app.
+   - **Notificaciones locales nativas en segundo plano:** Reloj de la Pasión 24h (*Solo 24 h*, *Solo viernes*, *Indefinido*, descanso nocturno 22:00–06:00 y canal especial *Hora Nona · Viernes 15:00*) y *Recordatorio diario de oración*.
+   - **Integración nativa moderna:** soporte Android 15 *Edge-to-Edge*, botón/gesto Atrás, iconos vectoriales adaptativos del Signo Pasionista y pantalla de arranque XML.
 
 ---
 
@@ -31,13 +43,14 @@ Aplicación web progresiva (**PWA**) de bolsillo, **100 % offline-first**, con *
 | **Comunidad (4 secciones)** | *Carisma* (Diario Espiritual, Santos y Beatos, Signo Pasionista interactivo), *Provincia* (Provincia de Cristo Rey, Pastoral Vocacional `@pvpasionistareg`, Familia Pasionista), *Iglesia* (Santa Sede, encíclicas del Papa León XIV offline y enlaces a diócesis de México y RD) y *Fuentes*. |
 | **Cuaderno personal de intenciones** | Espacio 100 % privado en el dispositivo (nunca se comparte) para añadir, categorizar, fijar, ofrecer diariamente («En tu oración hoy») y pasar a «Agradecidas». |
 
-## Características técnicas
+## Características técnicas y optimización
 
-- **100 % offline-first (`Service Worker`):** precarga los 344 archivos de la app (`~24 MB` totales: HTML/CSS/JS, 15 JSON, audio neuronal, mosaicos y retratos) para rezar y escuchar sin conexión.
+- **100 % offline-first (`Service Worker` + Opus):** los 285 audios neuronales fueron transcodificados a **Opus 20 kbps mono (`voip`)** y 4 clips nativos a Opus 40 kbps (`-45.9 %` en peso de audio, ahorrando `~9.2 MB` en la PWA web; `~16 MB` totales y 345 activos precacheados).
+- **Optimización Android validada en dispositivo físico (Samsung Galaxy A36):** activación de **R8** (`minifyEnabled` + `shrinkResources`) y splash XML vectorial: DEX reducido `-81.2 %` (`2.35 MB → 0.44 MB`), APK reducida `-43.5 %` (`27.80 MB → 15.71 MB`) y arranque en frío acelerado `-12 %` (`990 ms → 871 ms`).
+- **Puente nativo transparente (`app/js/native-bridge.js`):** habilita audio en primer plano y notificaciones locales en Android mientras actúa como *no-op* silencioso en navegadores web, manteniendo intacta la PWA en GitHub Pages.
 - **Motor de audio neuronal offline (`app/js/audio-engine.js`):** seguimiento dinámico de texto/cuentas/estaciones, bloqueo opcional de pantalla al escuchar, campanilla, 3 fondos sonoros generados localmente (*Capilla*, *Lluvia*, *Vigilia*) y cierre sereno automático a los 5 segundos de concluir.
 - **Portada dinámica de calendario:** muestra la fiesta de cada santo/beato pasionista en su día, la jornada del *Diario Espiritual* entre el 23 de noviembre y el 1 de enero (alternando ambos el 9 de diciembre) y las *Cartas* el resto del año, junto con devoción sugerida por día de la semana y catálogo plegable en 2 niveles.
-- **Diseño de «librito de bolsillo» y 9 tutoriales interactivos:** tres temas tipográficos (*Marfil*, *Breviario* y *Vigilia*), cuatro tamaños de letra, asistente inicial de 3 pasos, reinicio automático diario e inteligente de cuentas, *Wake Lock*, vibración háptica opcional, ambientación litúrgica automática los viernes y a la Hora Nona (15:00), y 9 guías contextuales auditadas con ejemplos temporales en vivo.
-- **Sin frameworks ni rastreadores:** HTML, CSS y JavaScript modular puro.
+- **Diseño de «librito de bolsillo» y 9 tutoriales interactivos:** tres temas tipográficos (*Marfil*, *Breviario* y *Vigilia*), cuatro tamaños de letra, asistente inicial de 3 pasos, reinicio automático diario e inteligente de cuentas, *Wake Lock*, vibración háptica opcional, ambientación litúrgica automática los viernes y a la Hora Nona (15:00), y 9 guías contextuales auditadas.
 
 ---
 
@@ -50,20 +63,27 @@ Aplicación web progresiva (**PWA**) de bolsillo, **100 % offline-first**, con *
 
 ---
 
-## Uso local
+## Uso local y compilación Android
 
-Basta servir la carpeta `app/` con cualquier servidor HTTP estático:
-
+### Versión web (PWA)
 ```bash
 cd app
 python3 -m http.server 8080
 ```
+Abre `http://localhost:8080` en el navegador.
 
-Y abrir `http://localhost:8080` en el navegador.
+### Compilación de APK Android (Capacitor 7)
+Requiere Node.js, JDK 17+ y Android SDK. Las llaves de firma permanecen siempre fuera de Git (`~/.android-keys/` y `android/keystore.properties`, bloqueados en `.gitignore`):
+
+```bash
+npm install
+./build-apk.sh            # Sincroniza app/, compila y firma en dist/
+./benchmark-android.sh    # Mide arranque en frío y peso en dispositivo vía ADB
+```
 
 ---
 
 ## Licencia y aclaración de derechos
 
-- **Código fuente de la aplicación** (HTML, CSS, JavaScript, motor de audio, Service Worker, manifiesto e íconos SVG propios): distribuido bajo licencia **GNU General Public License v3.0 o posterior (`GPL-3.0-or-later`)** — ver [LICENSE](LICENSE).
+- **Código fuente de la aplicación** (HTML, CSS, JavaScript, motor de audio, capa nativa Android/Java, Service Worker, manifiesto e íconos SVG propios): distribuido bajo licencia **GNU General Public License v3.0 o posterior (`GPL-3.0-or-later`)** — ver [LICENSE](LICENSE).
 - **Textos devocionales, fuentes tradicionales y retratos:** los rezos, letanías y meditaciones pertenecen a la tradición litúrgica y espiritual pasionista y a las ediciones impresas debidamente acreditadas en la sección **Fuentes**; los retratos históricos de los Santos y Beatos provienen de Wikimedia Commons bajo licencias de dominio público o `CC BY-SA 4.0`, y todo se ofrece con fines exclusivamente pastorales, devocionales y de preservación sin ánimo de lucro.

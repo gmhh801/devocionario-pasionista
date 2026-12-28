@@ -1,0 +1,22 @@
+{
+  "name": "devocionario-pasionista-android",
+  "version": "0.3.2",
+  "private": true,
+  "description": "Empaquetado Android (Capacitor) del Devocionario Pasionista · Memoria de la Pasión",
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "apk:debug": "npx cap sync android && cd android && ./gradlew assembleDebug",
+    "apk:release": "npx cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.0",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/core": "^7.4.0",
+    "@capacitor/local-notifications": "^7.0.3",
+    "@capacitor/splash-screen": "^7.0.3",
+    "@capacitor/status-bar": "^7.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.0"
+  }
+}

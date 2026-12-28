@@ -1,0 +1,30 @@
+{
+  "appId": "com.pasionistasreg.devocionario",
+  "appName": "Devocionario Pasionista",
+  "webDir": "app",
+  "android": {
+    "backgroundColor": "#5E1111",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_signum",
+      "iconColor": "#8B1D1D",
+      "sound": "default"
+    },
+    "SplashScreen": {
+      "launchShowDuration": 400,
+      "launchAutoHide": true,
+      "backgroundColor": "#5E1111",
+      "androidScaleType": "CENTER_INSIDE",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK",
+      "backgroundColor": "#8B1D1D"
+    }
+  }
+}

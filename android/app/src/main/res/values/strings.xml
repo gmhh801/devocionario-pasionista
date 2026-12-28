@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Devocionario Pasionista</string>
+    <string name="title_activity_main">Devocionario Pasionista</string>
+    <string name="package_name">com.pasionistasreg.devocionario</string>
+    <string name="custom_url_scheme">com.pasionistasreg.devocionario</string>
+</resources>

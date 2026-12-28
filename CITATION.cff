@@ -1,14 +1,14 @@
 cff-version: 1.2.0
 type: software
 title: "Devocionario Pasionista · Memoria de la Pasión"
-message: "Si utilizas o referencias esta edición digital y aplicación web progresiva, por favor cítala con los siguientes metadatos."
-version: "0.3.0"
+message: "Si utilizas o referencias esta edición digital, aplicación web progresiva y aplicación Android, por favor cítala con los siguientes metadatos."
+version: "0.3.2"
 doi: 10.5281/zenodo.25699651
-date-released: "2026-12-27"
+date-released: "2026-12-28"
 license: GPL-3.0-or-later
 repository-code: "https://github.com/gmhh801/devocionario-pasionista"
 url: "https://gmhh801.github.io/devocionario-pasionista/"
-abstract: "Aplicación web progresiva (PWA) 100 % offline de bolsillo con audio neuronal grabado y fondos sonoros locales para las 9 devociones pasionistas (Reloj de la Pasión 24 h con mosaicos, Cinco Llagas, Siete Dolores, Viacrucis en dos voces, Grados, Siete Palabras, Letanías y Soneto), 28 sentencias de las Cartas de San Pablo de la Cruz, el Diario Espiritual completo (1720–1721) con escucha sincronizada, 15 Santos y Beatos Pasionistas, cuaderno personal de intenciones 100 % privado y pestaña Comunidad. Código fuente bajo GNU GPL-3.0-or-later; textos e imágenes acreditados a sus fuentes."
+abstract: "Aplicación web progresiva (PWA) y app nativa para Android (APK firmada con Capacitor 7, audio en primer plano con MediaSession y notificaciones locales nativas) 100 % offline de bolsillo con audio neuronal Opus y fondos sonoros locales para las 9 devociones pasionistas, 28 sentencias de las Cartas de San Pablo de la Cruz, el Diario Espiritual completo (1720–1721) con escucha sincronizada, 15 Santos y Beatos Pasionistas, cuaderno personal de intenciones 100 % privado y pestaña Comunidad. Código fuente bajo GNU GPL-3.0-or-later; textos e imágenes acreditados a sus fuentes."
 authors:
   - family-names: "Hernández"
     given-names: "Geovani Misael"
@@ -21,7 +21,10 @@ keywords:
   - diario-espiritual
   - santos-pasionistas
   - audio-offline
+  - opus
   - pwa
+  - android
+  - capacitor
   - offline-first
   - humanidades-digitales
   - edicion-digital
