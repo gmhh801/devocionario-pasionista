@@ -36,18 +36,8 @@
     "rol": "Recopilación, digitalización, diseño editorial y edición digital",
     "colaboracion": "Desarrollo técnico asistido por IA (Antigravity)",
     "anio": "2026",
-    "nota": "Fruto de la vida comunitaria y del carisma compartido: proyecto de preservación y acceso libre offline para la oración personal y comunitaria en la espiritualidad pasionista.",
+    "nota": "Fruto de la vida comunitaria y del carisma compartido: proyecto de preservación y acceso libre para la oración personal y comunitaria en la espiritualidad pasionista.",
     "enlaces": [
-      {
-        "nombre": "Provincia de Cristo Rey",
-        "etiqueta": "pasionistasreg.com",
-        "url": "https://www.pasionistasreg.com"
-      },
-      {
-        "nombre": "Congregación Pasionista (Curia General)",
-        "etiqueta": "passiochristi.org",
-        "url": "https://www.passiochristi.org"
-      },
       {
         "nombre": "Portafolio del editor",
         "etiqueta": "gmhh801.github.io",
@@ -60,7 +50,7 @@
       }
     ]
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "fuentes": [
     {
       "id": "nuevo-devoto",

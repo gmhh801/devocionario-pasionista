@@ -1,0 +1,103 @@
+{
+  "provincia": {
+    "nombre": "Misioneros Pasionistas · Provincia de Cristo Rey",
+    "lema": "«Que la Pasión de Jesucristo esté siempre grabada en nuestros corazones.»",
+    "resumen": "Somos una congregación religiosa fundada por San Pablo de la Cruz en 1720 para anunciar con la vida y la palabra la Memoria de la Pasión de Cristo, el amor más grande de Dios. La Provincia de Cristo Rey sirve en México y República Dominicana acompañando parroquias, misiones populares, casas de espiritualidad y comunidades formativas.",
+    "enlaces": [
+      { "nombre": "Sitio web oficial", "url": "https://www.pasionistasreg.com" },
+      { "nombre": "@pasionistasreg", "url": "https://www.instagram.com/pasionistasreg", "icono": "instagram" },
+      { "nombre": "Curia General (Roma)", "url": "https://www.passiochristi.org" }
+    ],
+    "vocaciones": {
+      "titulo": "¿Sientes el llamado a seguir a Cristo Crucificado?",
+      "texto": "Acompañamos procesos de discernimiento vocacional, convivencias y encuentros juveniles en México y República Dominicana. Nuestras etapas formativas abarcan aspirantado, postulantado, noviciado, estudiantado de filosofía y teología.",
+      "contactoOffline": {
+        "correo": "pasionistasmexrd@gmail.com",
+        "telefono": "+52 55 5271 9863",
+        "direccion": "Secretaría Provincial · Av. José Martí 233, Col. Escandón, C.P. 11800, Ciudad de México"
+      },
+      "enlaces": [
+        { "nombre": "Facebook Vocacional", "url": "https://www.facebook.com/vocacion.pasionista", "icono": "facebook" },
+        { "nombre": "@pvpasionistareg", "url": "https://www.instagram.com/pvpasionistareg", "icono": "instagram" }
+      ]
+    }
+  },
+  "familiaPasionista": [
+    {
+      "nombre": "Hijas de la Pasión de Jesucristo y de María Dolorosa (CFP)",
+      "descripcion": "Congregación femenina de espiritualidad pasionista dedicada a la educación, pastoral y servicio a los más necesitados, nacida en México en comunión con el carisma de la Pasión.",
+      "ubicacion": "Casa General · José Gómez de la Cortina #6, Col. San Miguel Chapultepec (zona Parque Lira), C.P. 11850, Ciudad de México · Tel. +52 55 5515 0267",
+      "enlaces": [
+        { "nombre": "Portal y memoria CFP", "url": "https://doloresmedinazepeda.wordpress.com/" }
+      ]
+    },
+    {
+      "nombre": "Monjas Pasionistas de Clausura",
+      "descripcion": "Vida contemplativa dedicada a la oración incesante y a la memoria silenciosa de la Pasión de Jesús por la Iglesia y el mundo.",
+      "ubicacion": "Monasterio de San Pablo de la Cruz · Fray Nicolás de Zamora #64, El Pueblito, Corregidora, Querétaro · Tel. +52 442 295 1490",
+      "enlaces": [
+        { "nombre": "Monasterio de Querétaro", "url": "https://www.mopasqro.org/" }
+      ]
+    }
+  ],
+  "santaSede": {
+    "kicker": "En comunión con la Santa Sede",
+    "papa": "Papa León XIV",
+    "intro": "Nuestra espiritualidad pasionista camina siempre «cum Petro et sub Petro», en plena comunión con el Sucesor de Pedro y el Magisterio vivo de la Iglesia universal.",
+    "enciclica": {
+      "titulo": "Carta Encíclica «Magnifica Humanitas»",
+      "fecha": "15 de mayo de 2026 (135.º aniversario de la Rerum novarum)",
+      "tema": "Sobre la custodia de la persona humana en el tiempo de la inteligencia artificial",
+      "resumen": "Primera encíclica del Papa León XIV. Ilumina el cambio de época que trae la inteligencia artificial desde la Doctrina Social de la Iglesia, recordando que ninguna técnica puede sustituir el corazón, la libertad ni la dignidad sagrada de la persona humana.",
+      "capitulos": [
+        {
+          "num": "Cap. I",
+          "titulo": "Un pensamiento dinámico fiel al Evangelio",
+          "ideas": "La Doctrina Social de la Iglesia no es un manual inmóvil, sino discernimiento comunitario ante las cosas nuevas de cada época. La inteligencia artificial representa una mutación cultural profunda que pide diálogo abierto con las ciencias y una nueva respuesta pastoral."
+        },
+        {
+          "num": "Cap. II",
+          "titulo": "Fundamentos y principios de la Doctrina Social",
+          "ideas": "Toda persona es imagen de Dios y posee una dignidad inalienable que jamás depende de su productividad ni de métricas algorítmicas. Se renuevan el bien común, el destino universal de los bienes —incluidos el conocimiento y los datos—, la subsidiariedad y la solidaridad."
+        },
+        {
+          "num": "Cap. III",
+          "titulo": "Técnica y dominio ante las promesas de la IA",
+          "ideas": "La IA puede servir para curar, educar y cuidar la casa común, pero exige transparencia, responsabilidad y límites éticos frente al paradigma tecnocrático. Frente al sueño transhumanista de negar la fragilidad, el Evangelio afirma el valor del límite y de la gracia."
+        },
+        {
+          "num": "Cap. IV",
+          "titulo": "Custodiar lo humano: verdad, trabajo y libertad",
+          "ideas": "Defiende la verdad como bien común ante la manipulación y las noticias falsas, propone una alianza educativa para cultivar el pensamiento crítico, y recuerda que la dignidad del trabajo humano está siempre por encima de la mera ganancia económica."
+        },
+        {
+          "num": "Cap. V",
+          "titulo": "Desarmar la tecnología y construir la civilización del amor",
+          "ideas": "Pide controles públicos firmes frente a armas autónomas letales, garantizando siempre el control humano efectivo. Invita a pasar de la «Torre de Babel» de la autosuficiencia a redes de fraternidad y esperanza que pongan a los más vulnerables en el centro."
+        }
+      ],
+      "notaExtra": "También en su Exhortación Apostólica «Dilexi te» (4 de octubre de 2025), el Papa León XIV invita a toda la Iglesia a renovar el amor concreto y preferencial hacia los pobres, donde sigue presente Cristo Crucificado."
+    },
+    "enlaces": [
+      { "nombre": "Santa Sede · vatican.va", "url": "https://www.vatican.va/" }
+    ]
+  },
+  "iglesiaLocal": [
+    {
+      "pais": "México",
+      "descripcion": "Comunión con los obispos y la Iglesia particular en México, donde nuestra Provincia sirve desde hace más de siglo y medio.",
+      "enlaces": [
+        { "nombre": "Conferencia del Episcopado Mexicano (CEM)", "url": "https://cem.org.mx/" },
+        { "nombre": "Arquidiócesis Primada de México", "url": "https://arquidiocesismexico.org.mx/" }
+      ]
+    },
+    {
+      "pais": "República Dominicana",
+      "descripcion": "Comunión con la Iglesia dominicana, donde caminan nuestras comunidades pastorales y nuestra casa de formación en filosofía.",
+      "enlaces": [
+        { "nombre": "Conferencia del Episcopado Dominicano (CED)", "url": "https://ced.org.do/" },
+        { "nombre": "Arquidiócesis de Santo Domingo", "url": "https://arquidiocesisd.org/" }
+      ]
+    }
+  ]
+}
