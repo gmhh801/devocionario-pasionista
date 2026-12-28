@@ -1,5 +1,5 @@
 // Service Worker — Devocionario Pasionista (100% offline-first)
-const CACHE_NAME = 'devocionario-pasionista-v1.7.1';
+const CACHE_NAME = 'devocionario-pasionista-v1.7.3';
 
 const PRECACHE_ASSETS = [
   './',

@@ -14,6 +14,7 @@ import {
   nativeAudioPrev,
   nativeAudioStop,
   nativeAudioSetOptions,
+  nativeAudioGetState,
 } from './native-bridge.js';
 
 export const COMMON_PRAYER_TEXT = {
@@ -862,9 +863,37 @@ export function createAudioController(hooks) {
     lastAutoScrollAt: 0,
     nativeMode: false,
     nativeLastAppliedIdx: -1,
+    nativeProgressTimer: null,
   };
 
   engine.audioEl.preload = 'auto';
+
+  function stopNativeProgressLoop() {
+    if (engine.nativeProgressTimer) {
+      clearInterval(engine.nativeProgressTimer);
+      engine.nativeProgressTimer = null;
+    }
+  }
+
+  function startNativeProgressLoop() {
+    stopNativeProgressLoop();
+    engine.nativeProgressTimer = setInterval(async () => {
+      if (!engine.active || !engine.nativeMode || !engine.playing || engine.completed) return;
+      if (document.visibilityState !== 'visible') return;
+      const step = engine.steps[engine.stepIdx];
+      if (!step || step.beadId || step.vcBeadId) return;
+      if (getStepClips(step).length !== 1) return;
+
+      const snap = await nativeAudioGetState();
+      if (!snap || !snap.active || !snap.playing) return;
+      if (Number(snap.stepIdx) !== engine.stepIdx) return;
+      const dur = Number(snap.durationMs) || 0;
+      const pos = Number(snap.positionMs) || 0;
+      if (dur > 0 && pos >= 0) {
+        syncProgressiveScroll(step, pos / dur);
+      }
+    }, 450);
+  }
 
   function handleNativeState(snap) {
     if (!engine.active || !engine.nativeMode || !snap) return;
@@ -880,6 +909,7 @@ export function createAudioController(hooks) {
       engine.paused = false;
       engine.completed = false;
       engine.nativeMode = false;
+      stopNativeProgressLoop();
       clearHighlight();
       notifyUI();
       if (wasCompleted) {
@@ -889,7 +919,9 @@ export function createAudioController(hooks) {
     }
 
     const prevIdx = engine.stepIdx;
+    const prevClipIdx = engine.clipIdx;
     const nextIdx = Math.max(0, Math.min(engine.steps.length - 1, Number(snap.stepIdx) || 0));
+    const nextClipIdx = Math.max(0, Number(snap.fileIdx) || 0);
 
     if (nextIdx > prevIdx) {
       const from = Math.max(0, engine.nativeLastAppliedIdx + 1);
@@ -913,22 +945,47 @@ export function createAudioController(hooks) {
     }
 
     engine.stepIdx = nextIdx;
+    engine.clipIdx = nextClipIdx;
     engine.playing = Boolean(snap.playing);
     engine.completed = Boolean(snap.completed);
     engine.paused = !engine.playing && !engine.completed;
 
     if (engine.completed) {
+      stopNativeProgressLoop();
       clearHighlight();
       notifyUI();
       return;
     }
 
+    if (engine.playing) startNativeProgressLoop();
+    else stopNativeProgressLoop();
+
     const step = engine.steps[nextIdx];
+    // Si seguimos en el mismo paso y solo cambió la voz (clip 1 -> clip 2 en letanías/grados/viacrucis),
+    // actualizar .is-responding sin re-desplazar la pantalla
+    if (nextIdx === prevIdx && nextClipIdx !== prevClipIdx && step) {
+      const target =
+        (step.targetSelector && document.querySelector(step.targetSelector)) ||
+        (step.fallbackSelector && document.querySelector(step.fallbackSelector));
+      if (target) {
+        target.classList.add('is-speaking');
+        target.classList.toggle('is-responding', nextClipIdx > 0);
+      }
+      notifyUI();
+      return;
+    }
+
     ensureStepVisibleState(step);
     requestAnimationFrame(() => {
       if (!engine.active || !engine.nativeMode) return;
       notifyUI();
       applyHighlight(step);
+      const target =
+        (step?.targetSelector && document.querySelector(step.targetSelector)) ||
+        (step?.fallbackSelector && document.querySelector(step.fallbackSelector));
+      if (target) {
+        target.classList.toggle('is-responding', nextClipIdx > 0);
+      }
     });
   }
 
@@ -1379,6 +1436,7 @@ export function createAudioController(hooks) {
       engine.nativeLastAppliedIdx = engine.stepIdx - 1;
       engine.playing = true;
       engine.paused = false;
+      startNativeProgressLoop();
 
       const startStep = engine.steps[engine.stepIdx];
       ensureStepVisibleState(startStep);
@@ -1604,6 +1662,7 @@ export function createAudioController(hooks) {
     engine.paused = false;
     engine.completed = false;
     engine.nativeMode = false;
+    stopNativeProgressLoop();
     engine.runToken += 1;
     clearTimersAndMedia();
     stopAmbient({ fadeSec: 0.55 });

@@ -172,6 +172,16 @@ export function nativeAudioSetOptions(opts) {
   getPlugin('PrayerAudio')?.setOptions?.(opts).catch?.(() => {});
 }
 
+export async function nativeAudioGetState() {
+  const PrayerAudio = getPlugin('PrayerAudio');
+  if (!PrayerAudio?.getState) return null;
+  try {
+    return await PrayerAudio.getState();
+  } catch {
+    return null;
+  }
+}
+
 // ---------------- Notificaciones nativas del Reloj de la Pasión (IDs 1000..1099) ----------------
 
 export async function syncNativeHourlyNotifications({
