@@ -7,8 +7,8 @@
 Aplicación web progresiva (**PWA**) y aplicación nativa para **Android (APK)** de bolsillo, **100 % offline-first**, con **audio neuronal Opus offline** y **widgets nativos del Reloj de la Pasión**, sin rastreadores y sin dependencias externas, concebida para la oración personal y comunitaria en la espiritualidad de la **Congregación de la Pasión de Jesucristo (Misioneros Pasionistas)**.
 
 - **Aplicación web (instalable en móvil y escritorio):** https://gmhh801.github.io/devocionario-pasionista/
-- **Aplicación Android (APK firmada, `~16 MB`, Android 6.0+):** [Descargar `Devocionario-Pasionista-v0.4.0.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.4.0/Devocionario-Pasionista-v0.4.0.apk) · [Ver todos los lanzamientos](https://github.com/gmhh801/devocionario-pasionista/releases)
-- **Versión actual:** `v0.4.0`
+- **Aplicación Android (APK firmada, `~17 MB`, Android 6.0+):** [Descargar `Devocionario-Pasionista-v0.5.0.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.5.0/Devocionario-Pasionista-v0.5.0.apk) · [Ver todos los lanzamientos](https://github.com/gmhh801/devocionario-pasionista/releases)
+- **Versión actual:** `v0.5.0`
 - **Aplicación hermana:** [Cinco Llagas · Contemplación 3D](https://gmhh801.github.io/cinco-llagas/) ([Android](https://github.com/gmhh801/cinco-llagas/releases/latest))
 - **Edición digital, recopilación y diseño:** Geovani Misael Hernández ([ORCID `0009-0005-8161-5166`](https://orcid.org/0009-0005-8161-5166) · [Portafolio](https://gmhh801.github.io/))
 - **Desarrollo técnico:** asistido por IA (Antigravity)
@@ -17,16 +17,16 @@ Aplicación web progresiva (**PWA**) y aplicación nativa para **Android (APK)**
 
 ## Descarga e instalación en Android (APK)
 
-1. Descarga el archivo firmado **[`Devocionario-Pasionista-v0.4.0.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.4.0/Devocionario-Pasionista-v0.4.0.apk)** desde la sección de [Releases de GitHub](https://github.com/gmhh801/devocionario-pasionista/releases/tag/v0.4.0).
+1. Descarga el archivo firmado **[`Devocionario-Pasionista-v0.5.0.apk`](https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.5.0/Devocionario-Pasionista-v0.5.0.apk)** desde la sección de [Releases de GitHub](https://github.com/gmhh801/devocionario-pasionista/releases/tag/v0.5.0).
 2. Ábrelo desde tu gestor de descargas en Android (si es la primera vez, autoriza *Instalar aplicaciones desconocidas* para tu navegador o gestor de archivos).
 3. Una vez instalada (`com.pasionistasreg.devocionario`, `minSdk 23`, `targetSdk 35`), la app funciona **100 % sin conexión** e incluye:
    - **Dos widgets nativos de pantalla de inicio (sin WebView):**
-     - **Reloj de la Pasión (Esfera, 2×2 cuadrado):** `RelojAnalogWidgetProvider` con `<AnalogClock>` nativo, esfera vectorial oscura/dorada, cruz carmesí a las 3:00 (Hora Nona), manecillas dorada y marfil en tiempo real, misterio actual debajo y distintivo `✝ HORA NONA` los viernes a las 15:00.
-     - **Reloj de la Pasión (Tarjeta, 4×2 redimensionable):** `RelojWidgetProvider` con filete dorado, misterio de la hora, jaculatoria completa sin truncar y botón de refresco `↻`.
-     - Ambos leen directamente `reloj-pasion.json`, se actualizan cada hora, al reiniciar y al abrir la app, y abren directamente en `#reloj`.
-   - **Audio continuo con pantalla bloqueada (`MediaPlayer` + `MediaSession`):** servicio nativo en primer plano con controles en la pantalla de bloqueo (*Anterior*, *Pausar/Continuar*, *Siguiente*, *Detener*), desplazamiento progresivo (*teleprompter*) y sincronización en vivo de segunda voz, cuentas y estaciones.
+     - **Reloj de la Pasión (Esfera circular monoaguja, 2×2):** `RelojAnalogWidgetProvider` con esfera circular transparente (sin caja rectangular), fondo con el **mosaico bizantino de la hora actual**, aguja dorada única monástica en tiempo real, cruz carmesí a las 3:00 (Hora Nona), píldora horaria superior y cápsula con el misterio sobre la aguja; abre directamente en `#reloj`.
+     - **Portada del día · Devocionario (adaptativo 4×1 por defecto, hasta 4×2):** `RelojWidgetProvider` sincronizado con la tarjeta dinámica del encabezado (*Fiesta pasionista del día* con retrato → *Diario Espiritual* del 23 nov al 1 ene → *Carta de San Pablo de la Cruz* el resto del año), con botón `↻` y apertura directa en `#santos/<id>`, `#diario/<id>` o `#cita/<id>`.
+   - **Cortina inicial en video offline y entrada directa a la oración del día:** video ligero del Signo Pasionista bordado (`332 KB`, `prefers-reduced-motion`, tocable para omitir) que abre directamente en la oración recomendada del día la primera vez de cada jornada (y en *Inicio* en aperturas posteriores del mismo día), sin tutoriales intrusivos en el arranque (en la 1.ª ejecución lanza la guía general al concluir o salir de la primera oración).
+   - **Audio continuo persistente con pausa automática en silencio (`MediaPlayer` + `MediaSession`):** servicio nativo en primer plano con controles en la pantalla de bloqueo, reproductor persistente al navegar entre vistas con botón **`↗ Volver`**, pausa automática al detectar volumen multimedia `0` con aviso y acceso al panel de volumen, **háptica nativa Android (`VibrationEffect`)** tanto al tocar cuentas como durante la autorreproducción (incluso con la pantalla apagada), desplazamiento progresivo (*teleprompter*) y sincronización en vivo de segunda voz, cuentas y estaciones.
    - **Notificaciones locales nativas en segundo plano:** Reloj de la Pasión 24h (*Solo 24 h*, *Solo viernes*, *Indefinido*, descanso nocturno 22:00–06:00 y canal especial *Hora Nona · Viernes 15:00*) y *Recordatorio diario de oración*.
-   - **Integración nativa moderna:** soporte Android 15 *Edge-to-Edge*, botón/gesto Atrás, iconos vectoriales adaptativos del Signo Pasionista y pantalla de arranque XML.
+   - **Configuración modular e integración nativa moderna:** menú de *Ajustes* en 2 niveles (*Esenciales* + *Avanzados*), papel *Breviario* por defecto, soporte Android 15 *Edge-to-Edge*, botón/gesto Atrás, iconos vectoriales adaptativos del Signo Pasionista y pantalla de arranque XML.
 
 ---
 
@@ -50,7 +50,7 @@ Aplicación web progresiva (**PWA**) y aplicación nativa para **Android (APK)**
 
 ## Características técnicas, diseño fluido y benchmarks
 
-- **100 % offline-first (`Service Worker` + Opus):** los 285 audios neuronales en **Opus 20 kbps mono (`voip`)** + 4 clips nativos a Opus 40 kbps (`~16 MB` totales y 346 activos precacheados en `devocionario-pasionista-v1.7.9`).
+- **100 % offline-first (`Service Worker` + Opus):** los 285 audios neuronales en **Opus 20 kbps mono (`voip`)**, 4 clips nativos a Opus 40 kbps y cortina inicial en video (`332 KB`, precacheados en `devocionario-pasionista-v1.8.0`).
 - **Diseño fluido y accesibilidad (`app/js/fluid-motion.js`):**
   - Motor ligero de física de resortes sin dependencias: hojas modales arrastrables 1:1 con tirador (*grabber*), proyección de velocidad, *rubber-banding* e interrumpibilidad en vuelo (*Ajustes*, *Oraciones comunes* y *Cartas de San Pablo*).
   - Respuesta táctil inmediata en *pointer-down*, reproductor `#audio-dock` simétrico con progreso en GPU (`scaleX`), transición serena entre temas (*Marfil*, *Breviario*, *Vigilia*) y háptica curada para momentos significativos.

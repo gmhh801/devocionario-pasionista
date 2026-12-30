@@ -30,22 +30,26 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PrayerAudioPlugin.class);
         super.onCreate(savedInstanceState);
         applySystemBarsInsets();
-        handleLaunchRouteIntent(getIntent());
+        handleLaunchRouteIntent(getIntent(), false);
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        handleLaunchRouteIntent(intent);
+        handleLaunchRouteIntent(intent, true);
     }
 
-    private void handleLaunchRouteIntent(Intent intent) {
+    private void handleLaunchRouteIntent(Intent intent, boolean isNewIntent) {
         if (intent == null) return;
         String route = intent.getStringExtra(RelojWidgetProvider.EXTRA_ROUTE);
         if (route != null && !route.isEmpty()) {
             intent.removeExtra(RelojWidgetProvider.EXTRA_ROUTE);
             PrayerAudioPlugin.dispatchRoute(route);
+            return;
+        }
+        if (isNewIntent && Intent.ACTION_MAIN.equals(intent.getAction()) && !PrayerAudioService.isRunning()) {
+            PrayerAudioPlugin.dispatchRoute("#daily-autoplay");
         }
     }
 

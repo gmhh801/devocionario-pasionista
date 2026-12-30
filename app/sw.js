@@ -1,5 +1,5 @@
 // Service Worker — Devocionario Pasionista (100% offline-first)
-const CACHE_NAME = 'devocionario-pasionista-v1.7.9';
+const CACHE_NAME = 'devocionario-pasionista-v1.8.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -13,6 +13,8 @@ const PRECACHE_ASSETS = [
   './icons/signum.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './media/splash-intro.mp4',
+  './media/splash-poster.webp',
   './contenido/catalogo.json',
   './contenido/citas-san-pablo.json',
   './contenido/signo-pasionista.json',

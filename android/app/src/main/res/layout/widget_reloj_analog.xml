@@ -1,52 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_analog_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_analog_bg"
-    android:gravity="center_horizontal"
-    android:orientation="vertical"
-    android:paddingLeft="12dp"
-    android:paddingTop="11dp"
-    android:paddingRight="12dp"
-    android:paddingBottom="11dp">
+    android:background="@android:color/transparent"
+    android:padding="2dp">
 
-    <!-- Esfera analógica en tiempo real (protagonista del 2x2) -->
+    <!-- 1. Esfera circular pura: mosaico bizantino de la hora, bisel dorado, marcas y hora superior -->
+    <ImageView
+        android:id="@+id/widget_analog_face"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/widget_reloj_analog_label"
+        android:scaleType="fitCenter" />
+
+    <!-- 2. Manecillas analógicas en tiempo real superpuestas 1:1 sobre la esfera circular -->
     <AnalogClock
         android:id="@+id/widget_analog_clock"
-        android:layout_width="118dp"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:dial="@drawable/widget_analog_dial"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:dial="@drawable/widget_analog_dial_clear"
         android:hand_hour="@drawable/widget_analog_hand_hour"
         android:hand_minute="@drawable/widget_analog_hand_minute" />
 
-    <!-- Misterio breve de la hora actual -->
-    <TextView
-        android:id="@+id/widget_analog_mystery"
+    <!-- 3. Misterio de la hora POR ENCIMA de las manecillas, en la franja inferior interior del reloj -->
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
-        android:ellipsize="end"
-        android:fontFamily="serif"
-        android:gravity="center"
-        android:lineSpacingMultiplier="1.15"
-        android:maxLines="2"
-        android:text="Contempla la Pasión del Señor."
-        android:textColor="#FAF3E6"
-        android:textSize="12.5sp" />
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-    <!-- Visible únicamente en Hora Nona (Viernes 15:00) -->
-    <TextView
-        android:id="@+id/widget_analog_caption"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:gravity="center"
-        android:maxLines="1"
-        android:text="✝ HORA NONA"
-        android:textColor="#DF665A"
-        android:textSize="9sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-</LinearLayout>
+        <ImageView
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="58"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/widget_analog_mystery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="22dp"
+            android:layout_marginRight="22dp"
+            android:background="@drawable/widget_analog_text_pill"
+            android:ellipsize="end"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.08"
+            android:maxLines="3"
+            android:paddingLeft="9dp"
+            android:paddingTop="3dp"
+            android:paddingRight="9dp"
+            android:paddingBottom="3dp"
+            android:shadowColor="#E6000000"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:text="Contempla la Pasión del Señor."
+            android:textColor="#FAF3E6"
+            android:textSize="11.5sp" />
+
+        <ImageView
+            android:layout_width="1dp"
+            android:layout_height="0dp"
+            android:layout_weight="15"
+            android:contentDescription="@null" />
+    </LinearLayout>
+</FrameLayout>

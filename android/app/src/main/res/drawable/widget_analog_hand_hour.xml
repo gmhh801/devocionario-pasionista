@@ -1,13 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="144dp"
-    android:height="144dp"
+    android:width="360dp"
+    android:height="360dp"
     android:viewportWidth="144"
     android:viewportHeight="144">
-    <!-- Manecilla de hora en dorado cálido -->
+    <!-- Sombra suave detrás de la aguja monástica única -->
     <path
-        android:strokeColor="#E5BC63"
+        android:strokeColor="#B80B0706"
+        android:strokeWidth="6.6"
+        android:strokeLineCap="round"
+        android:pathData="M72,82 L72,30" />
+    <!-- Aguja única de la hora en dorado luminoso (reloj monoaguja monástico) -->
+    <path
+        android:strokeColor="#F0CB78"
         android:strokeWidth="4.2"
         android:strokeLineCap="round"
-        android:pathData="M72,77 L72,38" />
+        android:pathData="M72,82 L72,30" />
+    <!-- Brillo fino interior en la punta -->
+    <path
+        android:strokeColor="#FFFDF5DC"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:pathData="M72,56 L72,31" />
 </vector>

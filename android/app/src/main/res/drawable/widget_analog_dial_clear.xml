@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="360dp"
+    android:viewportWidth="144"
+    android:viewportHeight="144">
+    <!-- Dial transparente de gran tamaño intrínseco para alinear 1:1 con el ImageView fitCenter -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M0,0 H144 V144 H0 Z" />
+</vector>

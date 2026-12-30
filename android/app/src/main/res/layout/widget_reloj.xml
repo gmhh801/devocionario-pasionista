@@ -6,24 +6,16 @@
     android:background="@drawable/widget_reloj_bg"
     android:orientation="vertical"
     android:paddingLeft="16dp"
-    android:paddingTop="13dp"
+    android:paddingTop="12dp"
     android:paddingRight="16dp"
-    android:paddingBottom="13dp">
+    android:paddingBottom="11dp">
 
-    <!-- Fila superior: emblema + etiqueta + píldora de hora -->
+    <!-- Fila superior: etiqueta de portada dinámica + píldora de fecha/categoría -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
-
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="20dp"
-            android:layout_marginEnd="7dp"
-            android:contentDescription="@string/app_name"
-            android:scaleType="fitCenter"
-            android:src="@drawable/splash_emblem" />
 
         <TextView
             android:id="@+id/widget_kicker"
@@ -32,7 +24,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="RELOJ DE LA PASIÓN"
+            android:text="DEVOCIONARIO PASIONISTA"
             android:textColor="#E5BC63"
             android:textSize="10sp"
             android:textStyle="bold" />
@@ -41,42 +33,83 @@
             android:id="@+id/widget_hour_pill"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:background="@drawable/widget_hour_pill_bg"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:paddingLeft="9dp"
             android:paddingTop="2dp"
             android:paddingRight="9dp"
             android:paddingBottom="2dp"
-            android:text="15:00"
+            android:text="Hoy"
             android:textColor="#FAF3E6"
-            android:textSize="11sp"
+            android:textSize="10sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Filete sutil para armonizar con el estilo de breviario -->
+    <!-- Filete carmesí-dorado estilo breviario -->
     <ImageView
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="9dp"
-        android:background="#28E5BC63"
+        android:layout_marginTop="7dp"
+        android:background="#38E5BC63"
         android:contentDescription="@null" />
 
-    <!-- Misterio de la hora actual -->
-    <TextView
-        android:id="@+id/widget_mystery"
+    <!-- Cuerpo principal equilibrado: emblema/retrato generoso + título y cita -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
         android:layout_weight="1"
-        android:ellipsize="end"
-        android:fontFamily="serif"
         android:gravity="center_vertical"
-        android:lineSpacingMultiplier="1.22"
-        android:maxLines="3"
-        android:text="Contempla la Pasión del Señor en esta hora."
-        android:textColor="#FAF3E6"
-        android:textSize="16sp" />
+        android:orientation="horizontal">
 
-    <!-- Jaculatoria breve completa (sin truncar) y botón discreto de refresco -->
+        <ImageView
+            android:id="@+id/widget_visual"
+            android:layout_width="54dp"
+            android:layout_height="68dp"
+            android:layout_marginEnd="13dp"
+            android:contentDescription="@string/app_name"
+            android:scaleType="fitCenter"
+            android:src="@drawable/splash_emblem" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/widget_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:ellipsize="end"
+                android:fontFamily="serif"
+                android:lineSpacingMultiplier="1.1"
+                android:maxLines="2"
+                android:text="San Pablo de la Cruz"
+                android:textColor="#F2D99B"
+                android:textSize="13.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/widget_mystery"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="serif"
+                android:lineSpacingMultiplier="1.18"
+                android:maxLines="4"
+                android:text="«La Pasión de nuestro Señor Jesucristo esté siempre en nuestros corazones.»"
+                android:textColor="#FAF3E6"
+                android:textSize="14.5sp"
+                android:textStyle="italic" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Pie de tarjeta limpio y botón discreto de rotación/refresco -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -90,24 +123,22 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:fontFamily="serif"
             android:maxLines="1"
-            android:text="Te adoramos, oh Cristo, y te bendecimos."
+            android:text="San Pablo de la Cruz · Leer carta →"
             android:textColor="#C9B99F"
-            android:textSize="11.5sp"
-            android:textStyle="italic" />
+            android:textSize="11.5sp" />
 
         <TextView
             android:id="@+id/widget_refresh_btn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingLeft="10dp"
-            android:paddingTop="2dp"
+            android:paddingTop="1dp"
             android:paddingRight="2dp"
-            android:paddingBottom="2dp"
+            android:paddingBottom="1dp"
             android:text="↻"
             android:textColor="#E5BC63"
-            android:textSize="14sp"
+            android:textSize="14.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

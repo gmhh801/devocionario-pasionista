@@ -4,8 +4,8 @@
     <string name="title_activity_main">Devocionario Pasionista</string>
     <string name="package_name">com.pasionistasreg.devocionario</string>
     <string name="custom_url_scheme">com.pasionistasreg.devocionario</string>
-    <string name="widget_reloj_label">Reloj de la Pasión (Tarjeta)</string>
-    <string name="widget_reloj_desc">Muestra el misterio de la Pasión de Jesús de la hora actual.</string>
+    <string name="widget_reloj_label">Portada del día · Devocionario</string>
+    <string name="widget_reloj_desc">Tarjeta diaria del encabezado: fiesta pasionista, Diario Espiritual o carta de San Pablo de la Cruz.</string>
     <string name="widget_reloj_analog_label">Reloj de la Pasión (Esfera)</string>
-    <string name="widget_reloj_analog_desc">Reloj analógico cuadrado con el misterio de la hora actual.</string>
+    <string name="widget_reloj_analog_desc">Reloj circular con mosaico y misterio de la hora actual dentro de la esfera.</string>
 </resources>

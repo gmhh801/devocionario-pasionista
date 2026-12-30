@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
+import android.database.ContentObserver;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
@@ -24,6 +25,11 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.VibrationAttributes;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
+import android.provider.Settings;
 
 import androidx.annotation.Nullable;
 
@@ -56,6 +62,7 @@ public class PrayerAudioService extends Service {
         public List<String> files = new ArrayList<>();
         public int pauseMs = 600;
         public boolean chimeAfter = false;
+        public String hapticKind = "";
     }
 
     private static volatile PrayerAudioService instance;
@@ -78,10 +85,13 @@ public class PrayerAudioService extends Service {
     private boolean active = false;
     private boolean playing = false;
     private boolean completed = false;
+    private boolean pausedByMute = false;
     private float rate = 1.0f;
     private boolean chimeEnabled = true;
+    private boolean hapticsEnabled = true;
     private String ambientMode = "none";
 
+    private ContentObserver volumeObserver;
     private Runnable pendingRunnable;
     private Runnable autoStopRunnable;
 
@@ -105,6 +115,7 @@ public class PrayerAudioService extends Service {
                 obj.put("active", false);
                 obj.put("playing", false);
                 obj.put("completed", false);
+                obj.put("pausedByMute", false);
                 obj.put("stepIdx", 0);
                 obj.put("fileIdx", 0);
                 obj.put("totalSteps", 0);
@@ -117,6 +128,7 @@ public class PrayerAudioService extends Service {
             obj.put("active", true);
             obj.put("playing", s.playing);
             obj.put("completed", s.completed);
+            obj.put("pausedByMute", s.pausedByMute);
             obj.put("stepIdx", s.stepIdx);
             obj.put("fileIdx", s.fileIdx);
             obj.put("totalSteps", s.steps.size());
@@ -147,6 +159,36 @@ public class PrayerAudioService extends Service {
         largeIcon = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
         createChannel();
         initMediaSession();
+        registerVolumeObserver();
+    }
+
+    private void registerVolumeObserver() {
+        if (volumeObserver != null) return;
+        volumeObserver = new ContentObserver(mainHandler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                super.onChange(selfChange);
+                if (audioManager == null || !active) return;
+                int vol = audioManager.getStreamVolume(AudioManager.STREAM_MUSIC);
+                if (vol == 0 && playing) {
+                    pausePlayback(true);
+                }
+            }
+        };
+        try {
+            getContentResolver().registerContentObserver(Settings.System.CONTENT_URI, true, volumeObserver);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void unregisterVolumeObserver() {
+        if (volumeObserver != null) {
+            try {
+                getContentResolver().unregisterContentObserver(volumeObserver);
+            } catch (Exception ignored) {
+            }
+            volumeObserver = null;
+        }
     }
 
     private void initMediaSession() {
@@ -215,8 +257,10 @@ public class PrayerAudioService extends Service {
             sessionTitle = payload.optString("title", "Devocionario Pasionista");
             rate = (float) payload.optDouble("rate", 1.0);
             chimeEnabled = payload.optBoolean("chime", true);
+            hapticsEnabled = payload.optBoolean("haptics", true);
             ambientMode = payload.optString("ambient", "none");
             int startIdx = payload.optInt("startIndex", 0);
+            boolean startPaused = payload.optBoolean("startPaused", false);
 
             steps.clear();
             JSONArray arr = payload.optJSONArray("steps");
@@ -227,6 +271,7 @@ public class PrayerAudioService extends Service {
                     item.label = so.optString("label", sessionTitle);
                     item.pauseMs = Math.max(0, so.optInt("pauseMs", 600));
                     item.chimeAfter = so.optBoolean("chimeAfter", false);
+                    item.hapticKind = so.optString("hapticKind", "");
                     JSONArray farr = so.optJSONArray("files");
                     if (farr != null) {
                         for (int j = 0; j < farr.length(); j++) {
@@ -245,17 +290,29 @@ public class PrayerAudioService extends Service {
                 return;
             }
 
+            int curVol = audioManager != null ? audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) : 1;
+            boolean muted = (curVol == 0);
+
             stepIdx = Math.max(0, Math.min(startIdx, steps.size() - 1));
             fileIdx = 0;
             active = true;
-            playing = true;
             completed = false;
 
-            acquireWakeLock();
-            requestAudioFocus();
-            startForegroundWithNotification();
-            syncAmbientPlayer();
-            playCurrentStep();
+            if (startPaused || muted) {
+                playing = false;
+                pausedByMute = muted;
+                startForegroundWithNotification();
+                updateMediaSessionAndNotification();
+                emitState();
+            } else {
+                playing = true;
+                pausedByMute = false;
+                acquireWakeLock();
+                requestAudioFocus();
+                startForegroundWithNotification();
+                syncAmbientPlayer();
+                playCurrentStep();
+            }
         } catch (Exception e) {
             stopAllAndFinish(true);
         }
@@ -271,6 +328,9 @@ public class PrayerAudioService extends Service {
             }
             if (obj.has("chime")) {
                 chimeEnabled = obj.optBoolean("chime", true);
+            }
+            if (obj.has("haptics")) {
+                hapticsEnabled = obj.optBoolean("haptics", true);
             }
             if (obj.has("ambient")) {
                 ambientMode = obj.optString("ambient", "none");
@@ -370,6 +430,9 @@ public class PrayerAudioService extends Service {
 
     private void onStepFilesFinished(StepItem step) {
         if (!active || !playing) return;
+        if (hapticsEnabled && step.hapticKind != null && !step.hapticKind.isEmpty()) {
+            triggerNativeHaptic(step.hapticKind);
+        }
         int waitMs = step.pauseMs;
         if (chimeEnabled && step.chimeAfter) {
             playNativeChime();
@@ -400,9 +463,14 @@ public class PrayerAudioService extends Service {
     }
 
     private void pausePlayback() {
+        pausePlayback(false);
+    }
+
+    private void pausePlayback(boolean byMute) {
         if (!active || !playing) return;
         cancelTimers();
         playing = false;
+        pausedByMute = byMute;
         try {
             if (voicePlayer != null && voicePlayer.isPlaying()) {
                 voicePlayer.pause();
@@ -421,6 +489,7 @@ public class PrayerAudioService extends Service {
 
     private void resumePlayback() {
         if (!active) return;
+        pausedByMute = false;
         if (completed) {
             stepIdx = 0;
             playCurrentStep();
@@ -469,6 +538,7 @@ public class PrayerAudioService extends Service {
         active = false;
         playing = false;
         completed = false;
+        pausedByMute = false;
         releaseVoicePlayer();
         releaseAmbientPlayer();
         releaseChimePlayer();
@@ -529,6 +599,41 @@ public class PrayerAudioService extends Service {
             mp.prepare();
             mp.start();
             ambientPlayer = mp;
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void triggerNativeHaptic(String kind) {
+        try {
+            Vibrator vibrator = null;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                VibratorManager vm = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) vibrator = vm.getDefaultVibrator();
+            } else {
+                //noinspection deprecation
+                vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+            }
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                VibrationEffect effect = "mystery".equals(kind)
+                    ? VibrationEffect.createWaveform(
+                        new long[]{0, 28, 70, 42},
+                        new int[]{0, 180, 0, 235},
+                        -1
+                    )
+                    : VibrationEffect.createOneShot(30, 195);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    VibrationAttributes attrs = new VibrationAttributes.Builder()
+                        .setUsage(VibrationAttributes.USAGE_TOUCH)
+                        .build();
+                    vibrator.vibrate(effect, attrs);
+                } else {
+                    vibrator.vibrate(effect);
+                }
+            } else {
+                //noinspection deprecation
+                vibrator.vibrate(30);
+            }
         } catch (Exception ignored) {
         }
     }
@@ -786,6 +891,7 @@ public class PrayerAudioService extends Service {
 
     @Override
     public void onDestroy() {
+        unregisterVolumeObserver();
         cancelTimers();
         active = false;
         playing = false;
