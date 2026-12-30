@@ -1021,7 +1021,7 @@ export function createAudioController(hooks) {
     const dock = document.getElementById('audio-dock');
     const safeTop = (topbar ? topbar.getBoundingClientRect().bottom : 60) + 12;
     const safeBottom =
-      (dock && !dock.hidden ? dock.getBoundingClientRect().top : window.innerHeight - 70) - 14;
+      (dock && dock.classList.contains('is-visible') ? dock.getBoundingClientRect().top : window.innerHeight - 70) - 14;
     const safeHeight = Math.max(120, safeBottom - safeTop);
     return { safeTop, safeBottom, safeHeight };
   }

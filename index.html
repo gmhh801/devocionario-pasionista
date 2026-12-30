@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#8B1D1D" />
-  <meta name="description" content="Devocionario Pasionista de bolsillo (PWA web 100 % offline y app Android APK): 9 devociones con audio neuronal Opus offline, controles en pantalla de bloqueo, notificaciones del Reloj 24h, Diario Espiritual (1720–1721), 15 Santos y Beatos, intenciones y Comunidad." />
+  <meta name="description" content="Devocionario Pasionista de bolsillo (PWA web 100 % offline y app Android APK con 2 widgets nativos del Reloj de la Pasión): 9 devociones con audio neuronal Opus offline, controles en bloqueo, notificaciones, Diario Espiritual (1720–1721), 15 Santos y Beatos, intenciones y Comunidad." />
   <meta name="author" content="Geovani Misael Hernández" />
   <link rel="canonical" href="https://gmhh801.github.io/devocionario-pasionista/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_MX" />
   <meta property="og:title" content="Devocionario Pasionista · Memoria de la Pasión" />
-  <meta property="og:description" content="Devocionario Pasionista de bolsillo (PWA 100 % offline y APK nativa para Android): audio neuronal Opus en todas las devociones, Diario Espiritual (1720–1721), 15 Santos y Beatos Pasionistas, Reloj 24h, notificaciones, cuaderno de intenciones y Comunidad." />
+  <meta property="og:description" content="Devocionario Pasionista de bolsillo (PWA 100 % offline y APK nativa para Android con 2 widgets del Reloj de la Pasión): audio neuronal Opus, Diario Espiritual (1720–1721), 15 Santos y Beatos Pasionistas, notificaciones, intenciones y Comunidad." />
   <meta property="og:url" content="https://gmhh801.github.io/devocionario-pasionista/" />
   <meta property="og:image" content="https://gmhh801.github.io/devocionario-pasionista/icons/icon-512.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -27,7 +27,7 @@
     "@id": "https://gmhh801.github.io/devocionario-pasionista/#app",
     "name": "Devocionario Pasionista · Memoria de la Pasión",
     "url": "https://gmhh801.github.io/devocionario-pasionista/",
-    "downloadUrl": "https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.3.3/Devocionario-Pasionista-v0.3.3.apk",
+    "downloadUrl": "https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.4.0/Devocionario-Pasionista-v0.4.0.apk",
     "sameAs": "https://doi.org/10.5281/zenodo.25699651",
     "identifier": {
       "@type": "PropertyValue",
@@ -38,12 +38,12 @@
     "codeRepository": "https://github.com/gmhh801/devocionario-pasionista",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Web, Android 6.0+, iOS, Linux, Windows, macOS",
-    "softwareVersion": "0.3.3",
+    "softwareVersion": "0.4.0",
     "programmingLanguage": ["HTML", "CSS", "JavaScript", "Java"],
     "inLanguage": "es",
     "isAccessibleForFree": true,
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-    "description": "Aplicación web progresiva (PWA) y app nativa para Android (APK firmada con Capacitor 7) 100 % offline de bolsillo con audio neuronal Opus y fondos sonoros locales para las 9 devociones tradicionales pasionistas, controles en pantalla de bloqueo, notificaciones nativas del Reloj 24 h y Hora Nona, 28 sentencias de San Pablo de la Cruz, Diario Espiritual completo (1720–1721), 15 Santos y Beatos Pasionistas, cuaderno privado de intenciones y pestaña Comunidad.",
+    "description": "Aplicación web progresiva (PWA) y app nativa para Android (APK firmada con Capacitor 7) 100 % offline de bolsillo con dos widgets nativos del Reloj de la Pasión (esfera analógica 2×2 y tarjeta 4×2), audio neuronal Opus con controles en pantalla de bloqueo, notificaciones nativas del Reloj 24 h y Hora Nona, 9 devociones pasionistas, 28 sentencias de San Pablo de la Cruz, Diario Espiritual completo (1720–1721), 15 Santos y Beatos Pasionistas, cuaderno privado de intenciones, diseño fluido con física de resortes y accesibilidad WCAG AA.",
     "editor": {
       "@type": "Person",
       "@id": "https://gmhh801.github.io/#person",
@@ -97,6 +97,7 @@
     <aside class="sheet-overlay" id="settings-sheet" hidden aria-hidden="true">
       <div class="sheet-backdrop" data-close-sheet="settings-sheet"></div>
       <div class="sheet-card sheet-scroll" role="dialog" aria-label="Ajustes de lectura">
+        <div class="sheet-grabber" aria-hidden="true"></div>
         <div class="sheet-header">
           <h2>Lectura de bolsillo</h2>
           <button class="icon-btn" data-close-sheet="settings-sheet" aria-label="Cerrar ajustes">✕</button>
@@ -266,6 +267,7 @@
     <aside class="sheet-overlay" id="prayers-sheet" hidden aria-hidden="true">
       <div class="sheet-backdrop" data-close-sheet="prayers-sheet"></div>
       <div class="sheet-card sheet-scroll" role="dialog" aria-label="Oraciones comunes">
+        <div class="sheet-grabber" aria-hidden="true"></div>
         <div class="sheet-header">
           <h2>Oraciones comunes</h2>
           <button class="icon-btn" data-close-sheet="prayers-sheet" aria-label="Cerrar">✕</button>
@@ -310,6 +312,7 @@
     <aside class="sheet-overlay" id="quote-sheet" hidden aria-hidden="true">
       <div class="sheet-backdrop" data-close-sheet="quote-sheet"></div>
       <div class="sheet-card sheet-scroll" role="dialog" aria-label="Sentencia de San Pablo de la Cruz">
+        <div class="sheet-grabber" aria-hidden="true"></div>
         <div class="sheet-header">
           <div>
             <span class="quote-sheet-cat" id="quote-sheet-cat"></span>
@@ -438,9 +441,9 @@
     </div>
 
     <!-- Barra flotante de reproducción sonora dinámica -->
-    <div class="audio-dock" id="audio-dock" hidden aria-hidden="true" role="region" aria-label="Reproductor de oración guiada">
+    <div class="audio-dock" id="audio-dock" aria-hidden="true" role="region" aria-label="Reproductor de oración guiada">
       <div class="audio-dock-progress">
-        <div class="audio-dock-progress-fill" id="audio-dock-fill" style="width:0%"></div>
+        <div class="audio-dock-progress-fill" id="audio-dock-fill" style="transform:scaleX(0)"></div>
       </div>
       <div class="audio-dock-top">
         <div class="audio-dock-info">

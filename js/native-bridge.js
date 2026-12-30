@@ -61,6 +61,22 @@ export async function initNativeShell({ onBackButton, onNotificationRoute } = {}
       }
     }
   }
+
+  // 3. Rutas abiertas desde widgets de pantalla de inicio (p. ej. Reloj de la Pasión -> #reloj)
+  const PrayerAudio = getPlugin('PrayerAudio');
+  if (PrayerAudio && typeof onNotificationRoute === 'function') {
+    try {
+      PrayerAudio.addListener('routeRequested', (ev) => {
+        if (ev?.route) onNotificationRoute(ev.route);
+      });
+      const pending = await PrayerAudio.consumePendingRoute?.();
+      if (pending?.route) {
+        onNotificationRoute(pending.route);
+      }
+    } catch {
+      // ignorar
+    }
+  }
 }
 
 async function ensureNotificationChannels(LocalNotifications) {
