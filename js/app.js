@@ -9,6 +9,9 @@ import {
   initNativeShell,
   syncNativeHourlyNotifications,
   syncNativeDailyNotification,
+  getNativeMediaVolume,
+  openNativeVolumePanel,
+  nativeHaptic,
 } from './native-bridge.js';
 
 const STORAGE = {
@@ -19,6 +22,8 @@ const STORAGE = {
   smartReset: 'dp_smart_reset',
   showVariants: 'dp_show_variants',
   dailyDevotion: 'dp_daily_devotion',       // 'auto' | devotionId
+  autoOpenDaily: 'dp_auto_open_daily',      // 'true' | 'false' (por defecto true)
+  autoOpenDailyLastDate: 'dp_auto_open_daily_last', // 'YYYY-MM-DD'
   dailyReminder: 'dp_daily_reminder',       // 'true' | 'false'
   dailyReminderTime: 'dp_daily_rem_time',   // 'HH:MM'
   dailyReminderLast: 'dp_daily_rem_last',   // 'YYYY-MM-DD'
@@ -86,6 +91,7 @@ const state = {
   tourSampleFavId: null,
   tourDemoWordReveal: false,
   tourDemoDiarioId: null,
+  pendingFirstRunTour: false,
   santosFiltro: 'todos',
   santoActivoId: null,
   diarioFiltro: 'todos',
@@ -113,6 +119,7 @@ const state = {
   smartReset: localStorage.getItem(STORAGE.smartReset) === 'true',
   showVariants: localStorage.getItem(STORAGE.showVariants) === 'true',
   dailyDevotion: localStorage.getItem(STORAGE.dailyDevotion) || 'auto',
+  autoOpenDaily: localStorage.getItem(STORAGE.autoOpenDaily) !== 'false',
   dailyReminder: localStorage.getItem(STORAGE.dailyReminder) === 'true',
   dailyReminderTime: localStorage.getItem(STORAGE.dailyReminderTime) || '08:00',
   hourlyNotify: localStorage.getItem(STORAGE.hourlyNotify) === 'true',
@@ -141,9 +148,107 @@ function esc(str = '') {
 }
 
 function vibrate(pattern = 16) {
-  if (state.haptics && typeof navigator.vibrate === 'function') {
+  if (!state.haptics) return;
+  if (isNativeAndroid()) {
+    if (Array.isArray(pattern)) {
+      nativeHaptic(pattern.length >= 5 ? 'nona' : 'mystery');
+    } else {
+      nativeHaptic(pattern >= 14 ? 'bead' : 'light');
+    }
+    return;
+  }
+  if (typeof navigator.vibrate === 'function') {
     navigator.vibrate(pattern);
   }
+}
+
+let volumeToastTimer = null;
+
+function showVolumeToast({ isMuted = false, paused = false } = {}) {
+  const existing = document.getElementById('volume-toast');
+  if (existing) existing.remove();
+  if (volumeToastTimer) {
+    clearTimeout(volumeToastTimer);
+    volumeToastTimer = null;
+  }
+
+  const el = document.createElement('div');
+  el.id = 'volume-toast';
+  el.className = 'nona-toast';
+  el.setAttribute('role', 'status');
+  el.innerHTML = `
+    <div class="nona-toast-top">
+      <span class="nona-toast-kicker">${
+        isMuted
+          ? paused
+            ? '🔇 Volumen en silencio · Audio en pausa'
+            : '🔇 Volumen multimedia en silencio'
+          : '🔈 Volumen multimedia bajo'
+      }</span>
+      <button class="nona-toast-close" aria-label="Cerrar">✕</button>
+    </div>
+    <p class="nona-toast-body">
+      ${
+        isMuted
+          ? paused
+            ? 'Pausamos el audio para que no avance en silencio. Sube el volumen y toca ▶ para escuchar.'
+            : 'Sube el volumen de tu dispositivo para escuchar la oración recomendada de hoy.'
+          : 'Te recomendamos subir un poco el volumen para escuchar la oración con claridad.'
+      }
+    </p>
+    ${
+      isNativeAndroid()
+        ? `<div class="volume-toast-actions">
+            <button class="volume-toast-btn" id="volume-toast-open-panel" type="button">Subir volumen</button>
+          </div>`
+        : ''
+    }
+  `;
+  document.body.appendChild(el);
+  const remove = () => {
+    if (volumeToastTimer) {
+      clearTimeout(volumeToastTimer);
+      volumeToastTimer = null;
+    }
+    el.remove();
+  };
+  el.querySelector('.nona-toast-close')?.addEventListener('click', remove);
+  el.querySelector('#volume-toast-open-panel')?.addEventListener('click', () => {
+    vibrate(12);
+    openNativeVolumePanel();
+    remove();
+  });
+  volumeToastTimer = setTimeout(remove, 7000);
+}
+
+async function startDailyAutoplayWithVolumeCheck(devocionId) {
+  const data = state.cacheDevociones.get(devocionId);
+  if (!data) return;
+  const vol = await getNativeMediaVolume();
+  if (vol?.isMuted) {
+    audioCtrl.start(data, {
+      ...getAudioContextFor(data),
+      startPaused: true,
+      pausedByMute: true,
+    });
+    showVolumeToast({ isMuted: true, paused: true });
+    return;
+  }
+  audioCtrl.start(data, getAudioContextFor(data));
+  if (vol?.isLow) {
+    showVolumeToast({ isMuted: false, paused: false });
+  }
+}
+
+function shouldAutoOpenDailyToday() {
+  return (
+    Boolean(state.autoOpenDaily) &&
+    localStorage.getItem(STORAGE.autoOpenDailyLastDate) !== getLocalDateKey()
+  );
+}
+
+function markAutoOpenDailyToday() {
+  localStorage.setItem(STORAGE.autoOpenDailyLastDate, getLocalDateKey());
 }
 
 function showNonaToast() {
@@ -359,7 +464,7 @@ function resetBeadMap(key) {
 
 let themeTransitionTimer = null;
 
-function applyTheme(theme, { animate = false } = {}) {
+function applyTheme(theme, { animate = false, persist = true } = {}) {
   if (animate) {
     document.documentElement.classList.add('theme-transitioning');
     if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
@@ -369,7 +474,9 @@ function applyTheme(theme, { animate = false } = {}) {
     }, 280);
   }
   document.documentElement.setAttribute('data-theme', theme);
-  localStorage.setItem(STORAGE.theme, theme);
+  if (persist) {
+    localStorage.setItem(STORAGE.theme, theme);
+  }
   document.querySelectorAll('[data-set-theme]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.setTheme === theme);
   });
@@ -454,48 +561,80 @@ function navegar(hash) {
 
 async function handleRoute() {
   if (tourState.active) endTour({ fromRoute: true });
-  if (audioCtrl.isActive()) audioCtrl.stop();
   state.relojPreviewHour = null;
   state.stanzaRevealIdx = null;
   state.cierreDoneReveal = false;
   const raw = (window.location.hash || '#inicio').slice(1);
+  const syncPersistentAudioAfterRoute = () => {
+    if (!audioCtrl.isActive()) return;
+    audioCtrl.refreshUI();
+    if (isViewingActiveAudio()) {
+      requestAnimationFrame(() => audioCtrl.reapplyHighlight({ scroll: true }));
+    }
+  };
   if (raw.startsWith('devocion/')) {
     const id = raw.slice('devocion/'.length);
     await renderDevocion(id);
+    syncPersistentAudioAfterRoute();
     return;
   }
   if (raw === 'reloj') {
     await renderDevocion('reloj-pasion', { fromTab: true });
+    syncPersistentAudioAfterRoute();
     return;
   }
   if (raw === 'signo') {
     await renderSignoView();
+    syncPersistentAudioAfterRoute();
     return;
   }
   if (raw === 'santos' || raw.startsWith('santos/')) {
     state.santoActivoId = raw.startsWith('santos/') ? raw.slice('santos/'.length) : null;
     await renderSantosView();
+    syncPersistentAudioAfterRoute();
     return;
   }
   if (raw === 'diario' || raw.startsWith('diario/')) {
     state.diarioActivoId = raw.startsWith('diario/') ? raw.slice('diario/'.length) : null;
     await renderDiarioView();
+    syncPersistentAudioAfterRoute();
     return;
+  }
+  if (raw.startsWith('cita/')) {
+    const citaId = raw.slice('cita/'.length);
+    state.vista = 'inicio';
+    renderInicio();
+    openQuoteSheetById(citaId);
+    syncPersistentAudioAfterRoute();
+    return;
+  }
+  if (raw === 'daily-autoplay') {
+    const daily = getDailyPrayerInfo();
+    if (daily) {
+      state.autoPlayDevocion = daily.dev.id;
+      history.replaceState(null, '', `#devocion/${daily.dev.id}`);
+      await renderDevocion(daily.dev.id);
+      syncPersistentAudioAfterRoute();
+      return;
+    }
   }
   if (raw === 'favoritos' || raw === 'intenciones') {
     state.vista = 'favoritos';
     if (raw === 'intenciones') state.favoritosTab = 'intenciones';
     renderFavoritos();
+    syncPersistentAudioAfterRoute();
     return;
   }
   if (raw === 'comunidad' || raw === 'fuentes') {
     state.vista = 'comunidad';
     if (raw === 'fuentes') state.comunidadTab = 'fuentes';
     await renderComunidad();
+    syncPersistentAudioAfterRoute();
     return;
   }
   state.vista = 'inicio';
   renderInicio();
+  syncPersistentAudioAfterRoute();
 }
 
 // ---------------- Icono discreto por tipo ----------------
@@ -1079,6 +1218,16 @@ function renderInicio() {
       }
     });
   }
+
+  // En la primera ejecución, tras concluir o salir de la oración automática del día, mostrar el tutorial general
+  if (state.pendingFirstRunTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'general')) {
+    state.pendingFirstRunTour = false;
+    setTimeout(() => {
+      if (!tourState.active && state.vista === 'inicio' && !localStorage.getItem(STORAGE.tourPrefix + 'general')) {
+        startTour();
+      }
+    }, 380);
+  }
 }
 
 function renderDevotionCard(d, { isSample = false } = {}) {
@@ -1361,19 +1510,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
       state.favoritosTab = 'intenciones';
       renderFavoritos();
     });
-
-    if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'guardadas')) {
-      setTimeout(() => {
-        if (
-          !tourState.active &&
-          state.vista === 'favoritos' &&
-          (state.favoritosTab || 'devociones') === 'devociones' &&
-          !localStorage.getItem(STORAGE.tourPrefix + 'guardadas')
-        ) {
-          startSectionTour('guardadas');
-        }
-      }, 380);
-    }
     return;
   }
 
@@ -1705,19 +1841,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
       renderFavoritos();
     });
   });
-
-  if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'intenciones')) {
-    setTimeout(() => {
-      if (
-        !tourState.active &&
-        state.vista === 'favoritos' &&
-        state.favoritosTab === 'intenciones' &&
-        !localStorage.getItem(STORAGE.tourPrefix + 'intenciones')
-      ) {
-        startSectionTour('intenciones');
-      }
-    }, 380);
-  }
 }
 
 // ---------------- Vista: Comunidad (Provincia, Iglesia y Fuentes) ----------------
@@ -2330,19 +2453,6 @@ async function renderDiarioView({ skipAutoTour = false } = {}) {
     startSectionTour('diario');
   });
 
-  if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'diario')) {
-    setTimeout(() => {
-      if (
-        !tourState.active &&
-        state.vista === 'diario' &&
-        !state.diarioActivoId &&
-        !localStorage.getItem(STORAGE.tourPrefix + 'diario')
-      ) {
-        startSectionTour('diario');
-      }
-    }, 380);
-  }
-
   $root.querySelectorAll('[data-diario-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.diarioFiltro = btn.dataset.diarioFilter;
@@ -2729,14 +2839,6 @@ async function renderSignoView({ skipAutoTour = false } = {}) {
     vibrate(12);
     startSectionTour('signo');
   });
-
-  if (!skipAutoTour && !tourState.active && !localStorage.getItem(STORAGE.tourPrefix + 'signo')) {
-    setTimeout(() => {
-      if (!tourState.active && state.vista === 'signo' && !localStorage.getItem(STORAGE.tourPrefix + 'signo')) {
-        startSectionTour('signo');
-      }
-    }, 380);
-  }
 }
 
 // ---------------- Vista: Lectura de Devoción ----------------
@@ -2779,7 +2881,7 @@ async function renderDevocion(id, opts = {}) {
 
   if (state.autoPlayDevocion === id) {
     state.autoPlayDevocion = null;
-    audioCtrl.start(data, getAudioContextFor(data));
+    startDailyAutoplayWithVolumeCheck(id);
   }
 }
 
@@ -2954,6 +3056,13 @@ function handleNativeBackButton() {
   }
   const openSheetEl = document.querySelector('.sheet-overlay:not([hidden])');
   if (openSheetEl?.id) {
+    if (openSheetEl.id === 'settings-sheet') {
+      const advView = document.getElementById('settings-view-advanced');
+      if (advView && !advView.hidden) {
+        setSettingsView('basic');
+        return true;
+      }
+    }
     closeSheet(openSheetEl.id);
     return true;
   }
@@ -2977,14 +3086,35 @@ function handleNativeBackButton() {
   return false;
 }
 
+function isViewingActiveAudio() {
+  const activeId = audioCtrl.getDevocionId();
+  if (!activeId) return false;
+  if (state.vista === 'devocion' && state.devocionActual === activeId) return true;
+  if (state.vista === 'diario' && state.diarioActivoId && `diario-${state.diarioActivoId}` === activeId) return true;
+  return false;
+}
+
+function getRouteForAudioId(id) {
+  if (!id) return '#inicio';
+  if (id.startsWith('diario-')) return `#diario/${id.slice('diario-'.length)}`;
+  if (id === 'reloj-pasion') return '#reloj';
+  return `#devocion/${id}`;
+}
+
 function updateAudioDockUI(st) {
   const dock = document.getElementById('audio-dock');
   if (!dock) return;
 
+  const viewingActive = isViewingActiveAudio();
   dock.classList.toggle('is-visible', Boolean(st.active));
   dock.setAttribute('aria-hidden', String(!st.active));
   document.body.classList.toggle('has-audio-dock', Boolean(st.active));
-  document.body.classList.toggle('audio-guided-lock', Boolean(st.active && st.locked));
+  document.body.classList.toggle('audio-guided-lock', Boolean(st.active && st.playing && st.locked && viewingActive));
+
+  const returnBtn = document.getElementById('audio-btn-return');
+  if (returnBtn) returnBtn.hidden = !(st.active && !viewingActive);
+  const infoEl = document.getElementById('audio-dock-info');
+  if (infoEl) infoEl.classList.toggle('is-returnable', Boolean(st.active && !viewingActive));
 
   if (st.active) {
     const ratio = st.totalSteps ? Math.min(1, Math.max(0, (st.stepIdx + 1) / st.totalSteps)) : 0;
@@ -2996,6 +3126,10 @@ function updateAudioDockUI(st) {
       ? st.devocionTipo === 'diario'
         ? 'Lectura concluida · cerrando en un momento…'
         : 'Oración concluida · Amén'
+      : st.pausedByMute
+      ? 'En pausa · Volumen en silencio'
+      : st.blockedAutoplay
+      ? 'Toca ▶ para iniciar el audio'
       : st.currentStep?.label || st.devocionTitle || 'Oración guiada';
     document.getElementById('audio-btn-toggle').textContent = st.playing ? '❚❚' : '▶';
   }
@@ -3048,9 +3182,15 @@ function updateAudioDockUI(st) {
 
 const audioCtrl = createAudioController({
   onStateChange: updateAudioDockUI,
+  isCurrentViewVisible: isViewingActiveAudio,
+  isHapticsEnabled: () => state.haptics,
+  onMutedAutoPause() {
+    showVolumeToast({ isMuted: true, paused: true });
+  },
 
   onBeadSet(step, done, { silent = false } = {}) {
-    const data = state.cacheDevociones.get(state.devocionActual);
+    const activeId = audioCtrl.getDevocionId();
+    const data = state.cacheDevociones.get(activeId);
     if (!data || data.tipo !== 'corona') return;
     const varId = state.showVariants
       ? state.varianteActiva[data.id] || data.variantes[0].id
@@ -3098,8 +3238,10 @@ const audioCtrl = createAudioController({
         state.cierreDoneReveal = false;
       }
     }
-    renderCoronaView(data);
-    audioCtrl.reapplyHighlight();
+    if (isViewingActiveAudio()) {
+      renderCoronaView(data);
+      audioCtrl.reapplyHighlight();
+    }
   },
 
   onEnsureViacrucisPaso(paso) {
@@ -3108,7 +3250,9 @@ const audioCtrl = createAudioController({
     if (state.vcVistaGrid || state.vcPaso !== paso) {
       state.vcVistaGrid = false;
       state.vcPaso = paso;
-      renderViacrucisView(data);
+      if (isViewingActiveAudio()) {
+        renderViacrucisView(data);
+      }
     }
   },
 
@@ -3124,8 +3268,10 @@ const audioCtrl = createAudioController({
     );
     saveBeadMap(data.id, beadMap, { complete: vcComplete });
     if (done && !silent) vibrate(14);
-    renderViacrucisView(data);
-    audioCtrl.reapplyHighlight();
+    if (isViewingActiveAudio()) {
+      renderViacrucisView(data);
+      audioCtrl.reapplyHighlight();
+    }
   },
 
   onPalabraSet(idx, done, { silent = false } = {}) {
@@ -3139,35 +3285,39 @@ const audioCtrl = createAudioController({
     saveBeadMap(data.id, beadMap, { complete: wordsComplete });
     state.stanzaRevealIdx = done ? idx : state.stanzaRevealIdx === idx ? null : state.stanzaRevealIdx;
     if (done && !silent) vibrate([16, 60, 24]);
-    renderPalabrasView(data);
-    audioCtrl.reapplyHighlight();
+    if (isViewingActiveAudio()) {
+      renderPalabrasView(data);
+      audioCtrl.reapplyHighlight();
+    }
   },
 
   onEnsureReveal({ mysteryIdx, palabraIdx, cierre } = {}) {
-    const data = state.cacheDevociones.get(state.devocionActual);
+    const activeId = audioCtrl.getDevocionId();
+    const data = state.cacheDevociones.get(activeId);
     if (!data) return;
     if (typeof mysteryIdx === 'number' && data.tipo === 'corona') {
       if (state.stanzaRevealIdx !== mysteryIdx) {
         state.stanzaRevealIdx = mysteryIdx;
-        renderCoronaView(data);
+        if (isViewingActiveAudio()) renderCoronaView(data);
       }
     } else if (cierre && data.tipo === 'corona') {
       if (!state.cierreDoneReveal) {
         state.cierreDoneReveal = true;
-        renderCoronaView(data);
+        if (isViewingActiveAudio()) renderCoronaView(data);
       }
     } else if (typeof palabraIdx === 'number' && data.tipo === 'palabras') {
       if (state.stanzaRevealIdx !== palabraIdx) {
         state.stanzaRevealIdx = palabraIdx;
-        renderPalabrasView(data);
+        if (isViewingActiveAudio()) renderPalabrasView(data);
       }
     }
   },
 
   onClearReveal() {
     state.stanzaRevealIdx = null;
-    const data = state.cacheDevociones.get(state.devocionActual);
-    if (!data) return;
+    const activeId = audioCtrl.getDevocionId();
+    const data = state.cacheDevociones.get(activeId);
+    if (!data || !isViewingActiveAudio()) return;
     if (data.tipo === 'corona') renderCoronaView(data);
     else if (data.tipo === 'palabras') renderPalabrasView(data);
     audioCtrl.reapplyHighlight();
@@ -3186,36 +3336,42 @@ const audioCtrl = createAudioController({
     }
   },
 
-  onPlaybackComplete({ tipo } = {}) {
-    if (state.vista === 'devocion' && state.devocionActual) {
-      const data = state.cacheDevociones.get(state.devocionActual);
-      if (data) {
-        if (tipo === 'corona' || data.tipo === 'corona') {
-          const varId = state.showVariants
-            ? state.varianteActiva[data.id] || data.variantes[0].id
-            : data.variantes[0].id;
-          const variante = data.variantes.find((v) => v.id === varId) || data.variantes[0];
-          const beadKey = `${data.id}_${variante.id}`;
-          saveBeadMap(beadKey, {}, { complete: false });
-          state.stanzaRevealIdx = null;
-          state.cierreDoneReveal = false;
-          renderCoronaView(data);
-        } else if (tipo === 'viacrucis' || data.tipo === 'viacrucis') {
-          saveBeadMap(data.id, {}, { complete: false });
-          state.vcPaso = 0;
-          state.vcVistaGrid = false;
-          renderViacrucisView(data);
-        } else if (tipo === 'palabras' || data.tipo === 'palabras') {
-          saveBeadMap(data.id, {}, { complete: false });
-          state.stanzaRevealIdx = null;
-          renderPalabrasView(data);
-        } else if (tipo === 'reloj' || data.tipo === 'reloj') {
-          state.relojPreviewHour = null;
-          renderRelojView(data);
-        }
+  onPlaybackComplete({ devocionId, tipo } = {}) {
+    const targetId = devocionId || state.devocionActual;
+    const data = targetId ? state.cacheDevociones.get(targetId) : null;
+    const viewingThis = state.vista === 'devocion' && state.devocionActual === targetId;
+    if (data) {
+      if (tipo === 'corona' || data.tipo === 'corona') {
+        const varId = state.showVariants
+          ? state.varianteActiva[data.id] || data.variantes[0].id
+          : data.variantes[0].id;
+        const variante = data.variantes.find((v) => v.id === varId) || data.variantes[0];
+        const beadKey = `${data.id}_${variante.id}`;
+        saveBeadMap(beadKey, {}, { complete: false });
+        state.stanzaRevealIdx = null;
+        state.cierreDoneReveal = false;
+        if (viewingThis) renderCoronaView(data);
+      } else if (tipo === 'viacrucis' || data.tipo === 'viacrucis') {
+        saveBeadMap(data.id, {}, { complete: false });
+        state.vcPaso = 0;
+        state.vcVistaGrid = false;
+        if (viewingThis) renderViacrucisView(data);
+      } else if (tipo === 'palabras' || data.tipo === 'palabras') {
+        saveBeadMap(data.id, {}, { complete: false });
+        state.stanzaRevealIdx = null;
+        if (viewingThis) renderPalabrasView(data);
+      } else if (tipo === 'reloj' || data.tipo === 'reloj') {
+        state.relojPreviewHour = null;
+        if (viewingThis) renderRelojView(data);
       }
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (state.pendingFirstRunTour && !localStorage.getItem(STORAGE.tourPrefix + 'general')) {
+      navegar('#inicio');
+      return;
+    }
+    if (viewingThis) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   },
 });
 
@@ -4411,7 +4567,19 @@ function getSheetController(id) {
   return ctrl;
 }
 
+function setSettingsView(level = 'basic') {
+  const basic = document.getElementById('settings-view-basic');
+  const adv = document.getElementById('settings-view-advanced');
+  if (!basic || !adv) return;
+  const showAdv = level === 'advanced';
+  basic.hidden = showAdv;
+  adv.hidden = !showAdv;
+  const card = document.querySelector('#settings-sheet .sheet-card');
+  if (card) card.scrollTop = 0;
+}
+
 function openSheet(id) {
+  if (id === 'settings-sheet') setSettingsView('basic');
   const ctrl = getSheetController(id);
   if (ctrl) {
     ctrl.open();
@@ -4966,20 +5134,8 @@ function startSectionTour(sectionKey) {
   launchTourWithSteps(sectionKey, steps);
 }
 
-function maybeAutoSectionTour(sectionKey) {
-  if (tourState.active) return;
-  if (localStorage.getItem(STORAGE.tourPrefix + sectionKey)) return;
-  const expectedDevocion = state.devocionActual;
-  setTimeout(() => {
-    if (
-      !tourState.active &&
-      state.vista === 'devocion' &&
-      state.devocionActual === expectedDevocion &&
-      !localStorage.getItem(STORAGE.tourPrefix + sectionKey)
-    ) {
-      startSectionTour(sectionKey);
-    }
-  }, 420);
+function maybeAutoSectionTour() {
+  // Las guías interactivas solo se abren manualmente desde Ajustes o el botón «✦ Cómo usar…»
 }
 
 function endTour({ fromRoute = false } = {}) {
@@ -5116,10 +5272,30 @@ function runWelcomeSplash(onDone) {
   splash.hidden = false;
   splash.setAttribute('aria-hidden', 'false');
 
+  const video = document.getElementById('splash-video');
+  const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  const useVideo = Boolean(video && !reducedMotion);
+  splash.classList.toggle('is-static', !useVideo);
+
   let closed = false;
+  let safetyTimer = null;
+
   const dismiss = () => {
     if (closed) return;
     closed = true;
+    if (safetyTimer) {
+      clearTimeout(safetyTimer);
+      safetyTimer = null;
+    }
+    if (video) {
+      try {
+        video.pause();
+        video.onended = null;
+        video.onerror = null;
+      } catch {
+        // ignorar
+      }
+    }
     splash.classList.add('is-hiding');
     setTimeout(() => {
       splash.hidden = true;
@@ -5130,7 +5306,52 @@ function runWelcomeSplash(onDone) {
   };
 
   splash.addEventListener('click', dismiss, { once: true });
-  setTimeout(dismiss, 1600);
+
+  if (!useVideo) {
+    safetyTimer = setTimeout(dismiss, 1600);
+    return;
+  }
+
+  video.onended = () => dismiss();
+  video.onerror = () => {
+    if (closed) return;
+    splash.classList.add('is-static');
+    if (safetyTimer) clearTimeout(safetyTimer);
+    safetyTimer = setTimeout(dismiss, 1400);
+  };
+
+  safetyTimer = setTimeout(dismiss, 4700);
+
+  const startVideoPlayback = async () => {
+    if (closed) return;
+    try {
+      video.currentTime = 0;
+      const vol = await getNativeMediaVolume();
+      const shouldMute = Boolean(vol?.isMuted);
+      video.muted = shouldMute;
+      video.volume = shouldMute ? 0 : 0.85;
+      const p = video.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (closed) return;
+          // En navegadores web que bloquean autoplay con sonido, reproducir en silencio suavemente
+          video.muted = true;
+          video.play().catch(() => {
+            if (closed) return;
+            splash.classList.add('is-static');
+            if (safetyTimer) clearTimeout(safetyTimer);
+            safetyTimer = setTimeout(dismiss, 1500);
+          });
+        });
+      }
+    } catch {
+      splash.classList.add('is-static');
+      if (safetyTimer) clearTimeout(safetyTimer);
+      safetyTimer = setTimeout(dismiss, 1500);
+    }
+  };
+
+  startVideoPlayback();
 }
 
 // ---------------- Inicialización ----------------
@@ -5140,7 +5361,7 @@ async function init() {
   localStorage.removeItem('dp_liturgy_preview');
   localStorage.removeItem('dp_friday_preview');
 
-  applyTheme(localStorage.getItem(STORAGE.theme) || 'marfil');
+  applyTheme(localStorage.getItem(STORAGE.theme) || 'breviario', { persist: false });
   applyFont(localStorage.getItem(STORAGE.font) || 'md');
   applyLiturgyStyle();
   checkHourlyExpiration();
@@ -5152,6 +5373,7 @@ async function init() {
     hapticsToggle.addEventListener('change', (e) => {
       state.haptics = e.target.checked;
       localStorage.setItem(STORAGE.haptics, String(state.haptics));
+      audioCtrl.setHaptics(state.haptics);
     });
   }
 
@@ -5238,6 +5460,14 @@ async function init() {
   });
   document.getElementById('btn-settings').addEventListener('click', () => openSheet('settings-sheet'));
   document.getElementById('btn-prayers').addEventListener('click', () => openSheet('prayers-sheet'));
+  document.getElementById('btn-open-advanced-settings')?.addEventListener('click', () => {
+    vibrate(10);
+    setSettingsView('advanced');
+  });
+  document.getElementById('btn-back-basic-settings')?.addEventListener('click', () => {
+    vibrate(10);
+    setSettingsView('basic');
+  });
 
   document.querySelectorAll('[data-close-sheet]').forEach((el) => {
     el.addEventListener('click', () => closeSheet(el.dataset.closeSheet));
@@ -5272,7 +5502,14 @@ async function init() {
     btn.addEventListener('click', () => navegar(`#${btn.dataset.nav}`));
   });
 
-  // Controles de la barra flotante de audio dinámico (reproducir, anterior, siguiente y cerrar)
+  // Controles de la barra flotante de audio dinámico (reproducir, anterior, siguiente, volver y cerrar)
+  const returnToActiveAudio = () => {
+    if (!audioCtrl.isActive() || isViewingActiveAudio()) return;
+    vibrate(12);
+    navegar(getRouteForAudioId(audioCtrl.getDevocionId()));
+  };
+  document.getElementById('audio-btn-return')?.addEventListener('click', returnToActiveAudio);
+  document.getElementById('audio-dock-info')?.addEventListener('click', returnToActiveAudio);
   document.getElementById('audio-btn-toggle')?.addEventListener('click', () => {
     vibrate(12);
     audioCtrl.togglePlayPause();
@@ -5320,6 +5557,16 @@ async function init() {
   }
 
   // Ajustes de Oración diaria y recordatorio
+  const autoOpenDailyToggle = document.getElementById('toggle-auto-open-daily');
+  if (autoOpenDailyToggle) {
+    autoOpenDailyToggle.checked = state.autoOpenDaily;
+    autoOpenDailyToggle.addEventListener('change', (e) => {
+      state.autoOpenDaily = e.target.checked;
+      localStorage.setItem(STORAGE.autoOpenDaily, String(state.autoOpenDaily));
+      vibrate(12);
+    });
+  }
+
   const dailySelect = document.getElementById('select-daily-devotion');
   if (dailySelect) {
     dailySelect.value = state.dailyDevotion;
@@ -5376,16 +5623,16 @@ async function init() {
     });
   }
 
-  // Bloquear desplazamiento manual por defecto durante la voz guiada (sin impedir scrollIntoView automático)
+  // Bloquear desplazamiento manual por defecto durante la voz guiada (solo mientras miras la oración activa)
   const blockManualScroll = (e) => {
-    if (!audioCtrl.isLocked()) return;
+    if (!audioCtrl.isLocked() || !audioCtrl.isPlaying() || !isViewingActiveAudio()) return;
     if (e.target?.closest?.('.sheet-card, #audio-dock')) return;
     e.preventDefault();
   };
   window.addEventListener('wheel', blockManualScroll, { passive: false });
   window.addEventListener('touchmove', blockManualScroll, { passive: false });
   window.addEventListener('keydown', (e) => {
-    if (!audioCtrl.isLocked()) return;
+    if (!audioCtrl.isLocked() || !audioCtrl.isPlaying() || !isViewingActiveAudio()) return;
     if (['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Space', 'Home', 'End'].includes(e.code)) {
       if (e.target?.closest?.('input, textarea')) return;
       e.preventDefault();
@@ -5436,35 +5683,91 @@ async function init() {
     return;
   }
 
-  window.addEventListener('hashchange', handleRoute);
-  await handleRoute();
+  const handleExternalRoute = (hash) => {
+    if (!hash) return;
+    if (hash === '#daily-autoplay') {
+      if (audioCtrl.isActive()) return;
+      if (!shouldAutoOpenDailyToday()) {
+        if (state.vista !== 'inicio') navegar('#inicio');
+        return;
+      }
+      const daily = getDailyPrayerInfo();
+      if (!daily) return;
+      markAutoOpenDailyToday();
+      state.autoPlayDevocion = daily.dev.id;
+      const targetHash = `#devocion/${daily.dev.id}`;
+      if (window.location.hash === targetHash) {
+        renderDevocion(daily.dev.id);
+      } else {
+        navegar(targetHash);
+      }
+      return;
+    }
+    if (window.location.hash === hash) {
+      handleRoute();
+    } else {
+      navegar(hash);
+    }
+  };
+
+  let pendingNativeRoute = '';
   if (!isNativeAndroid()) {
     registerOfflineSW();
   } else {
-    initNativeShell({
+    const shellRes = await initNativeShell({
       onBackButton: handleNativeBackButton,
-      onNotificationRoute: (hash) => {
-        if (hash) navegar(hash);
-      },
+      onNotificationRoute: handleExternalRoute,
     });
+    pendingNativeRoute = shellRes?.pendingRoute || '';
     resyncNativeHourly();
     resyncNativeDaily();
   }
 
-  // Mostrar saludo pasionista breve (1 vez por sesión) y en la 1.ª ejecución abrir la configuración inicial
-  runWelcomeSplash(() => {
-    const maybeStartGeneralTour = () => {
-      if (!localStorage.getItem(STORAGE.tourPrefix + 'general') && state.vista === 'inicio') {
-        setTimeout(() => startTour(), 320);
-      }
-    };
+  window.addEventListener('hashchange', handleRoute);
 
-    if (!localStorage.getItem(STORAGE.setupDone)) {
-      setTimeout(() => openInitialSetup(maybeStartGeneralTour), 220);
+  let autoPlayAfterSplashId = null;
+  const initialHash = (window.location.hash || '').trim();
+  const hasExplicitDeepLink =
+    Boolean(pendingNativeRoute && pendingNativeRoute !== '#daily-autoplay') ||
+    Boolean(initialHash && initialHash !== '#' && initialHash !== '#inicio' && initialHash !== '#daily-autoplay');
+
+  if (pendingNativeRoute && pendingNativeRoute !== '#daily-autoplay') {
+    history.replaceState(null, '', pendingNativeRoute);
+    await handleRoute();
+  } else if (!hasExplicitDeepLink && shouldAutoOpenDailyToday()) {
+    const daily = getDailyPrayerInfo();
+    if (daily) {
+      markAutoOpenDailyToday();
+      autoPlayAfterSplashId = daily.dev.id;
+      if (!localStorage.getItem(STORAGE.tourPrefix + 'general')) {
+        state.pendingFirstRunTour = true;
+      }
+      history.replaceState(null, '', `#devocion/${daily.dev.id}`);
+      await handleRoute();
     } else {
-      maybeStartGeneralTour();
+      await handleRoute();
     }
-  });
+  } else {
+    if (!hasExplicitDeepLink && window.location.hash !== '#inicio') {
+      history.replaceState(null, '', '#inicio');
+    }
+    await handleRoute();
+  }
+
+  // Cortina breve de saludo (1.6 s, tocable para omitir) al abrir desde el icono y paso directo a la oración del día en autorreproducción (solo la 1.ª vez de cada día; sin tutoriales).
+  // Si viene de un acceso directo (widget o notificación), entra de inmediato sin cortina.
+  if (!hasExplicitDeepLink) {
+    runWelcomeSplash(() => {
+      if (
+        autoPlayAfterSplashId &&
+        state.vista === 'devocion' &&
+        state.devocionActual === autoPlayAfterSplashId &&
+        !audioCtrl.isActive()
+      ) {
+        startDailyAutoplayWithVolumeCheck(autoPlayAfterSplashId);
+      }
+    });
+  }
 
   // Refrescar la tarjeta del Reloj de la Pasión cada minuto y avisar si cambió la hora
   setInterval(() => {

@@ -578,7 +578,7 @@ html.theme-transitioning .intention-card {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: radial-gradient(circle at 50% 45%, #1E1817 0%, #0F0C0B 100%);
+  background: #0B0808;
   color: #FAF3E6;
   display: flex;
   flex-direction: column;
@@ -587,6 +587,100 @@ html.theme-transitioning .intention-card {
   cursor: pointer;
   opacity: 1;
   transition: opacity 0.45s ease;
+  overflow: hidden;
+}
+
+.splash-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0B0808;
+  pointer-events: none;
+}
+
+@media (min-width: 640px) {
+  .splash-video {
+    object-fit: contain;
+  }
+}
+
+.splash-video-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(11, 8, 8, 0.35) 0%,
+    rgba(11, 8, 8, 0.0) 24%,
+    rgba(11, 8, 8, 0.05) 60%,
+    rgba(11, 8, 8, 0.78) 84%,
+    rgba(11, 8, 8, 0.94) 100%
+  );
+  pointer-events: none;
+}
+
+.splash-band {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 14px;
+  background: var(--crimson);
+}
+
+.splash-fallback {
+  display: none;
+  position: relative;
+  z-index: 2;
+}
+
+.splash-caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(30px, calc(env(safe-area-inset-bottom) + 24px));
+  z-index: 3;
+  width: min(360px, calc(100% - 40px));
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: splashRise 0.75s ease;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+.splash-skip-hint {
+  margin-top: 2px;
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(246, 239, 226, 0.45);
+}
+
+.splash-screen.is-static {
+  background: radial-gradient(circle at 50% 45%, #1E1817 0%, #0F0C0B 100%);
+}
+
+.splash-screen.is-static .splash-video,
+.splash-screen.is-static .splash-video-scrim,
+.splash-screen.is-static .splash-caption {
+  display: none;
+}
+
+.splash-screen.is-static .splash-fallback {
+  display: flex;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-video,
+  .splash-video-scrim,
+  .splash-caption {
+    display: none !important;
+  }
+  .splash-fallback {
+    display: flex !important;
+  }
 }
 
 .splash-screen[hidden] {
@@ -599,8 +693,10 @@ html.theme-transitioning .intention-card {
 }
 
 .splash-band {
+  position: relative;
+  z-index: 3;
   width: 100%;
-  height: 16px;
+  height: 14px;
   background: var(--crimson);
 }
 
@@ -613,6 +709,8 @@ html.theme-transitioning .intention-card {
 }
 
 .splash-center {
+  position: relative;
+  z-index: 2;
   max-width: 340px;
   padding: 24px;
   text-align: center;
@@ -621,6 +719,14 @@ html.theme-transitioning .intention-card {
   align-items: center;
   gap: 16px;
   animation: splashRise 0.55s ease;
+}
+
+.splash-center.splash-fallback {
+  display: none;
+}
+
+.splash-screen.is-static .splash-center.splash-fallback {
+  display: flex;
 }
 
 @keyframes splashRise {
@@ -1731,6 +1837,29 @@ html.theme-transitioning .intention-card {
   color: #F5ECDC;
 }
 
+.volume-toast-actions {
+  margin-top: 9px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.volume-toast-btn {
+  appearance: none;
+  border: 1px solid rgba(229, 188, 99, 0.72);
+  background: rgba(139, 29, 29, 0.82);
+  color: #FAF3E6;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 99px;
+  cursor: pointer;
+}
+
+.volume-toast-btn:active {
+  transform: scale(0.96);
+}
+
 /* ==========================================================================
    Viacrucis — Navegación de bolsillo con mosaicos parroquiales
    ========================================================================== */
@@ -2423,6 +2552,58 @@ html.theme-transitioning .intention-card {
   margin-bottom: 14px;
 }
 
+.settings-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-adv-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt, var(--surface));
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.settings-adv-btn:active {
+  transform: scale(0.985);
+}
+
+.settings-adv-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-adv-text strong {
+  font-family: var(--font-serif);
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.settings-adv-text span {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  line-height: 1.32;
+}
+
+.settings-adv-arrow {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--rubric);
+  flex-shrink: 0;
+}
+
 .sheet-header h2 {
   margin: 0;
   font-family: var(--font-serif);
@@ -3093,6 +3274,31 @@ body.audio-guided-lock .bead-btn {
   min-width: 0;
 }
 
+.audio-dock-info.is-returnable {
+  cursor: pointer;
+}
+
+.audio-return-btn {
+  appearance: none;
+  border: 1px solid rgba(229, 188, 99, 0.55);
+  background: rgba(139, 29, 29, 0.78);
+  color: #FAF3E6;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 5px 10px;
+  border-radius: 99px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.audio-return-btn:active {
+  transform: scale(0.95);
+}
+
 .audio-dock-meta {
   display: flex;
   align-items: center;
@@ -3106,11 +3312,17 @@ body.audio-guided-lock .bead-btn {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .audio-dock-count {
   font-size: 0.67rem;
   color: rgba(246, 239, 226, 0.65);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .audio-dock-label {

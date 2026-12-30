@@ -946,9 +946,15 @@ export function createAudioController(hooks) {
 
     engine.stepIdx = nextIdx;
     engine.clipIdx = nextClipIdx;
+    const prevMutedPause = Boolean(engine.pausedByMute);
     engine.playing = Boolean(snap.playing);
     engine.completed = Boolean(snap.completed);
+    engine.pausedByMute = Boolean(snap.pausedByMute);
     engine.paused = !engine.playing && !engine.completed;
+
+    if (engine.pausedByMute && !prevMutedPause) {
+      hooks.onMutedAutoPause?.();
+    }
 
     if (engine.completed) {
       stopNativeProgressLoop();
@@ -961,15 +967,18 @@ export function createAudioController(hooks) {
     else stopNativeProgressLoop();
 
     const step = engine.steps[nextIdx];
+    const viewVisible = typeof hooks.isCurrentViewVisible === 'function' ? hooks.isCurrentViewVisible() : true;
     // Si seguimos en el mismo paso y solo cambió la voz (clip 1 -> clip 2 en letanías/grados/viacrucis),
     // actualizar .is-responding sin re-desplazar la pantalla
     if (nextIdx === prevIdx && nextClipIdx !== prevClipIdx && step) {
-      const target =
-        (step.targetSelector && document.querySelector(step.targetSelector)) ||
-        (step.fallbackSelector && document.querySelector(step.fallbackSelector));
-      if (target) {
-        target.classList.add('is-speaking');
-        target.classList.toggle('is-responding', nextClipIdx > 0);
+      if (viewVisible) {
+        const target =
+          (step.targetSelector && document.querySelector(step.targetSelector)) ||
+          (step.fallbackSelector && document.querySelector(step.fallbackSelector));
+        if (target) {
+          target.classList.add('is-speaking');
+          target.classList.toggle('is-responding', nextClipIdx > 0);
+        }
       }
       notifyUI();
       return;
@@ -979,6 +988,7 @@ export function createAudioController(hooks) {
     requestAnimationFrame(() => {
       if (!engine.active || !engine.nativeMode) return;
       notifyUI();
+      if (typeof hooks.isCurrentViewVisible === 'function' && !hooks.isCurrentViewVisible()) return;
       applyHighlight(step);
       const target =
         (step?.targetSelector && document.querySelector(step.targetSelector)) ||
@@ -1056,6 +1066,7 @@ export function createAudioController(hooks) {
 
   function syncProgressiveScroll(step, fraction) {
     if (!engine.playing || !engine.locked || !step) return;
+    if (typeof hooks.isCurrentViewVisible === 'function' && !hooks.isCurrentViewVisible()) return;
     if (step.beadId || step.vcBeadId) return;
     if (!Number.isFinite(fraction)) return;
 
@@ -1082,6 +1093,7 @@ export function createAudioController(hooks) {
   function applyHighlight(step) {
     clearHighlight();
     if (!step) return;
+    if (typeof hooks.isCurrentViewVisible === 'function' && !hooks.isCurrentViewVisible()) return;
     const target =
       (step.targetSelector && document.querySelector(step.targetSelector)) ||
       (step.fallbackSelector && document.querySelector(step.fallbackSelector));
@@ -1134,6 +1146,8 @@ export function createAudioController(hooks) {
       active: engine.active,
       playing: engine.playing,
       paused: engine.paused,
+      blockedAutoplay: Boolean(engine.blockedAutoplay),
+      pausedByMute: Boolean(engine.pausedByMute),
       completed: engine.completed,
       mode: engine.mode,
       devocionId: engine.devocionId,
@@ -1321,13 +1335,50 @@ export function createAudioController(hooks) {
       };
       const p = engine.audioEl.play();
       if (p && typeof p.catch === 'function') {
-        p.catch(() => {
+        p.catch((err) => {
           engine.audioEl.ontimeupdate = null;
+          if (err && err.name === 'NotAllowedError') {
+            // Navegador web bloqueó autorreproducción sin gesto previo: quedar listo y reanudar al primer toque
+            engine.playing = false;
+            engine.paused = true;
+            engine.blockedAutoplay = true;
+            stopAmbient({ fadeSec: 0.25 });
+            notifyUI();
+            armAutoplayGestureUnlock();
+            return;
+          }
           speakViaWebSpeech(step.text, token, () => finishStepAndAdvance(step, token), step);
         });
       }
     };
     playClipAt(startClipIdx);
+  }
+
+  let gestureUnlockCleanup = null;
+
+  function disarmAutoplayGestureUnlock() {
+    if (typeof gestureUnlockCleanup === 'function') {
+      gestureUnlockCleanup();
+      gestureUnlockCleanup = null;
+    }
+  }
+
+  function armAutoplayGestureUnlock() {
+    disarmAutoplayGestureUnlock();
+    const onFirstGesture = (ev) => {
+      disarmAutoplayGestureUnlock();
+      if (!engine.active || !engine.blockedAutoplay) return;
+      if (ev?.target?.closest?.('#audio-btn-close, #audio-btn-toggle, #reader-listen-btn, .bottom-nav, #btn-back')) {
+        return;
+      }
+      resume();
+    };
+    window.addEventListener('pointerdown', onFirstGesture, { capture: true, once: true });
+    window.addEventListener('keydown', onFirstGesture, { capture: true, once: true });
+    gestureUnlockCleanup = () => {
+      window.removeEventListener('pointerdown', onFirstGesture, { capture: true });
+      window.removeEventListener('keydown', onFirstGesture, { capture: true });
+    };
   }
 
   function playCurrentStep() {
@@ -1336,10 +1387,12 @@ export function createAudioController(hooks) {
       stop();
       return;
     }
+    disarmAutoplayGestureUnlock();
     engine.runToken += 1;
     const token = engine.runToken;
     engine.playing = true;
     engine.paused = false;
+    engine.blockedAutoplay = false;
     engine.completed = false;
     engine.clipIdx = 0;
 
@@ -1432,11 +1485,14 @@ export function createAudioController(hooks) {
     if (recordedAvailable && hasNativeAudioPlayer()) {
       clearTimersAndMedia();
       stopAmbient({ fadeSec: 0.2 });
+      const startPaused = Boolean(ctx.startPaused);
       engine.nativeMode = true;
       engine.nativeLastAppliedIdx = engine.stepIdx - 1;
-      engine.playing = true;
-      engine.paused = false;
-      startNativeProgressLoop();
+      engine.playing = !startPaused;
+      engine.paused = startPaused;
+      engine.pausedByMute = Boolean(ctx.pausedByMute);
+      if (!startPaused) startNativeProgressLoop();
+      else stopNativeProgressLoop();
 
       const startStep = engine.steps[engine.stepIdx];
       ensureStepVisibleState(startStep);
@@ -1446,23 +1502,33 @@ export function createAudioController(hooks) {
         applyHighlight(startStep);
       });
 
+      const lastCierreIdx = engine.steps.reduce((acc, s, i) => (s.isCierreBead ? i : acc), -1);
       nativeAudioPlayQueue({
         title: engine.devocionTitle || 'Devocionario Pasionista',
         startIndex: engine.stepIdx,
+        startPaused,
         rate: engine.rate,
         chime: engine.chime,
+        haptics: Boolean(hooks.isHapticsEnabled ? hooks.isHapticsEnabled() : true),
         ambient: engine.ambient,
-        steps: engine.steps.map((s) => ({
+        steps: engine.steps.map((s, idx) => ({
           label: s.label || engine.devocionTitle || 'Oración',
           files: getStepClips(s),
           pauseMs: Math.round((s.pauseMs || 500) / Math.max(0.75, engine.rate)),
           chimeAfter: Boolean(s.chimeAfter),
+          hapticKind:
+            s.revealStanzaAfter || (s.isCierreBead && idx === lastCierreIdx) || typeof s.palabraIdx === 'number'
+              ? 'mystery'
+              : s.beadId || s.vcBeadId
+              ? 'bead'
+              : '',
         })),
       });
       return true;
     }
 
     engine.nativeMode = false;
+    engine.pausedByMute = false;
     playCurrentStep();
     return true;
   }
@@ -1492,6 +1558,9 @@ export function createAudioController(hooks) {
   function resume() {
     if (!engine.active) return;
     if (engine.playing) return;
+    disarmAutoplayGestureUnlock();
+    engine.blockedAutoplay = false;
+    engine.pausedByMute = false;
     if (engine.nativeMode) {
       nativeAudioToggle();
       return;
@@ -1614,6 +1683,12 @@ export function createAudioController(hooks) {
     return engine.chime;
   }
 
+  function setHaptics(enabled) {
+    if (engine.active && engine.nativeMode) {
+      nativeAudioSetOptions({ haptics: Boolean(enabled) });
+    }
+  }
+
   function toggleChime() {
     return setChime(!engine.chime);
   }
@@ -1656,10 +1731,13 @@ export function createAudioController(hooks) {
   }
 
   function stop() {
+    disarmAutoplayGestureUnlock();
     const wasNative = engine.nativeMode;
     engine.active = false;
     engine.playing = false;
     engine.paused = false;
+    engine.blockedAutoplay = false;
+    engine.pausedByMute = false;
     engine.completed = false;
     engine.nativeMode = false;
     stopNativeProgressLoop();
@@ -1673,10 +1751,16 @@ export function createAudioController(hooks) {
     notifyUI();
   }
 
-  function reapplyHighlight() {
+  function reapplyHighlight({ scroll = false } = {}) {
     if (!engine.active) return;
+    if (typeof hooks.isCurrentViewVisible === 'function' && !hooks.isCurrentViewVisible()) return;
     const step = engine.steps[engine.stepIdx];
     if (!step) return;
+    if (scroll) {
+      ensureStepVisibleState(step);
+      applyHighlight(step);
+      return;
+    }
     const target =
       (step.targetSelector && document.querySelector(step.targetSelector)) ||
       (step.fallbackSelector && document.querySelector(step.fallbackSelector));
@@ -1697,6 +1781,7 @@ export function createAudioController(hooks) {
     setRate,
     cycleRate,
     setChime,
+    setHaptics,
     toggleChime,
     setLock,
     toggleLock,
@@ -1704,6 +1789,7 @@ export function createAudioController(hooks) {
     getSettings,
     stop,
     reapplyHighlight,
+    refreshUI: () => notifyUI(),
     isActive: () => engine.active,
     isPlaying: () => engine.playing,
     isLocked: () => Boolean(engine.active && engine.locked),

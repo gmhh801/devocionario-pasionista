@@ -29,7 +29,9 @@ let audioStateListenerBound = false;
 const audioStateSubscribers = new Set();
 
 export async function initNativeShell({ onBackButton, onNotificationRoute } = {}) {
-  if (!isNativeAndroid()) return;
+  if (!isNativeAndroid()) return { pendingRoute: '' };
+
+  let pendingRoute = '';
 
   // 1. Botón físico / gesto Atrás de Android
   const App = getPlugin('App');
@@ -62,7 +64,7 @@ export async function initNativeShell({ onBackButton, onNotificationRoute } = {}
     }
   }
 
-  // 3. Rutas abiertas desde widgets de pantalla de inicio (p. ej. Reloj de la Pasión -> #reloj)
+  // 3. Rutas abiertas desde widgets de pantalla de inicio o reapertura de la app
   const PrayerAudio = getPlugin('PrayerAudio');
   if (PrayerAudio && typeof onNotificationRoute === 'function') {
     try {
@@ -71,12 +73,14 @@ export async function initNativeShell({ onBackButton, onNotificationRoute } = {}
       });
       const pending = await PrayerAudio.consumePendingRoute?.();
       if (pending?.route) {
-        onNotificationRoute(pending.route);
+        pendingRoute = pending.route;
       }
     } catch {
       // ignorar
     }
   }
+
+  return { pendingRoute };
 }
 
 async function ensureNotificationChannels(LocalNotifications) {
@@ -196,6 +200,27 @@ export async function nativeAudioGetState() {
   } catch {
     return null;
   }
+}
+
+export async function getNativeMediaVolume() {
+  if (!isNativeAndroid()) return null;
+  const PrayerAudio = getPlugin('PrayerAudio');
+  if (!PrayerAudio?.getMediaVolume) return null;
+  try {
+    return await PrayerAudio.getMediaVolume();
+  } catch {
+    return null;
+  }
+}
+
+export function openNativeVolumePanel() {
+  if (!isNativeAndroid()) return;
+  getPlugin('PrayerAudio')?.openVolumePanel?.().catch?.(() => {});
+}
+
+export function nativeHaptic(kind = 'bead') {
+  if (!isNativeAndroid()) return;
+  getPlugin('PrayerAudio')?.haptic?.({ kind }).catch?.(() => {});
 }
 
 // ---------------- Notificaciones nativas del Reloj de la Pasión (IDs 1000..1099) ----------------

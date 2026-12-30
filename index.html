@@ -1,18 +1,27 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="marfil" data-font="md">
+<html lang="es" data-theme="breviario" data-font="md">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#8B1D1D" />
-  <meta name="description" content="Devocionario Pasionista de bolsillo (PWA web 100 % offline y app Android APK con 2 widgets nativos del Reloj de la Pasión): 9 devociones con audio neuronal Opus offline, controles en bloqueo, notificaciones, Diario Espiritual (1720–1721), 15 Santos y Beatos, intenciones y Comunidad." />
+  <meta name="description" content="Devocionario Pasionista de bolsillo (PWA web 100 % offline y app Android APK con widgets de Portada del día y Reloj de la Pasión): 9 devociones con audio neuronal Opus offline, controles en bloqueo, notificaciones, Diario Espiritual (1720–1721), 15 Santos y Beatos, intenciones y Comunidad." />
   <meta name="author" content="Geovani Misael Hernández" />
   <link rel="canonical" href="https://gmhh801.github.io/devocionario-pasionista/" />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_MX" />
+  <meta property="og:site_name" content="Colección Pasionista · Geovani Misael Hernández" />
   <meta property="og:title" content="Devocionario Pasionista · Memoria de la Pasión" />
   <meta property="og:description" content="Devocionario Pasionista de bolsillo (PWA 100 % offline y APK nativa para Android con 2 widgets del Reloj de la Pasión): audio neuronal Opus, Diario Espiritual (1720–1721), 15 Santos y Beatos Pasionistas, notificaciones, intenciones y Comunidad." />
   <meta property="og:url" content="https://gmhh801.github.io/devocionario-pasionista/" />
-  <meta property="og:image" content="https://gmhh801.github.io/devocionario-pasionista/icons/icon-512.png" />
+  <meta property="og:image" content="https://gmhh801.github.io/devocionario-pasionista/icons/og-banner.jpg?v=2" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Devocionario Pasionista · Memoria de la Pasión — Breviario de bolsillo con el Signo Pasionista sobre marfil editorial" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Devocionario Pasionista · Memoria de la Pasión" />
+  <meta name="twitter:description" content="Devocionario Pasionista de bolsillo (PWA 100 % offline y APK Android): audio neuronal Opus, Reloj 24h, Diario Espiritual y 15 Santos Pasionistas." />
+  <meta name="twitter:image" content="https://gmhh801.github.io/devocionario-pasionista/icons/og-banner.jpg?v=2" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Devocionario Pasionista · Memoria de la Pasión</title>
@@ -27,7 +36,7 @@
     "@id": "https://gmhh801.github.io/devocionario-pasionista/#app",
     "name": "Devocionario Pasionista · Memoria de la Pasión",
     "url": "https://gmhh801.github.io/devocionario-pasionista/",
-    "downloadUrl": "https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.4.0/Devocionario-Pasionista-v0.4.0.apk",
+    "downloadUrl": "https://github.com/gmhh801/devocionario-pasionista/releases/download/v0.5.0/Devocionario-Pasionista-v0.5.0.apk",
     "sameAs": "https://doi.org/10.5281/zenodo.25699651",
     "identifier": {
       "@type": "PropertyValue",
@@ -38,12 +47,12 @@
     "codeRepository": "https://github.com/gmhh801/devocionario-pasionista",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Web, Android 6.0+, iOS, Linux, Windows, macOS",
-    "softwareVersion": "0.4.0",
+    "softwareVersion": "0.5.0",
     "programmingLanguage": ["HTML", "CSS", "JavaScript", "Java"],
     "inLanguage": "es",
     "isAccessibleForFree": true,
     "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-    "description": "Aplicación web progresiva (PWA) y app nativa para Android (APK firmada con Capacitor 7) 100 % offline de bolsillo con dos widgets nativos del Reloj de la Pasión (esfera analógica 2×2 y tarjeta 4×2), audio neuronal Opus con controles en pantalla de bloqueo, notificaciones nativas del Reloj 24 h y Hora Nona, 9 devociones pasionistas, 28 sentencias de San Pablo de la Cruz, Diario Espiritual completo (1720–1721), 15 Santos y Beatos Pasionistas, cuaderno privado de intenciones, diseño fluido con física de resortes y accesibilidad WCAG AA.",
+    "description": "Aplicación web progresiva (PWA) y app nativa para Android (APK firmada con Capacitor 7) 100 % offline de bolsillo con widget circular monoaguja con mosaicos bizantinos del Reloj de la Pasión, widget adaptativo 4×1/4×2 de Portada del día, cortina inicial en video offline, reproductor persistente de audio neuronal Opus con pausa automática en silencio y controles en pantalla de bloqueo, háptica nativa en cuentas, notificaciones del Reloj 24 h y Hora Nona, 9 devociones pasionistas, 28 sentencias de San Pablo de la Cruz, Diario Espiritual completo (1720–1721), 15 Santos y Beatos Pasionistas, cuaderno privado de intenciones, configuración modular, diseño fluido con física de resortes y accesibilidad WCAG AA.",
     "editor": {
       "@type": "Person",
       "@id": "https://gmhh801.github.io/#person",
@@ -55,13 +64,28 @@
   </script>
 </head>
 <body>
-  <!-- Entrada serena con el Emblema y Saludo Pasionista (1 vez por sesión, tocable para omitir) -->
+  <!-- Entrada serena con video del Signo Pasionista y saludo (1 vez por sesión, tocable para omitir) -->
   <div class="splash-screen" id="splash-screen" hidden aria-hidden="true">
+    <video
+      class="splash-video"
+      id="splash-video"
+      playsinline
+      preload="auto"
+      poster="./media/splash-poster.webp"
+    >
+      <source src="./media/splash-intro.mp4" type="video/mp4" />
+    </video>
+    <div class="splash-video-scrim" aria-hidden="true"></div>
     <div class="splash-band splash-band-top"></div>
-    <div class="splash-center">
+    <div class="splash-center splash-fallback">
       <img src="./icons/signum.svg" alt="Emblema Pasionista" class="splash-emblem" />
       <p class="splash-greeting">«La Pasión de nuestro Señor Jesucristo esté siempre en nuestros corazones.»</p>
       <span class="splash-author">San Pablo de la Cruz</span>
+    </div>
+    <div class="splash-caption">
+      <p class="splash-greeting">«La Pasión de nuestro Señor Jesucristo esté siempre en nuestros corazones.»</p>
+      <span class="splash-author">San Pablo de la Cruz</span>
+      <span class="splash-skip-hint">Toca para omitir</span>
     </div>
     <div class="splash-band splash-band-bottom"></div>
   </div>
@@ -93,172 +117,212 @@
       <div class="gold-rule"></div>
     </header>
 
-    <!-- Panel desplegable de ajustes de lectura -->
+    <!-- Panel desplegable de ajustes (modular en 2 niveles: Esencial + Avanzados) -->
     <aside class="sheet-overlay" id="settings-sheet" hidden aria-hidden="true">
       <div class="sheet-backdrop" data-close-sheet="settings-sheet"></div>
-      <div class="sheet-card sheet-scroll" role="dialog" aria-label="Ajustes de lectura">
+      <div class="sheet-card sheet-scroll" role="dialog" aria-label="Ajustes">
         <div class="sheet-grabber" aria-hidden="true"></div>
-        <div class="sheet-header">
-          <h2>Lectura de bolsillo</h2>
-          <button class="icon-btn" data-close-sheet="settings-sheet" aria-label="Cerrar ajustes">✕</button>
-        </div>
 
-        <div class="setting-group">
-          <label class="setting-label">Apariencia del papel</label>
-          <div class="theme-grid">
-            <button class="theme-chip" data-set-theme="marfil">
-              <span class="swatch swatch-marfil"></span>
-              <span>Marfil</span>
+        <!-- Nivel 1: Ajustes esenciales -->
+        <div id="settings-view-basic">
+          <div class="sheet-header">
+            <h2>Ajustes</h2>
+            <button class="icon-btn" data-close-sheet="settings-sheet" aria-label="Cerrar ajustes">✕</button>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Apariencia del papel</label>
+            <div class="theme-grid">
+              <button class="theme-chip" data-set-theme="marfil">
+                <span class="swatch swatch-marfil"></span>
+                <span>Marfil</span>
+              </button>
+              <button class="theme-chip" data-set-theme="breviario">
+                <span class="swatch swatch-breviario"></span>
+                <span>Breviario</span>
+              </button>
+              <button class="theme-chip" data-set-theme="vigilia">
+                <span class="swatch swatch-vigilia"></span>
+                <span>Vigilia</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Tamaño de letra</label>
+            <div class="font-grid">
+              <button class="font-chip" data-set-font="sm">A-</button>
+              <button class="font-chip" data-set-font="md">Normal</button>
+              <button class="font-chip" data-set-font="lg">A+</button>
+              <button class="font-chip" data-set-font="xl">A++</button>
+            </div>
+          </div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Recordatorio diario de oración</div>
+              <div class="setting-hint" id="daily-reminder-hint">Apagado por defecto · te invita a rezar tu oración de hoy</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-daily-reminder" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group setting-row" id="daily-reminder-time-row" hidden>
+            <div>
+              <div class="setting-label" style="font-size:0.8rem;">Hora del recordatorio</div>
+              <div class="setting-hint">Recibirás una invitación a esta hora para tu oración de hoy</div>
+            </div>
+            <input type="time" class="setting-time" id="input-daily-reminder-time" value="08:00" />
+          </div>
+
+          <div class="setting-group" style="margin-top:16px;">
+            <button class="settings-adv-btn" id="btn-open-advanced-settings" type="button">
+              <div class="settings-adv-text">
+                <strong>Ajustes avanzados</strong>
+                <span>Audio, arranque directo, pantalla, cuentas, modalidades y guía</span>
+              </div>
+              <span class="settings-adv-arrow" aria-hidden="true">→</span>
             </button>
-            <button class="theme-chip" data-set-theme="breviario">
-              <span class="swatch swatch-breviario"></span>
-              <span>Breviario</span>
+          </div>
+        </div>
+
+        <!-- Nivel 2: Ajustes avanzados -->
+        <div id="settings-view-advanced" hidden>
+          <div class="sheet-header">
+            <div class="settings-header-left">
+              <button class="icon-btn" id="btn-back-basic-settings" type="button" aria-label="Volver a ajustes">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <h2>Ajustes avanzados</h2>
+            </div>
+            <button class="icon-btn" data-close-sheet="settings-sheet" aria-label="Cerrar ajustes">✕</button>
+          </div>
+
+          <div class="settings-divider" style="margin-top:0;">Lectura y oración</div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Mantener pantalla encendida</div>
+              <div class="setting-hint">Evita que se apague mientras rezas</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-wakelock" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Vibración suave en cuentas</div>
+              <div class="setting-hint">Pequeño aviso al avanzar el rosario</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-haptics" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Reinicio inteligente de cuentas</div>
+              <div class="setting-hint">Por defecto se reinician cada día. Actívalo para guardar tu lugar hasta mañana si dejas una oración a medias</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-smart-reset" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Mostrar otras modalidades de rezo</div>
+              <div class="setting-hint">Activa versiones alternativas (p. ej. Cinco Llagas por días o Siete Dolores meditados)</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-variants" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-divider">Oración en audio</div>
+
+          <div class="setting-group">
+            <label class="setting-label">Velocidad de la voz</label>
+            <div class="rate-grid">
+              <button class="font-chip" data-set-audio-rate="0.85">Pausada</button>
+              <button class="font-chip" data-set-audio-rate="1">Normal</button>
+              <button class="font-chip" data-set-audio-rate="1.15">Ágil</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label">Fondo sonoro al escuchar</label>
+            <div class="ambient-grid">
+              <button class="font-chip" data-set-audio-ambient="none">Silencio</button>
+              <button class="font-chip" data-set-audio-ambient="capilla">Capilla</button>
+              <button class="font-chip" data-set-audio-ambient="lluvia">Lluvia</button>
+              <button class="font-chip" data-set-audio-ambient="vigilia">Vigilia</button>
+            </div>
+            <div class="setting-hint" style="margin-top:6px;">Atmósfera suave detrás de la voz. Toca cualquier opción para oír una muestra.</div>
+          </div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Campanilla entre misterios</div>
+              <div class="setting-hint">Toque suave al cambiar de misterio o concluir la oración</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-audio-chime" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Fijar pantalla al escuchar</div>
+              <div class="setting-hint">Evita desplazamientos y toques accidentales al escuchar</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-audio-lock" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-divider">Arranque y devoción diaria</div>
+
+          <div class="setting-group setting-row">
+            <div>
+              <div class="setting-label">Abrir directo en la oración de hoy</div>
+              <div class="setting-hint">La primera vez que abres la app cada día, entra directo en tu oración recomendada con audio</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-auto-open-daily" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-group">
+            <label class="setting-label" for="select-daily-devotion">Devoción sugerida en Inicio</label>
+            <select class="setting-select" id="select-daily-devotion">
+              <option value="auto">Según el día de la semana (recomendado)</option>
+              <option value="cinco-llagas">Corona de las Cinco Llagas</option>
+              <option value="siete-dolores">Corona de la Virgen Dolorosa</option>
+              <option value="viacrucis">Viacrucis Pasionista</option>
+              <option value="grados-pasion">Grados de la Pasión</option>
+              <option value="siete-palabras">Las Siete Palabras en la Cruz</option>
+              <option value="letanias-pasion">Letanías de la Pasión</option>
+              <option value="letanias-dolorosa">Letanías de la Virgen Dolorosa</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <button class="tour-launch-btn" id="btn-launch-tour">
+              <span>✦ Ver guía interactiva de funciones</span>
+              <span>→</span>
             </button>
-            <button class="theme-chip" data-set-theme="vigilia">
-              <span class="swatch swatch-vigilia"></span>
-              <span>Vigilia</span>
-            </button>
           </div>
-        </div>
-
-        <div class="setting-group">
-          <label class="setting-label">Tamaño de letra</label>
-          <div class="font-grid">
-            <button class="font-chip" data-set-font="sm">A-</button>
-            <button class="font-chip" data-set-font="md">Normal</button>
-            <button class="font-chip" data-set-font="lg">A+</button>
-            <button class="font-chip" data-set-font="xl">A++</button>
-          </div>
-        </div>
-
-        <div class="setting-group setting-row">
-          <div>
-            <div class="setting-label">Mantener pantalla encendida</div>
-            <div class="setting-hint">Evita que se apague mientras rezas</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-wakelock" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-group setting-row">
-          <div>
-            <div class="setting-label">Vibración suave en cuentas</div>
-            <div class="setting-hint">Pequeño aviso al avanzar el rosario</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-haptics" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-group setting-row">
-          <div>
-            <div class="setting-label">Reinicio inteligente de cuentas</div>
-            <div class="setting-hint">Por defecto se reinician cada día. Actívalo para guardar tu lugar hasta mañana si dejas una oración a medias</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-smart-reset" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-group setting-row">
-          <div>
-            <div class="setting-label">Mostrar otras modalidades de rezo</div>
-            <div class="setting-hint">Activa versiones alternativas (p. ej. Cinco Llagas por días o Siete Dolores meditados)</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-variants" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-divider">Oración en audio</div>
-
-        <div class="setting-group">
-          <label class="setting-label">Velocidad de la voz</label>
-          <div class="rate-grid">
-            <button class="font-chip" data-set-audio-rate="0.85">Pausada</button>
-            <button class="font-chip" data-set-audio-rate="1">Normal</button>
-            <button class="font-chip" data-set-audio-rate="1.15">Ágil</button>
-          </div>
-        </div>
-
-        <div class="setting-group">
-          <label class="setting-label">Fondo sonoro al escuchar</label>
-          <div class="ambient-grid">
-            <button class="font-chip" data-set-audio-ambient="none">Silencio</button>
-            <button class="font-chip" data-set-audio-ambient="capilla">Capilla</button>
-            <button class="font-chip" data-set-audio-ambient="lluvia">Lluvia</button>
-            <button class="font-chip" data-set-audio-ambient="vigilia">Vigilia</button>
-          </div>
-          <div class="setting-hint" style="margin-top:6px;">Atmósfera suave detrás de la voz. Toca cualquier opción para oír una muestra.</div>
-        </div>
-
-        <div class="setting-group setting-row">
-          <div>
-            <div class="setting-label">Campanilla entre misterios</div>
-            <div class="setting-hint">Toque suave al cambiar de misterio o concluir la oración</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-audio-chime" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-group setting-row">
-          <div>
-            <div class="setting-label">Fijar pantalla al escuchar</div>
-            <div class="setting-hint">Evita desplazamientos y toques accidentales al escuchar</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-audio-lock" checked />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-divider">Oración diaria</div>
-
-        <div class="setting-group">
-          <label class="setting-label" for="select-daily-devotion">Devoción sugerida en Inicio</label>
-          <select class="setting-select" id="select-daily-devotion">
-            <option value="auto">Según el día de la semana (recomendado)</option>
-            <option value="cinco-llagas">Corona de las Cinco Llagas</option>
-            <option value="siete-dolores">Corona de la Virgen Dolorosa</option>
-            <option value="viacrucis">Viacrucis Pasionista</option>
-            <option value="grados-pasion">Grados de la Pasión</option>
-            <option value="siete-palabras">Las Siete Palabras en la Cruz</option>
-            <option value="letanias-pasion">Letanías de la Pasión</option>
-            <option value="letanias-dolorosa">Letanías de la Virgen Dolorosa</option>
-          </select>
-        </div>
-
-        <div class="setting-group setting-row">
-          <div>
-            <div class="setting-label">Recordatorio diario de oración</div>
-            <div class="setting-hint" id="daily-reminder-hint">Apagado por defecto · te invita a rezar tu oración de hoy</div>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="toggle-daily-reminder" />
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="setting-group setting-row" id="daily-reminder-time-row" hidden>
-          <div>
-            <div class="setting-label" style="font-size:0.8rem;">Hora del recordatorio</div>
-            <div class="setting-hint">Recibirás una invitación a esta hora para tu oración de hoy</div>
-          </div>
-          <input type="time" class="setting-time" id="input-daily-reminder-time" value="08:00" />
-        </div>
-
-        <div class="setting-group">
-          <button class="tour-launch-btn" id="btn-launch-tour">
-            <span>✦ Ver guía interactiva de funciones</span>
-            <span>→</span>
-          </button>
         </div>
       </div>
     </aside>
@@ -446,13 +510,14 @@
         <div class="audio-dock-progress-fill" id="audio-dock-fill" style="transform:scaleX(0)"></div>
       </div>
       <div class="audio-dock-top">
-        <div class="audio-dock-info">
+        <div class="audio-dock-info" id="audio-dock-info">
           <div class="audio-dock-meta">
             <span class="audio-mode-badge" id="audio-dock-mode">Escuchando</span>
             <span class="audio-dock-count" id="audio-dock-count">1 / 1</span>
           </div>
           <div class="audio-dock-label" id="audio-dock-label">Preparando…</div>
         </div>
+        <button class="audio-return-btn" id="audio-btn-return" hidden type="button" aria-label="Volver a la oración en curso" title="Volver a la oración">↗ Volver</button>
         <button class="audio-dock-close" id="audio-btn-close" aria-label="Detener y cerrar reproductor" title="Detener">✕</button>
       </div>
       <div class="audio-dock-controls">
