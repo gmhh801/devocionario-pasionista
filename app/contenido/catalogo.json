@@ -50,7 +50,22 @@
       }
     ]
   },
-  "version": "0.3.3",
+  "appHermana": {
+    "kicker": "Aplicación hermana",
+    "titulo": "Cinco Llagas · Contemplación 3D",
+    "descripcion": "Contempla la Corona de las Cinco Llagas ante un crucifijo histórico en 3D, con cámara guiada por cada herida, silencio contemplativo, voz guiada y atmósferas sonoras.",
+    "enlaces": [
+      {
+        "nombre": "Abrir en web",
+        "url": "https://gmhh801.github.io/cinco-llagas/"
+      },
+      {
+        "nombre": "Descargar para Android",
+        "url": "https://github.com/gmhh801/cinco-llagas/releases/latest"
+      }
+    ]
+  },
+  "version": "0.4.0",
   "fuentes": [
     {
       "id": "nuevo-devoto",

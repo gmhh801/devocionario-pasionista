@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="144dp"
+    android:height="144dp"
+    android:viewportWidth="144"
+    android:viewportHeight="144">
+    <!-- Manecilla de minutos en marfil claro -->
+    <path
+        android:strokeColor="#FAF3E6"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M72,79 L72,22" />
+    <!-- Punto central carmesí sobre las manecillas -->
+    <path
+        android:fillColor="#8B1D1D"
+        android:strokeColor="#E5BC63"
+        android:strokeWidth="1.2"
+        android:pathData="M72,69 A3,3 0 1,1 71.99,69 Z" />
+</vector>

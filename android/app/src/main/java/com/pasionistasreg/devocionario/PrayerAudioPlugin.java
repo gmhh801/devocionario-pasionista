@@ -15,10 +15,32 @@ import org.json.JSONObject;
 @CapacitorPlugin(name = "PrayerAudio")
 public class PrayerAudioPlugin extends Plugin {
     private static volatile PrayerAudioPlugin activeInstance;
+    private static volatile String pendingRoute = null;
 
     @Override
     public void load() {
         activeInstance = this;
+    }
+
+    public static void dispatchRoute(String route) {
+        if (route == null || route.isEmpty()) return;
+        PrayerAudioPlugin inst = activeInstance;
+        if (inst != null) {
+            pendingRoute = null;
+            JSObject js = new JSObject();
+            js.put("route", route);
+            inst.notifyListeners("routeRequested", js);
+        } else {
+            pendingRoute = route;
+        }
+    }
+
+    @PluginMethod
+    public void consumePendingRoute(PluginCall call) {
+        JSObject js = new JSObject();
+        js.put("route", pendingRoute != null ? pendingRoute : "");
+        pendingRoute = null;
+        call.resolve(js);
     }
 
     public static void notifyStateChanged(JSONObject snapshot) {

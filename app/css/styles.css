@@ -20,17 +20,22 @@
   --text: #221C19;
   --text-muted: #66584D;
   --rubric: #8F1E1E;
-  --accent: #B37E1E;
+  --accent: #8A5D0E;
   --bead-off: #E6DAC6;
   --bead-on: #8B1D1D;
   --bead-special: #C8922A;
   --shadow: 0 2px 12px rgba(26, 17, 12, 0.06);
+  --nav-glass: rgba(255, 253, 248, 0.95);
+  --nav-edge: rgba(94, 67, 46, 0.16);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
 
   /* Tipografía */
   --font-serif: "Georgia", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Liberation Serif", serif;
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
   --reading-size: 1.05rem;
-  --reading-lh: 1.72;
+  --reading-lh: 1.68;
 }
 
 /* Tema Breviario (Sepia cálido) */
@@ -43,10 +48,12 @@
   --text: #2A2016;
   --text-muted: #6A5542;
   --rubric: #841B1B;
-  --accent: #9A6914;
+  --accent: #7D530C;
   --bead-off: #DFCDAE;
   --bead-on: #841B1B;
   --bead-special: #B8801C;
+  --nav-glass: rgba(248, 238, 220, 0.95);
+  --nav-edge: rgba(88, 60, 34, 0.2);
 }
 
 /* Tema Vigilia (Oscuro — hábito pasionista) */
@@ -64,16 +71,23 @@
   --bead-on: #C53D34;
   --bead-special: #E2B24C;
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --nav-glass: rgba(29, 24, 23, 0.95);
+  --nav-edge: rgba(229, 188, 99, 0.2);
 }
 
-/* Escalas de texto */
-[data-font="sm"] { --reading-size: 0.94rem; --reading-lh: 1.65; }
-[data-font="md"] { --reading-size: 1.06rem; --reading-lh: 1.72; }
-[data-font="lg"] { --reading-size: 1.20rem; --reading-lh: 1.78; }
-[data-font="xl"] { --reading-size: 1.36rem; --reading-lh: 1.82; }
+/* Escalas de texto (interlineado óptico inverso al tamaño para cohesión de párrafo) */
+[data-font="sm"] { --reading-size: 0.94rem; --reading-lh: 1.70; }
+[data-font="md"] { --reading-size: 1.06rem; --reading-lh: 1.68; }
+[data-font="lg"] { --reading-size: 1.20rem; --reading-lh: 1.64; }
+[data-font="xl"] { --reading-size: 1.36rem; --reading-lh: 1.58; }
 
 *, *::before, *::after {
   box-sizing: border-box;
+}
+
+button, [role="button"], a {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 html, body {
@@ -82,8 +96,21 @@ html, body {
   background: var(--outer-bg);
   color: var(--text);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   min-height: 100dvh;
+}
+
+/* Transición serena al cambiar de apariencia (evita salto brusco de brillo Marfil <-> Vigilia) */
+html.theme-transitioning body,
+html.theme-transitioning .pocket-shell,
+html.theme-transitioning .bottom-nav,
+html.theme-transitioning .prayer-block,
+html.theme-transitioning .sheet-card,
+html.theme-transitioning .daily-card,
+html.theme-transitioning .devotion-card,
+html.theme-transitioning .intention-card {
+  transition: background-color 260ms ease, color 220ms ease, border-color 240ms ease;
 }
 
 /* Carcasa de "librito de bolsillo" */
@@ -155,7 +182,9 @@ html, body {
   font-family: var(--font-serif);
   font-size: 1.08rem;
   font-weight: 700;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.012em;
+  line-height: 1.2;
+  font-optical-sizing: auto;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1303,10 +1332,12 @@ html, body {
 }
 
 .progress-bar-fill {
+  width: 100%;
   height: 100%;
   background: linear-gradient(90deg, var(--crimson), var(--gold));
   border-radius: 99px;
-  transition: width 0.25s ease;
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .progress-label {
@@ -2283,8 +2314,9 @@ html, body {
   z-index: 25;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  background: var(--nav-glass);
+  border-top: 1px solid var(--nav-edge);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.09);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -2309,6 +2341,11 @@ html, body {
   font-size: 0.7rem;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 95ms cubic-bezier(0.2, 0, 0, 1), color 150ms ease;
+}
+
+.nav-item:active {
+  transform: scale(0.93);
 }
 
 .nav-item.active {
@@ -2346,14 +2383,37 @@ html, body {
   color: var(--text);
   border-radius: 18px 18px 0 0;
   border-top: 3px solid var(--gold);
-  padding: 16px 18px 24px;
+  padding: 10px 18px 24px;
   z-index: 2;
   box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.4);
+  will-change: transform;
+}
+
+.sheet-grabber {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 10px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.sheet-grabber::before {
+  content: '';
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--border);
+  opacity: 0.95;
+}
+
+.sheet-grabber:active {
+  cursor: grabbing;
 }
 
 .sheet-scroll {
   max-height: 82dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .sheet-header {
@@ -2972,26 +3032,39 @@ body.audio-guided-lock .bead-btn {
   50% { box-shadow: 0 0 0 5px rgba(242, 206, 116, 0.22), 0 0 18px rgba(212, 158, 53, 0.9); }
 }
 
-/* Barra flotante de reproducción de bolsillo */
+/* Barra flotante de reproducción de bolsillo (entrada y salida simétrica en compositor GPU) */
 .audio-dock {
   position: fixed;
   left: 50%;
-  transform: translateX(-50%);
   bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   width: calc(100% - 16px);
   max-width: 464px;
   z-index: 35;
-  background: linear-gradient(160deg, #1E1716 0%, #110D0C 100%);
+  background: rgba(22, 16, 15, 0.96);
   color: #FAF3E6;
-  border: 1px solid rgba(212, 158, 53, 0.58);
+  border: 1px solid rgba(212, 158, 53, 0.56);
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
-  animation: fadeSlideIn 0.22s ease;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-50%, 16px, 0) scale(0.97);
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 260ms;
 }
 
-.audio-dock[hidden] {
-  display: none;
+.audio-dock.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
 }
 
 .audio-dock-progress {
@@ -3000,9 +3073,11 @@ body.audio-guided-lock .bead-btn {
 }
 
 .audio-dock-progress-fill {
+  width: 100%;
   height: 100%;
   background: linear-gradient(90deg, var(--crimson), var(--gold-soft));
-  transition: width 0.28s ease;
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .audio-dock-top {
@@ -3781,10 +3856,12 @@ body.audio-guided-lock .bead-btn {
 }
 
 .diario-progress-fill {
+  width: 100%;
   height: 100%;
   border-radius: 99px;
   background: linear-gradient(90deg, var(--crimson), var(--accent));
-  transition: width 0.25s ease;
+  transform-origin: left center;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .diario-list {
@@ -3924,7 +4001,7 @@ body.audio-guided-lock .bead-btn {
 
 .diario-paragraph {
   margin: 0 0 14px;
-  line-height: 1.72;
+  line-height: var(--reading-lh);
   padding: 6px 10px;
   margin-left: -10px;
   margin-right: -10px;
@@ -4542,4 +4619,196 @@ body.audio-guided-lock .bead-btn {
   font-weight: 700;
   cursor: pointer;
   padding: 4px 2px;
+}
+
+/* ==========================================================================
+   Pulido óptico, respuesta táctil inmediata y accesibilidad (Apple Design)
+   ========================================================================== */
+
+.reader-title,
+.daily-title,
+.block-title,
+.clock-now-mystery,
+.charism-hero-title,
+.setup-title,
+.cover-special-title,
+.diario-featured-title {
+  letter-spacing: -0.018em;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+/* Lectura de bolsillo (Web Typography: ritmo óptico, partición limpia y equilibrio de renglones) */
+.prayer-text,
+.diario-paragraph,
+.scripture-box,
+.stanza,
+.intention-text {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.scripture-box,
+.stanza {
+  line-height: var(--reading-lh);
+}
+
+/* Cifras tabulares para horas, fechas y contadores (alineación de reloj real) */
+.live-time,
+.hour-time,
+.clock-now-pill,
+.progress-label,
+.audio-dock-count,
+.vc-nav-counter,
+.quote-counter,
+.diario-row-date,
+.duration-pill {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Piso mínimo legible (~11.5px) para insignias y micro-etiquetas (Refactoring UI) */
+.topbar-kicker,
+.audio-mode-badge,
+.audio-dock-count,
+.intention-pin-badge,
+.intention-offered-badge,
+.intention-done-badge,
+.intention-sample-badge,
+.intention-date,
+.charism-kicker,
+.reader-offered-pill,
+.diario-row-num {
+  font-size: 0.72rem;
+}
+
+.vc-stepper {
+  overscroll-behavior-x: contain;
+}
+
+/* Respuesta inmediata en pointer-down (:active) sin latencia */
+.daily-btn-pri,
+.daily-btn-sec,
+.listen-btn,
+.bead-tap-next,
+.favoritos-tab-btn,
+.comunidad-tab-btn,
+.int-act-btn,
+.int-filter-btn,
+.int-cat-pill,
+.int-offer-all-btn,
+.home-intentions-strip,
+.home-community-strip,
+.catalog-toggle-btn,
+.mini-guide-btn,
+.reset-btn,
+.tour-btn-pri,
+.tour-btn-sec,
+.reader-offer-btn,
+.reader-intentions-toggle,
+.diario-mark-btn,
+.fav-btn,
+.friday-chip {
+  transition: transform 95ms cubic-bezier(0.2, 0, 0, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.daily-btn-pri:active,
+.daily-btn-sec:active,
+.listen-btn:active,
+.bead-tap-next:active,
+.favoritos-tab-btn:active,
+.comunidad-tab-btn:active,
+.int-act-btn:active,
+.int-filter-btn:active,
+.int-cat-pill:active,
+.int-offer-all-btn:active,
+.home-intentions-strip:active,
+.home-community-strip:active,
+.catalog-toggle-btn:active,
+.mini-guide-btn:active,
+.reset-btn:active,
+.tour-btn-pri:active,
+.tour-btn-sec:active,
+.reader-offer-btn:active,
+.diario-mark-btn:active,
+.fav-btn:active,
+.friday-chip:active {
+  transform: scale(0.97);
+}
+
+/* Accesibilidad 1: Reducción de movimiento (sin traslaciones ni pulsos continuos) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .splash-center,
+  .stanza-reveal,
+  .nona-toast,
+  .setup-card,
+  .intentions-toast-banner {
+    animation: none !important;
+  }
+
+  .live-dot,
+  .bead-btn.is-speaking-bead {
+    animation: none !important;
+  }
+
+  .audio-dock,
+  .audio-dock.is-visible {
+    transform: translate3d(-50%, 0, 0) !important;
+    transition: opacity 160ms ease, visibility 0s linear 160ms !important;
+  }
+
+  .audio-dock.is-visible {
+    transition: opacity 160ms ease, visibility 0s linear 0s !important;
+  }
+
+  .tour-spotlight,
+  .tour-card,
+  .progress-bar-fill,
+  .audio-dock-progress-fill,
+  .diario-progress-fill {
+    transition-duration: 120ms !important;
+  }
+}
+
+/* Accesibilidad 2 y 3: Transparencia reducida y mayor contraste (respetando los 3 temas) */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .bottom-nav {
+    background: var(--surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-top: 1.5px solid var(--border) !important;
+  }
+
+  .audio-dock {
+    background: #14100F !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-color: var(--gold) !important;
+  }
+
+  .clock-now-pill,
+  .setup-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .clock-now-pill {
+    background: rgba(18, 12, 11, 0.94) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .devotion-card,
+  .prayer-block,
+  .daily-card,
+  .intention-card,
+  .diario-row,
+  .sheet-card {
+    border-width: 1.5px;
+  }
 }

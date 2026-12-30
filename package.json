@@ -1,6 +1,6 @@
 {
   "name": "devocionario-pasionista-android",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "private": true,
   "description": "Empaquetado Android (Capacitor) del Devocionario Pasionista · Memoria de la Pasión",
   "scripts": {

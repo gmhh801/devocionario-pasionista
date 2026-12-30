@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="144dp"
+    android:height="144dp"
+    android:viewportWidth="144"
+    android:viewportHeight="144">
+
+    <!-- Fondo interior de la esfera -->
+    <path
+        android:fillColor="#181010"
+        android:pathData="M72,6 A66,66 0 1,1 71.99,6 Z" />
+
+    <!-- Aro exterior dorado sutil -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B8D49E35"
+        android:strokeWidth="1.8"
+        android:pathData="M72,7 A65,65 0 1,1 71.99,7 Z" />
+
+    <!-- Aro interior finísimo -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#38E5BC63"
+        android:strokeWidth="0.8"
+        android:pathData="M72,12 A60,60 0 1,1 71.99,12 Z" />
+
+    <!-- Marcadores principales: 12, 6, 9 -->
+    <path
+        android:strokeColor="#E5BC63"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M72,15 L72,24 M72,120 L72,129 M15,72 L24,72" />
+
+    <!-- Marcador especial de las 3:00 (Hora Nona): pequeña cruz carmesí-dorada -->
+    <path
+        android:strokeColor="#DF665A"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M123,66 L123,78 M118.5,70 L127.5,70" />
+
+    <!-- Marcadores secundarios: 1, 2, 4, 5, 7, 8, 10, 11 -->
+    <path
+        android:strokeColor="#7AE5BC63"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:pathData="M100.5,22.6 L97.5,27.8 M121.4,43.5 L116.2,46.5 M121.4,100.5 L116.2,97.5 M100.5,121.4 L97.5,116.2 M43.5,121.4 L46.5,116.2 M22.6,100.5 L27.8,97.5 M22.6,43.5 L27.8,46.5 M43.5,22.6 L46.5,27.8" />
+
+    <!-- Cruz pasionista sutil en el centro de la esfera -->
+    <path
+        android:fillColor="#26E5BC63"
+        android:pathData="M70.5,52 H73.5 V62 H81 V65 H73.5 V92 H70.5 V65 H63 V62 H70.5 Z" />
+
+    <!-- Pivote central dorado -->
+    <path
+        android:fillColor="#E5BC63"
+        android:pathData="M72,68.5 A3.5,3.5 0 1,1 71.99,68.5 Z" />
+</vector>

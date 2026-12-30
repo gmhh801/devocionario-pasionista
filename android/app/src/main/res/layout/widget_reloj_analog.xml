@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_analog_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_analog_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingLeft="12dp"
+    android:paddingTop="11dp"
+    android:paddingRight="12dp"
+    android:paddingBottom="11dp">
+
+    <!-- Esfera analógica en tiempo real (protagonista del 2x2) -->
+    <AnalogClock
+        android:id="@+id/widget_analog_clock"
+        android:layout_width="118dp"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:dial="@drawable/widget_analog_dial"
+        android:hand_hour="@drawable/widget_analog_hand_hour"
+        android:hand_minute="@drawable/widget_analog_hand_minute" />
+
+    <!-- Misterio breve de la hora actual -->
+    <TextView
+        android:id="@+id/widget_analog_mystery"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="7dp"
+        android:ellipsize="end"
+        android:fontFamily="serif"
+        android:gravity="center"
+        android:lineSpacingMultiplier="1.15"
+        android:maxLines="2"
+        android:text="Contempla la Pasión del Señor."
+        android:textColor="#FAF3E6"
+        android:textSize="12.5sp" />
+
+    <!-- Visible únicamente en Hora Nona (Viernes 15:00) -->
+    <TextView
+        android:id="@+id/widget_analog_caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="✝ HORA NONA"
+        android:textColor="#DF665A"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:visibility="gone" />
+</LinearLayout>

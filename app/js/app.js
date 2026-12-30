@@ -3,6 +3,7 @@
 // ==========================================================================
 
 import { createAudioController, hasRecordedAudio } from './audio-engine.js';
+import { createDraggableSheet } from './fluid-motion.js';
 import {
   isNativeAndroid,
   initNativeShell,
@@ -356,7 +357,17 @@ function resetBeadMap(key) {
 
 // ---------------- Preferencias y Wake Lock ----------------
 
-function applyTheme(theme) {
+let themeTransitionTimer = null;
+
+function applyTheme(theme, { animate = false } = {}) {
+  if (animate) {
+    document.documentElement.classList.add('theme-transitioning');
+    if (themeTransitionTimer) clearTimeout(themeTransitionTimer);
+    themeTransitionTimer = setTimeout(() => {
+      document.documentElement.classList.remove('theme-transitioning');
+      themeTransitionTimer = null;
+    }, 280);
+  }
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem(STORAGE.theme, theme);
   document.querySelectorAll('[data-set-theme]').forEach((btn) => {
@@ -974,19 +985,16 @@ function renderInicio() {
   document.getElementById('toggle-catalog-btn')?.addEventListener('click', () => {
     state.catalogExpanded = !state.catalogExpanded;
     if (!state.catalogExpanded) state.busqueda = '';
-    vibrate(10);
     renderInicio();
   });
 
   document.getElementById('home-go-intenciones')?.addEventListener('click', () => {
     state.favoritosTab = 'intenciones';
-    vibrate(10);
     navegar('#intenciones');
   });
 
   document.getElementById('home-go-comunidad')?.addEventListener('click', () => {
     state.comunidadTab = 'carisma';
-    vibrate(10);
     navegar('#comunidad');
   });
 
@@ -1008,7 +1016,6 @@ function renderInicio() {
     nextSlideBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       state.coverSlideIdx = (activeSlideIdx + 1) % coverSlides.length;
-      vibrate(10);
       renderInicio();
     });
   }
@@ -1017,7 +1024,6 @@ function renderInicio() {
     nextBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       state.fraseIdx = (state.fraseIdx + 1) % portadaCitas.length;
-      vibrate(10);
       renderInicio();
     });
   }
@@ -1344,7 +1350,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
     $root.querySelectorAll('[data-fav-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.favoritosTab = btn.dataset.favTab;
-        vibrate(10);
         renderFavoritos();
       });
     });
@@ -1354,7 +1359,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
     });
     document.getElementById('fav-go-intenciones')?.addEventListener('click', () => {
       state.favoritosTab = 'intenciones';
-      vibrate(10);
       renderFavoritos();
     });
 
@@ -1558,7 +1562,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
       state.favoritosTab = btn.dataset.favTab;
       state.intencionEditingId = null;
       state.intencionConfirmDeleteId = null;
-      vibrate(10);
       renderFavoritos();
     });
   });
@@ -1570,14 +1573,12 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
       $root.querySelectorAll('[data-int-cat]').forEach((b) => {
         b.classList.toggle('active', b.dataset.intCat === catId);
       });
-      vibrate(8);
     });
   });
 
   document.getElementById('int-cancel-edit')?.addEventListener('click', () => {
     state.intencionEditingId = null;
     state.intencionDraftCat = 'personal';
-    vibrate(8);
     renderFavoritos();
   });
 
@@ -1608,7 +1609,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
     btn.addEventListener('click', () => {
       state.intencionesFiltro = btn.dataset.intFilter;
       state.intencionConfirmDeleteId = null;
-      vibrate(8);
       renderFavoritos();
     });
   });
@@ -1673,7 +1673,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
       state.intencionEditingId = id;
       state.intencionDraftCat = item.categoria;
       state.intencionConfirmDeleteId = null;
-      vibrate(10);
       renderFavoritos();
       document.getElementById('int-text-input')?.focus();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1683,7 +1682,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
   $root.querySelectorAll('[data-int-del]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.intencionConfirmDeleteId = btn.dataset.intDel;
-      vibrate(10);
       renderFavoritos();
     });
   });
@@ -1691,7 +1689,6 @@ function renderFavoritos({ skipAutoTour = false } = {}) {
   $root.querySelectorAll('[data-int-del-no]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.intencionConfirmDeleteId = null;
-      vibrate(8);
       renderFavoritos();
     });
   });
@@ -2002,8 +1999,29 @@ async function renderComunidad() {
       )
       .join('');
 
+    const sister = state.catalogo.appHermana;
+    const sisterHtml = sister
+      ? `
+        <article class="prayer-block">
+          <div class="block-kicker">${esc(sister.kicker || 'Aplicación hermana')}</div>
+          <h3 class="block-title">${esc(sister.titulo)}</h3>
+          <p class="prayer-text" style="font-size:0.94rem;">${esc(sister.descripcion)}</p>
+          ${
+            sister.enlaces?.length
+              ? `<div class="web-links">
+                  ${sister.enlaces
+                    .map((l) => `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`)
+                    .join('')}
+                </div>`
+              : ''
+          }
+        </article>
+      `
+      : '';
+
     bodyHtml = `
       ${creditosHtml}
+      ${sisterHtml}
       <div style="margin-bottom:14px;">
         <button class="tour-launch-btn" id="fuentes-launch-tour">
           <span>✦ Recorrer guía interactiva del devocionario</span>
@@ -2029,7 +2047,6 @@ async function renderComunidad() {
   $root.querySelectorAll('[data-com-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.comunidadTab = btn.dataset.comTab;
-      vibrate(10);
       renderComunidad();
     });
   });
@@ -2193,16 +2210,13 @@ async function renderDiarioView({ skipAutoTour = false } = {}) {
     });
     document.getElementById('diario-prev')?.addEventListener('click', () => {
       if (!prevEntry) return;
-      vibrate(10);
       navegar(`#diario/${prevEntry.id}`);
     });
     document.getElementById('diario-next')?.addEventListener('click', () => {
       if (!nextEntry) return;
-      vibrate(10);
       navegar(`#diario/${nextEntry.id}`);
     });
     document.getElementById('diario-index')?.addEventListener('click', () => {
-      vibrate(10);
       navegar('#diario');
     });
     return;
@@ -2270,7 +2284,7 @@ async function renderDiarioView({ skipAutoTour = false } = {}) {
         ${state.diarioLeidas.size > 0 ? '<button class="reset-btn" id="diario-reset-progress">Reiniciar</button>' : ''}
       </div>
       <div class="diario-progress-bar" aria-hidden="true">
-        <div class="diario-progress-fill" style="width:${pct}%"></div>
+        <div class="diario-progress-fill" style="transform:scaleX(${(pct / 100).toFixed(4)})"></div>
       </div>
     </div>
 
@@ -2332,7 +2346,6 @@ async function renderDiarioView({ skipAutoTour = false } = {}) {
   $root.querySelectorAll('[data-diario-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.diarioFiltro = btn.dataset.diarioFilter;
-      vibrate(10);
       renderDiarioView();
     });
   });
@@ -2433,15 +2446,12 @@ async function renderSantosView() {
       openMosaicLightbox(s.imagen, `${s.nombre} · ${s.fechaEtiqueta}`, 'Familia Pasionista');
     });
     document.getElementById('saint-prev')?.addEventListener('click', () => {
-      vibrate(10);
       navegar(`#santos/${prevSaint.id}`);
     });
     document.getElementById('saint-next')?.addEventListener('click', () => {
-      vibrate(10);
       navegar(`#santos/${nextSaint.id}`);
     });
     document.getElementById('saint-all')?.addEventListener('click', () => {
-      vibrate(10);
       navegar('#santos');
     });
     return;
@@ -2514,7 +2524,6 @@ async function renderSantosView() {
   $root.querySelectorAll('[data-saint-filter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.santosFiltro = btn.dataset.saintFilter;
-      vibrate(10);
       renderSantosView();
     });
   });
@@ -2698,7 +2707,6 @@ async function renderSignoView({ skipAutoTour = false } = {}) {
   });
 
   document.getElementById('signo-scroll-top')?.addEventListener('click', () => {
-    vibrate(10);
     const stage = document.getElementById('signum-stage');
     if (stage) stage.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
@@ -2888,7 +2896,6 @@ function bindReaderIntentionsEvents() {
 
   bar.querySelector('#reader-intentions-toggle')?.addEventListener('click', () => {
     state.readerIntentionsOpen = !state.readerIntentionsOpen;
-    vibrate(10);
     rerenderBar();
   });
 
@@ -2900,7 +2907,6 @@ function bindReaderIntentionsEvents() {
 
   bar.querySelector('#reader-open-notebook-btn')?.addEventListener('click', () => {
     state.favoritosTab = 'intenciones';
-    vibrate(10);
     navegar('#intenciones');
   });
 }
@@ -2975,14 +2981,14 @@ function updateAudioDockUI(st) {
   const dock = document.getElementById('audio-dock');
   if (!dock) return;
 
-  dock.hidden = !st.active;
+  dock.classList.toggle('is-visible', Boolean(st.active));
   dock.setAttribute('aria-hidden', String(!st.active));
   document.body.classList.toggle('has-audio-dock', Boolean(st.active));
   document.body.classList.toggle('audio-guided-lock', Boolean(st.active && st.locked));
 
   if (st.active) {
-    const pct = st.totalSteps ? Math.round(((st.stepIdx + 1) / st.totalSteps) * 100) : 0;
-    document.getElementById('audio-dock-fill').style.width = `${pct}%`;
+    const ratio = st.totalSteps ? Math.min(1, Math.max(0, (st.stepIdx + 1) / st.totalSteps)) : 0;
+    document.getElementById('audio-dock-fill').style.transform = `scaleX(${ratio.toFixed(4)})`;
     document.getElementById('audio-dock-mode').textContent =
       st.devocionTitle || 'Escuchando';
     document.getElementById('audio-dock-count').textContent = `${st.stepIdx + 1} / ${st.totalSteps}`;
@@ -3411,7 +3417,6 @@ function renderRelojView(data) {
     quietToggle.addEventListener('change', (e) => {
       state.hourlyQuiet = e.target.checked;
       localStorage.setItem(STORAGE.hourlyQuiet, String(state.hourlyQuiet));
-      vibrate(10);
       resyncNativeHourly();
       renderRelojView(data);
     });
@@ -3419,7 +3424,6 @@ function renderRelojView(data) {
 
   document.getElementById('clock-back-now')?.addEventListener('click', () => {
     state.relojPreviewHour = null;
-    vibrate(10);
     renderRelojView(data);
   });
 
@@ -3427,7 +3431,6 @@ function renderRelojView(data) {
     const selectHour = () => {
       const hr = Number(row.dataset.hourRow);
       state.relojPreviewHour = hr === new Date().getHours() ? null : hr;
-      vibrate(10);
       renderRelojView(data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -3678,7 +3681,7 @@ function renderCoronaView(data) {
     ${variante.nota ? `<div class="note-box">${esc(variante.nota)}</div>` : ''}
 
     <div class="progress-strip">
-      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="transform:scaleX(${(pct / 100).toFixed(4)})"></div></div>
       <span class="progress-label">${doneCount}/${allBeadIds.length}</span>
       <button class="mini-guide-btn" id="corona-guide-btn" title="Ver guía interactiva">? Guía</button>
       <button class="reset-btn" id="reset-beads">Reiniciar</button>
@@ -3688,6 +3691,22 @@ function renderCoronaView(data) {
     ${misteriosHtml}
     ${cierreHtml}
     ${relatedHtml}
+    ${
+      data.id === 'cinco-llagas' && state.catalogo?.appHermana
+        ? `
+      <article class="prayer-block" style="margin-top:12px;">
+        <div class="block-kicker">${esc(state.catalogo.appHermana.kicker || 'Aplicación hermana')}</div>
+        <h3 class="block-title">${esc(state.catalogo.appHermana.titulo)}</h3>
+        <p class="prayer-text" style="font-size:0.92rem;">${esc(state.catalogo.appHermana.descripcion)}</p>
+        <div class="web-links">
+          ${state.catalogo.appHermana.enlaces
+            .map((l) => `<a class="web-chip" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${esc(l.nombre)} ↗</a>`)
+            .join('')}
+        </div>
+      </article>
+    `
+        : ''
+    }
 
     <footer class="source-footer">
       <strong>Fuente:</strong> ${esc(variante.fuente)}
@@ -3811,7 +3830,6 @@ function renderCoronaView(data) {
       state.stanzaRevealIdx = null;
       state.cierreDoneReveal = false;
       resetBeadMap(beadKey);
-      vibrate(10);
       renderCoronaView(data);
     });
   }
@@ -4020,7 +4038,6 @@ function renderViacrucisView(data) {
 
   document.getElementById('vc-toggle-grid')?.addEventListener('click', () => {
     state.vcVistaGrid = !state.vcVistaGrid;
-    vibrate(10);
     renderViacrucisView(data);
   });
 
@@ -4028,7 +4045,6 @@ function renderViacrucisView(data) {
     resetBeadMap(beadKey);
     state.vcPaso = 0;
     state.vcVistaGrid = false;
-    vibrate(10);
     renderViacrucisView(data);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
@@ -4081,7 +4097,6 @@ function renderViacrucisView(data) {
   }
 
   document.getElementById('vc-guide-btn')?.addEventListener('click', () => {
-    vibrate(12);
     startSectionTour('viacrucis');
   });
   maybeAutoSectionTour('viacrucis');
@@ -4253,7 +4268,6 @@ function renderPalabrasView(data) {
         }, 120);
       } else {
         state.stanzaRevealIdx = null;
-        vibrate(10);
         renderPalabrasView(data);
       }
     });
@@ -4382,7 +4396,27 @@ function renderPoemaView(data) {
 
 // ---------------- Hojas modales ----------------
 
+const sheetControllers = new Map();
+
+function getSheetController(id) {
+  if (sheetControllers.has(id)) return sheetControllers.get(id);
+  const el = document.getElementById(id);
+  if (!el) return null;
+  const ctrl = createDraggableSheet(el, {
+    onDismiss: () => {
+      if (id === 'quote-sheet') stopQuoteAudio();
+    },
+  });
+  if (ctrl) sheetControllers.set(id, ctrl);
+  return ctrl;
+}
+
 function openSheet(id) {
+  const ctrl = getSheetController(id);
+  if (ctrl) {
+    ctrl.open();
+    return;
+  }
   const el = document.getElementById(id);
   if (!el) return;
   el.hidden = false;
@@ -4390,6 +4424,11 @@ function openSheet(id) {
 }
 
 function closeSheet(id) {
+  const ctrl = getSheetController(id);
+  if (ctrl) {
+    ctrl.close();
+    return;
+  }
   if (id === 'quote-sheet') stopQuoteAudio();
   const el = document.getElementById(id);
   if (!el) return;
@@ -5165,13 +5204,11 @@ async function init() {
 
   // Controles de la guía de configuración inicial
   document.getElementById('setup-skip')?.addEventListener('click', () => {
-    vibrate(10);
     closeInitialSetup();
   });
   document.getElementById('setup-prev')?.addEventListener('click', () => {
     if (setupState.step > 0) {
       setupState.step -= 1;
-      vibrate(10);
       renderSetupStep();
     }
   });
@@ -5208,16 +5245,13 @@ async function init() {
 
   document.getElementById('quote-prev')?.addEventListener('click', () => {
     state.exploreCitaIdx -= 1;
-    vibrate(10);
     renderQuoteSheet({ autoplay: true });
   });
   document.getElementById('quote-next')?.addEventListener('click', () => {
     state.exploreCitaIdx += 1;
-    vibrate(10);
     renderQuoteSheet({ autoplay: true });
   });
   document.getElementById('quote-play-btn')?.addEventListener('click', () => {
-    vibrate(10);
     if (quoteAudioPlaying) {
       stopQuoteAudio();
     } else {
@@ -5227,7 +5261,7 @@ async function init() {
   });
 
   document.querySelectorAll('[data-set-theme]').forEach((btn) => {
-    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme));
+    btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme, { animate: true }));
   });
 
   document.querySelectorAll('[data-set-font]').forEach((btn) => {
@@ -5244,15 +5278,12 @@ async function init() {
     audioCtrl.togglePlayPause();
   });
   document.getElementById('audio-btn-prev')?.addEventListener('click', () => {
-    vibrate(10);
     audioCtrl.prev();
   });
   document.getElementById('audio-btn-next')?.addEventListener('click', () => {
-    vibrate(10);
     audioCtrl.next();
   });
   document.getElementById('audio-btn-close')?.addEventListener('click', () => {
-    vibrate(10);
     audioCtrl.stop();
   });
 
@@ -5261,7 +5292,6 @@ async function init() {
   document.querySelectorAll('[data-set-audio-rate]').forEach((btn) => {
     btn.classList.toggle('active', Math.abs(Number(btn.dataset.setAudioRate) - audioCfg.rate) < 0.05);
     btn.addEventListener('click', () => {
-      vibrate(10);
       audioCtrl.setRate(Number(btn.dataset.setAudioRate));
     });
   });
@@ -5269,7 +5299,6 @@ async function init() {
   document.querySelectorAll('[data-set-audio-ambient]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.setAudioAmbient === audioCfg.ambient);
     btn.addEventListener('click', () => {
-      vibrate(10);
       audioCtrl.setAmbient(btn.dataset.setAudioAmbient, { preview: true });
     });
   });
@@ -5278,7 +5307,6 @@ async function init() {
   if (audioChimeToggle) {
     audioChimeToggle.checked = audioCfg.chime;
     audioChimeToggle.addEventListener('change', (e) => {
-      vibrate(10);
       audioCtrl.setChime(e.target.checked);
     });
   }
@@ -5287,7 +5315,6 @@ async function init() {
   if (audioLockToggle) {
     audioLockToggle.checked = audioCfg.locked;
     audioLockToggle.addEventListener('change', (e) => {
-      vibrate(10);
       audioCtrl.setLock(e.target.checked);
     });
   }
@@ -5299,7 +5326,6 @@ async function init() {
     dailySelect.addEventListener('change', (e) => {
       state.dailyDevotion = e.target.value;
       localStorage.setItem(STORAGE.dailyDevotion, state.dailyDevotion);
-      vibrate(10);
       resyncNativeDaily();
       if (state.vista === 'inicio') renderInicio();
     });
@@ -5372,7 +5398,6 @@ async function init() {
   document.getElementById('tour-prev')?.addEventListener('click', () => {
     if (tourState.step > 0) {
       tourState.step -= 1;
-      vibrate(10);
       renderTourStep();
     }
   });

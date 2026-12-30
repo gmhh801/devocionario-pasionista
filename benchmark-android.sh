@@ -2,7 +2,9 @@
 set -euo pipefail
 
 # Mide benchmarks reales en un teléfono Android conectado por ADB (USB o Wi-Fi)
-export PATH="${ANDROID_HOME:-$HOME/Android/Sdk}/platform-tools:$PATH"
+SDK_DIR="${ANDROID_HOME:-$HOME/Android/Sdk}"
+[ -d "$SDK_DIR/platform-tools" ] || SDK_DIR="/home/geovanih/Android/Sdk"
+export PATH="$SDK_DIR/platform-tools:$PATH"
 PKG="com.pasionistasreg.devocionario"
 ACT="$PKG/.MainActivity"
 

@@ -1,5 +1,6 @@
 package com.pasionistasreg.devocionario;
 
+import android.content.Intent;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -29,6 +30,23 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PrayerAudioPlugin.class);
         super.onCreate(savedInstanceState);
         applySystemBarsInsets();
+        handleLaunchRouteIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleLaunchRouteIntent(intent);
+    }
+
+    private void handleLaunchRouteIntent(Intent intent) {
+        if (intent == null) return;
+        String route = intent.getStringExtra(RelojWidgetProvider.EXTRA_ROUTE);
+        if (route != null && !route.isEmpty()) {
+            intent.removeExtra(RelojWidgetProvider.EXTRA_ROUTE);
+            PrayerAudioPlugin.dispatchRoute(route);
+        }
     }
 
     private void applySystemBarsInsets() {
@@ -101,6 +119,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onResume() {
         super.onResume();
+        RelojWidgetProvider.refreshAll(this);
+        RelojAnalogWidgetProvider.refreshAll(this);
         if (PrayerAudioService.isRunning()) {
             PrayerAudioPlugin.notifyStateChanged(PrayerAudioService.getSnapshot());
         }
